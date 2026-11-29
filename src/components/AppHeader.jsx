@@ -29,7 +29,7 @@ export default function AppHeader() {
     if(document.getElementById('google-translate-script')) return;
     window.googleTranslateElementInit = () => {
       new window.google.translate.TranslateElement(
-        {pageLanguage: 'en', layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE },
+        {pageLanguage: 'en'},
         'google_translate_element'
       );
     };
