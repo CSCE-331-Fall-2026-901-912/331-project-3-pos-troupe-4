@@ -114,7 +114,7 @@ export default function AppHeader() {
         ) : (
           <div className="app-header__brand">
             <span className="app-header__brand-icon">🍵</span>
-            <span className="app-header__brand-name">Troupe 04 POS</span>
+            <span className="app-header__brand-name">Altruistic Leaf Juice POS</span>
           </div>
         )}
 

@@ -112,7 +112,7 @@ export default function RoleSelector() {
 
                 <header className="role-header">
                     <div>
-                        <h1>Welcome to Our POS!</h1>
+                        <h1>Altruistic Leaf Juice POS</h1>
                         <p>CSCE 331 · Troupe 04 POS System</p>
                     </div>
                     <span className="role-status">System Ready</span>

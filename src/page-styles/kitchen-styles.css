@@ -109,6 +109,8 @@ body {
 }
 
 .product-list {
+  border: var(--border-size) solid #ffffff00; /* Same as no color on the border */
+  border-radius: var(--border-radius);
   background-color: var(--accent-color);
   list-style: none;
   padding: 0;
@@ -118,7 +120,7 @@ body {
 
 .product-list li {
   padding: 7px 9px;
-  margin-bottom: 5px;
+  margin-bottom: 0px;
   border: var(--border-size) solid var(--secondary-color);
   border-radius: var(--border-radius);
   font-size: 0.95rem;
@@ -126,10 +128,10 @@ body {
 
 /* Notes */
 .kitchen-card-notes {
-  background-color: var(--accent-color);
   padding: 10px;
   border: var(--border-size) solid var(--secondary-color);
   border-radius: var(--border-radius);
+  background-color: var(--accent-color);
 }
 
 .kitchen-card-notes p {
