@@ -478,10 +478,10 @@ app.post('/api/inventory', requireManager, async (req, res) => {
 //add employee
 app.post('/api/employees', requireManager, async (req, res) => {
   try {
-    const { employeeName, manager, password } = req.body;
+    const { employeeName, manager, password, userid } = req.body;
 
     const success = await Model.addEmployee(
-      employeeName, manager, password
+      employeeName, manager, password, userid
     );
 
     if (!success) {

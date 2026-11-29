@@ -133,7 +133,18 @@ export async function addInventoryItem(itemName, initialStock, supplierCost, isA
 
 // EMPLOYEES
 
-export async function addEmployee(employeeName, manager, password) {
+export async function addEmployee(employeeName, manager, password, githubUsername='') {
+  let userid = -1 
+  if(githubUsername !== '') {
+    const response = await fetch(`https://api.github.com/users/${githubUsername}`)
+    if (!response.ok) {
+      throw new Error(`Invalid Username: ${response.status}`)
+    }
+
+    const resp = await response.json()
+    userid = resp.id
+  }
+
   return apiFetch('/employees', {
     method: 'POST',
     headers: {
@@ -142,7 +153,8 @@ export async function addEmployee(employeeName, manager, password) {
     body: JSON.stringify({
       employeeName,
       manager,
-      password
+      password,
+      userid
     })
   });
 }
