@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getOrderHistory, getOrderProducts, getOrderAddIns } from '../api.js';
+import { getOrderHistory, getOrderProducts, getOrderAddIns, sendReadyNotification, updateOrderStatus } from '../api.js';
 import KitchenCard from '../components/KitchenCard.jsx';
 import EmptyCard from '../components/EmptyCard.jsx';
 import '../page-styles/kitchen-styles.css';
+
 
 export default function KitchenPage() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function KitchenPage() {
     }
   });
 
-  function advanceStatus(orderId) {
+  async function advanceStatus(orderId) {
     const current = orderStatuses[orderId] || 'In Queue';
     let next = 'Preparing';
     if (current === 'In Queue') next = 'Preparing';
@@ -33,9 +34,25 @@ export default function KitchenPage() {
       try { localStorage.setItem('kitchen_order_statuses', JSON.stringify(updated)); } catch {}
       return updated;
     });
+
+    try {
+      await updateOrderStatus(orderId, next);
+    } catch (err) {
+      console.error('Failed to sync order status to server:', err);
+    }
+
+    // Send notification only when the order becomes Ready (Audrey's implementation)
+    if (next === 'Ready') {
+      try {
+        await sendReadyNotification(orderId);
+        console.log(`Ready notification sent for order ${orderId}`);
+      } catch (error) {
+        console.error('Failed to send ready notification:', error);
+      }
+    }
   }
 
-  function revertStatus(orderId) {
+  async function revertStatus(orderId) {
     const current = orderStatuses[orderId] || 'In Queue';
     let next = 'In Queue';
     if (current === 'Completed') next = 'Ready';
@@ -47,6 +64,12 @@ export default function KitchenPage() {
       try { localStorage.setItem('kitchen_order_statuses', JSON.stringify(updated)); } catch {}
       return updated;
     });
+
+    try {
+      await updateOrderStatus(orderId, next);
+    } catch (err) {
+      console.error('Failed to sync order status to server:', err);
+    }
   }
 
   useEffect(() => {
@@ -64,6 +87,17 @@ export default function KitchenPage() {
 
         setOrders(ordersWithProducts);
         setOrderSet(true);
+
+        // Sync statuses from backend
+        setOrderStatuses((prev) => {
+          const merged = { ...prev };
+          (data || []).forEach((o) => {
+            if (o.order_status && !merged[o.order_id]) {
+              merged[o.order_id] = o.order_status;
+            }
+          });
+          return merged;
+        });
       } catch (err) {
         console.error('Kitchen page error:', err);
       }

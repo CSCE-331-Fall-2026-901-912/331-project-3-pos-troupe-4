@@ -122,13 +122,14 @@ body {
 }
 
 .btn--danger {
-  background: var(--error);
-  border-color: var(--error);
-  color: #7f1d1d;
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
 }
 
 .btn--danger:hover:not(:disabled) {
-  background: #f87171;
+  background: #dc2626;
+  border-color: #dc2626;
   color: #ffffff;
 }
 

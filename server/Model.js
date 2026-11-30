@@ -192,27 +192,27 @@ async function getSalesReport(startDate, endDate) {
 //note: manager is BOOL
 async function addEmployee(employeeName, manager, password, userid) {
   try {
-        const isMgr = manager === true || manager === 'true' || manager === 't' || manager === 1;
+    const isMgr = manager === true || manager === 'true' || manager === 't' || manager === 1;
     const result = await pool.query(
       `INSERT INTO employees (employee_name, is_manager, password, userid)
             VALUES ($1, $2, $3, $4)`,
-            [employeeName, isMgr, password, userid]
-        );
-        return true;
-    } catch(err) {
-        console.error('Error adding employee: ', err);
-        throw err;
-    }
+      [employeeName, isMgr, password, userid]
+    );
+    return true;
+  } catch (err) {
+    console.error('Error adding employee: ', err);
+    throw err;
+  }
 }
 
 async function removeEmployee(employeeID) {
+  console.log(`${employeeID}`)
   try {
     const result = await pool.query(
       `DELETE FROM employees
             WHERE employee_id = $1`,
       [employeeID]
     );
-
   } catch (err) {
     console.error('Error removing employee: ', err);
     throw err;
@@ -484,20 +484,58 @@ async function placeOrder(order) {
   try {
     await client.query('BEGIN');
 
+
     // Default invalid/guest employee IDs to 0
     const employeeId = order.employeeId < 0 ? 0 : order.employeeId;
     const customerName = order.customerName || 'Guest';
 
+    // Optional customer information
+    const customerId =
+      order.customerId == null || order.customerId === ''
+        ? null
+        : Number(order.customerId);
+
+    if (customerId !== null && (!Number.isInteger(customerId) || customerId <= 0)) {
+      throw new Error('Invalid customer ID.');
+    }
+
+    const customerPhone = order.customerPhone ? String(order.customerPhone).trim() : null;
+    const customerEmail = order.customerEmail ? String(order.customerEmail).trim() : null;
+    const smsConsent = order.smsConsent === true && !!customerPhone;
+    const emailConsent = order.emailConsent !== false && !!customerEmail;
+    const orderStatus = order.orderStatus || 'In Queue';
+
     // A. Insert order history record
     const orderResult = await client.query(
       `INSERT INTO order_history
-                (employee_id, total_price, customer_name, date_time)
-             VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
-             RETURNING order_id`,
-      [employeeId, order.totalPrice, customerName]
+          (employee_id, total_price, customer_name, customer_id, customer_phone, customer_email, sms_consent, email_consent, order_status, date_time)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_TIMESTAMP)
+      RETURNING order_id`,
+      [
+        employeeId,
+        order.totalPrice,
+        customerName,
+        customerId,
+        customerPhone,
+        customerEmail,
+        smsConsent,
+        emailConsent,
+        orderStatus
+      ]
     );
 
+
     const orderId = orderResult.rows[0].order_id;
+
+    // Insert initial notification if email or phone provided and consented
+    if ((customerEmail && emailConsent) || (customerPhone && smsConsent)) {
+      const initialMsg = `Troupe 04 Boba: Order #${orderId} confirmed! Est. pickup in ~15 mins. Fresh drinks brewing soon!`;
+      await client.query(
+        `INSERT INTO order_notifications (order_id, phone_number, customer_email, message, status, sent_at)
+         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)`,
+        [orderId, customerPhone, customerEmail, initialMsg, orderStatus]
+      );
+    }
 
     // B. Insert products, add-ins, and deduct inventory
     for (const product of order.items) {
@@ -556,239 +594,460 @@ async function placeOrder(order) {
   }
 }
 
+// Update order status and record SMS notification if consented
+async function updateOrderStatus(orderId, status) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const res = await client.query(
+      `UPDATE order_history
+       SET order_status = $1
+       WHERE order_id = $2
+       RETURNING order_id, customer_name, customer_phone, customer_email, sms_consent, email_consent, order_status`,
+      [status, orderId]
+    );
+
+    if (res.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+
+    const order = res.rows[0];
+    let notification = null;
+
+    if ((order.customer_email && order.email_consent) || (order.customer_phone && order.sms_consent)) {
+      let message = '';
+      const sLower = (status || '').toLowerCase();
+      if (sLower === 'preparing' || sLower === 'in progress' || sLower === 'brewing') {
+        message = `Troupe 04 Boba: Order #${orderId} is now being brewed fresh by our baristas! 🧋`;
+      } else if (sLower === 'ready') {
+        message = `Troupe 04 Boba: Order #${orderId} is READY for pickup at the front counter! Enjoy! 🎉`;
+      } else if (sLower === 'completed' || sLower === 'picked up' || sLower === 'archived') {
+        message = `Troupe 04 Boba: Order #${orderId} has been picked up. Thank you for visiting Troupe 04 Boba!`;
+      } else if (sLower === 'in queue') {
+        message = `Troupe 04 Boba: Order #${orderId} is confirmed and in our kitchen queue.`;
+      } else {
+        message = `Troupe 04 Boba: Order #${orderId} status updated to ${status}.`;
+      }
+
+      const notifRes = await client.query(
+        `INSERT INTO order_notifications (order_id, phone_number, customer_email, message, status, sent_at)
+         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+         RETURNING *`,
+        [orderId, order.customer_phone, order.customer_email, message, status]
+      );
+      notification = notifRes.rows[0];
+    }
+
+    await client.query('COMMIT');
+    return { ...order, notification };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Error updating order status:', err);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+// Get order status and notification log
+async function getOrderStatus(orderId) {
+  try {
+    const orderRes = await pool.query(
+      `SELECT order_id, customer_name, customer_phone, customer_email, sms_consent, email_consent, order_status, date_time, total_price
+       FROM order_history WHERE order_id = $1`,
+      [orderId]
+    );
+    if (orderRes.rowCount === 0) return null;
+    const notifsRes = await pool.query(
+      `SELECT * FROM order_notifications WHERE order_id = $1 ORDER BY sent_at ASC`,
+      [orderId]
+    );
+    return {
+      order: orderRes.rows[0],
+      notifications: notifsRes.rows
+    };
+  } catch (err) {
+    console.error('Error fetching order status:', err);
+    throw err;
+  }
+}
+
+// Save post-order recommendation feedback for adaptive learning
+async function saveRecommendationFeedback({ quizTraits, productName, rating, feedbackTag }) {
+  try {
+    const res = await pool.query(
+      `INSERT INTO recommendation_feedback (quiz_traits, product_name, rating, feedback_tag, created_at)
+       VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
+       RETURNING *`,
+      [quizTraits ? JSON.stringify(quizTraits) : null, productName, rating, feedbackTag || null]
+    );
+    return res.rows[0];
+  } catch (err) {
+    console.error('Error saving recommendation feedback:', err);
+    throw err;
+  }
+}
+
+// Retrieve recommendation analytics and product rating boosts
+async function getRecommendationFeedbackStats() {
+  try {
+    const summaryRes = await pool.query(
+      `SELECT ROUND(AVG(rating)::numeric, 2) as overall_avg, COUNT(*) as total_feedback FROM recommendation_feedback`
+    );
+    const productsRes = await pool.query(
+      `SELECT product_name, ROUND(AVG(rating)::numeric, 2) as avg_rating, COUNT(*) as review_count
+       FROM recommendation_feedback
+       GROUP BY product_name
+       ORDER BY avg_rating DESC, review_count DESC`
+    );
+    const recentRes = await pool.query(
+      `SELECT id, product_name, rating, feedback_tag, quiz_traits, created_at
+       FROM recommendation_feedback
+       ORDER BY created_at DESC
+       LIMIT 15`
+    );
+    return {
+      summary: summaryRes.rows[0],
+      productRatings: productsRes.rows,
+      recent: recentRes.rows
+    };
+  } catch (err) {
+    console.error('Error fetching recommendation feedback stats:', err);
+    throw err;
+  }
+}
+
 async function getEmployees() {
-    try {
-        const result = await pool.query(
-            `SELECT employee_id, employee_name, is_manager 
+  try {
+    const result = await pool.query(
+      `SELECT employee_id, employee_name, is_manager 
              FROM employees 
              ORDER BY employee_id ASC`
-        );
-        return result.rows;
-    } catch (err) {
-        console.error('Error fetching employees:', err);
-        throw err;
-    }
+    );
+    return result.rows;
+  } catch (err) {
+    console.error('Error fetching employees:', err);
+    throw err;
+  }
 }
 
 // Find an employee using their GitHub account ID
 async function getEmployeeByGithubId(githubId) {
-    try {
-        const result = await pool.query(
-            `SELECT employee_id, employee_name, is_manager, github_id
+  try {
+    const result = await pool.query(
+      `SELECT employee_id, employee_name, is_manager, github_id
              FROM employees
              WHERE github_id = $1`,
-            [githubId]
-        );
+      [githubId]
+    );
 
-        return result.rows[0] || null;
-    } catch (err) {
-        console.error('Error fetching employee by GitHub ID:', err);
-        throw err;
-    }
+    return result.rows[0] || null;
+  } catch (err) {
+    console.error('Error fetching employee by GitHub ID:', err);
+    throw err;
+  }
 }
 
 // Find an employee using their POS employee ID
 async function getEmployeeById(employeeId) {
-    try {
-        const result = await pool.query(
-            `SELECT employee_id, employee_name, is_manager, github_id
+  try {
+    const result = await pool.query(
+      `SELECT employee_id, employee_name, is_manager, github_id
              FROM employees
              WHERE employee_id = $1`,
-            [employeeId]
-        );
+      [employeeId]
+    );
 
-        return result.rows[0] || null;
-    } catch (err) {
-        console.error('Error fetching employee by ID:', err);
-        throw err;
-    }
+    return result.rows[0] || null;
+  } catch (err) {
+    console.error('Error fetching employee by ID:', err);
+    throw err;
+  }
 }
 
 async function updateEmployee(employeeId, employeeName, isManager, password) {
-    try {
-        const isMgr = isManager === true || isManager === 'true' || isManager === 't' || isManager === 1;
-        if (password && password.trim() !== '') {
-            await pool.query(
-                `UPDATE employees 
+  try {
+    const isMgr = isManager === true || isManager === 'true' || isManager === 't' || isManager === 1;
+    if (password && password.trim() !== '') {
+      await pool.query(
+        `UPDATE employees 
                  SET employee_name = $1, is_manager = $2, password = $3 
                  WHERE employee_id = $4`,
-                [employeeName, isMgr, password, employeeId]
-            );
-        } else {
-            await pool.query(
-                `UPDATE employees 
+        [employeeName, isMgr, password, employeeId]
+      );
+    } else {
+      await pool.query(
+        `UPDATE employees 
                  SET employee_name = $1, is_manager = $2 
                  WHERE employee_id = $3`,
-                [employeeName, isMgr, employeeId]
-            );
-        }
-        return true;
-    } catch (err) {
-        console.error('Error updating employee:', err);
-        throw err;
+        [employeeName, isMgr, employeeId]
+      );
     }
+    return true;
+  } catch (err) {
+    console.error('Error updating employee:', err);
+    throw err;
+  }
 }
 
 async function updateProductPrice(productName, price) {
-    try {
-        await pool.query(
-            `UPDATE products SET price = $1 WHERE product_name = $2`,
-            [price, productName]
-        );
-        return true;
-    } catch (err) {
-        console.error('Error updating product price:', err);
-        throw err;
-    }
+  try {
+    await pool.query(
+      `UPDATE products SET price = $1 WHERE product_name = $2`,
+      [price, productName]
+    );
+    return true;
+  } catch (err) {
+    console.error('Error updating product price:', err);
+    throw err;
+  }
 }
 
 async function updateInventoryStock(itemName, amount) {
-    try {
-        await pool.query(
-            `UPDATE inventory SET amount = $1 WHERE item_name = $2`,
-            [amount, itemName]
-        );
-        return true;
-    } catch (err) {
-        console.error('Error updating inventory stock:', err);
-        throw err;
-    }
+  try {
+    await pool.query(
+      `UPDATE inventory SET amount = $1 WHERE item_name = $2`,
+      [amount, itemName]
+    );
+    return true;
+  } catch (err) {
+    console.error('Error updating inventory stock:', err);
+    throw err;
+  }
 }
 
 async function getItems() {
-    try {
-        const result = await pool.query(
-            `SELECT i.item_name, i.price, i.is_addable, COALESCE(inv.amount, 0) AS amount
+  try {
+    const result = await pool.query(
+      `SELECT i.item_name, i.price, i.is_addable, COALESCE(inv.amount, 0) AS amount
              FROM items i
              LEFT JOIN inventory inv ON i.item_name = inv.item_name
              ORDER BY i.item_name ASC`
-        );
-        return result.rows;
-    } catch (err) {
-        console.error('Error fetching items:', err);
-        throw err;
-    }
+    );
+    return result.rows;
+  } catch (err) {
+    console.error('Error fetching items:', err);
+    throw err;
+  }
 }
 
 async function getXReport(targetDate) {
-    try {
-        let dateFilter = "DATE(date_time) = CURRENT_DATE";
-        let params = [];
-        if (targetDate && targetDate !== 'CURRENT_DATE' && targetDate !== 'today') {
-            dateFilter = "DATE(date_time) = $1::date";
-            params = [targetDate];
-        }
+  try {
+    let dateFilter = "DATE(date_time) = CURRENT_DATE";
+    let params = [];
+    if (targetDate && targetDate !== 'CURRENT_DATE' && targetDate !== 'today') {
+      dateFilter = "DATE(date_time) = $1::date";
+      params = [targetDate];
+    }
 
-        const incomeByHourRes = await pool.query(
-            `SELECT EXTRACT(HOUR FROM date_time)::int AS hour, ROUND(SUM(total_price), 2) AS total_income
+    const incomeByHourRes = await pool.query(
+      `SELECT EXTRACT(HOUR FROM date_time)::int AS hour, ROUND(SUM(total_price), 2) AS total_income
              FROM order_history
              WHERE ${dateFilter}
              GROUP BY EXTRACT(HOUR FROM date_time)
              ORDER BY hour ASC`,
-            params
-        );
+      params
+    );
 
-        const transactionsByHourRes = await pool.query(
-            `SELECT EXTRACT(HOUR FROM date_time)::int AS hour, COUNT(*)::int AS transactions
+    const transactionsByHourRes = await pool.query(
+      `SELECT EXTRACT(HOUR FROM date_time)::int AS hour, COUNT(*)::int AS transactions
              FROM order_history
              WHERE ${dateFilter}
              GROUP BY EXTRACT(HOUR FROM date_time)
              ORDER BY hour ASC`,
-            params
-        );
+      params
+    );
 
-        const totalsRes = await pool.query(
-            `SELECT 
+    const totalsRes = await pool.query(
+      `SELECT 
                 COALESCE(ROUND(SUM(total_price), 2), 0.00) AS total_sales,
                 COUNT(*)::int AS total_transactions,
                 COALESCE(ROUND(AVG(total_price), 2), 0.00) AS avg_price_per_transaction
              FROM order_history
              WHERE ${dateFilter}`,
-            params
-        );
+      params
+    );
 
-        const transactionsByEmployeeRes = await pool.query(
-            `SELECT e.employee_name, COUNT(*)::int AS transactions
+    const transactionsByEmployeeRes = await pool.query(
+      `SELECT e.employee_name, COUNT(*)::int AS transactions
              FROM order_history oh
              JOIN employees e ON oh.employee_id = e.employee_id
              WHERE ${dateFilter.replace(/date_time/g, 'oh.date_time')}
              GROUP BY e.employee_name
              ORDER BY transactions DESC`,
-            params
-        );
+      params
+    );
 
-        return {
-            date: targetDate || 'CURRENT_DATE',
-            totalSales: totalsRes.rows[0]?.total_sales || '0.00',
-            totalTransactions: totalsRes.rows[0]?.total_transactions || 0,
-            avgPricePerTransaction: totalsRes.rows[0]?.avg_price_per_transaction || '0.00',
-            incomeByHour: incomeByHourRes.rows,
-            transactionsByHour: transactionsByHourRes.rows,
-            transactionsByEmployee: transactionsByEmployeeRes.rows
-        };
-    } catch (err) {
-        console.error('Error fetching X-Report:', err);
-        throw err;
-    }
+    return {
+      date: targetDate || 'CURRENT_DATE',
+      totalSales: totalsRes.rows[0]?.total_sales || '0.00',
+      totalTransactions: totalsRes.rows[0]?.total_transactions || 0,
+      avgPricePerTransaction: totalsRes.rows[0]?.avg_price_per_transaction || '0.00',
+      incomeByHour: incomeByHourRes.rows,
+      transactionsByHour: transactionsByHourRes.rows,
+      transactionsByEmployee: transactionsByEmployeeRes.rows
+    };
+  } catch (err) {
+    console.error('Error fetching X-Report:', err);
+    throw err;
+  }
 }
 
 async function getInventoryUsage(startDate, endDate) {
-    try {
-        const result = await pool.query(
-            `SELECT pi.item_name, COUNT(pi.item_name)::int AS total_qty_used
+  try {
+    const result = await pool.query(
+      `SELECT pi.item_name, COUNT(pi.item_name)::int AS total_qty_used
              FROM order_history oh
              JOIN orders_products op ON oh.order_id = op.order_id
              JOIN products_items pi ON op.product_name = pi.product_name
              WHERE oh.date_time >= $1::date AND oh.date_time < ($2::date + INTERVAL '1 day')
              GROUP BY pi.item_name
              ORDER BY total_qty_used DESC`,
-            [startDate, endDate]
-        );
-        return result.rows;
-    } catch (err) {
-        console.error('Error fetching inventory usage:', err);
-        throw err;
-    }
+      [startDate, endDate]
+    );
+    return result.rows;
+  } catch (err) {
+    console.error('Error fetching inventory usage:', err);
+    throw err;
+  }
 }
 
 async function getOrderHistory(startDate, endDate, limit = 50) {
-    try {
-        let query = `SELECT order_id, employee_id, total_price, customer_name, date_time 
+  try {
+    let query = `SELECT order_id, employee_id, total_price, customer_name, customer_phone, sms_consent, order_status, date_time 
                      FROM order_history `;
-        const params = [];
-        if (startDate && endDate) {
-            query += `WHERE date_time >= $1::date AND date_time < ($2::date + INTERVAL '1 day') `;
-            params.push(startDate, endDate);
-        }
-        query += `ORDER BY order_id DESC LIMIT $${params.length + 1}`;
-        params.push(parseInt(limit) || 50);
-
-        const result = await pool.query(query, params);
-        return result.rows;
-    } catch (err) {
-        console.error('Error fetching order history:', err);
-        throw err;
+    const params = [];
+    if (startDate && endDate) {
+      query += `WHERE date_time >= $1::date AND date_time < ($2::date + INTERVAL '1 day') `;
+      params.push(startDate, endDate);
     }
+    query += `ORDER BY order_id DESC LIMIT $${params.length + 1}`;
+    params.push(parseInt(limit) || 50);
+
+    const result = await pool.query(query, params);
+    return result.rows;
+  } catch (err) {
+    console.error('Error fetching order history:', err);
+    throw err;
+  }
 }
+
+
+/* CUSTOMER FUNCTIONS */
+
+// Find a customer using their phone number
+async function getCustomerByPhone(phone) {
+  if (!phone || typeof phone !== 'string') {
+    return null;
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT customer_id, customer_name, phone_number
+       FROM customers
+       WHERE phone_number = $1`,
+      [phone]
+    );
+
+    return result.rows[0] || null;
+
+  } catch (err) {
+    console.error('Error fetching customer by phone:', err);
+    throw err;
+  }
+}
+
+// Find customer by email
+async function getCustomerByEmail(email) {
+  if (!email || typeof email !== 'string') return null;
+  const cleanEmail = email.trim().toLowerCase();
+  try {
+    const res = await pool.query(
+      'SELECT customer_id, customer_name, email, phone_number FROM customers WHERE LOWER(email) = $1 LIMIT 1',
+      [cleanEmail]
+    );
+    return res.rows[0] || null;
+  } catch (err) {
+    console.error('Error fetching customer by email:', err);
+    throw err;
+  }
+}
+
+// Find an existing customer or create a new one (supports email, phone, or both)
+async function createOrFindCustomer(customerName, contact) {
+  const name = (customerName || '').trim() || 'Guest';
+  let email = null;
+  let phone = null;
+
+  if (typeof contact === 'string') {
+    if (contact.includes('@')) {
+      email = contact.trim().toLowerCase();
+    } else {
+      phone = contact.trim();
+    }
+  } else if (contact && typeof contact === 'object') {
+    email = contact.email ? contact.email.trim().toLowerCase() : null;
+    phone = contact.phone ? contact.phone.trim() : null;
+  }
+
+  try {
+    // Look up by email first if provided
+    if (email) {
+      const existingEmail = await pool.query(
+        'SELECT customer_id, customer_name, email, phone_number FROM customers WHERE LOWER(email) = $1 LIMIT 1',
+        [email]
+      );
+      if (existingEmail.rowCount > 0) {
+        return existingEmail.rows[0];
+      }
+    }
+
+    // Look up by phone if provided
+    if (phone) {
+      const existingPhone = await pool.query(
+        'SELECT customer_id, customer_name, email, phone_number FROM customers WHERE phone_number = $1 LIMIT 1',
+        [phone]
+      );
+      if (existingPhone.rowCount > 0) {
+        return existingPhone.rows[0];
+      }
+    }
+
+    // Insert new customer record
+    const result = await pool.query(
+      `INSERT INTO customers (customer_name, email, phone_number)
+       VALUES ($1, $2, $3)
+       RETURNING customer_id, customer_name, email, phone_number`,
+      [name, email, phone]
+    );
+
+    return result.rows[0];
+  } catch (err) {
+    console.error('Error creating or finding customer:', err);
+    throw err;
+  }
+}
+
 
 //BY FUNCTION
 
 async function getManagerData() {
-    const [inventory, products, employees, lowStock] = await Promise.all([
-        getInventory(),
-        getMenuItems(),
-        getEmployees(),
-        getLowStockItems()
-    ]);
+  const [inventory, products, employees, lowStock] = await Promise.all([
+    getInventory(),
+    getMenuItems(),
+    getEmployees(),
+    getLowStockItems()
+  ]);
 
-    return {
-        inventory,
-        products,
-        employees,
-        lowStock,
-        dbName: process.env.PSQL_DATABASE || 'troupe_04_db',
-        dbHost: process.env.PSQL_HOST || 'csce-315-db.engr.tamu.edu'
-    };
+  return {
+    inventory,
+    products,
+    employees,
+    lowStock,
+    dbName: process.env.PSQL_DATABASE || 'troupe_04_db',
+    dbHost: process.env.PSQL_HOST || 'csce-315-db.engr.tamu.edu'
+  };
 }
 
 module.exports = {
@@ -803,28 +1062,34 @@ module.exports = {
   getOrderHistory,
   getOrderProducts,
   getOrderAddIns,
-    getEmployees,
-    getEmployeeByGithubId,
-    getEmployeeById,
-    getItems,
-    getXReport,
-    getInventoryUsage,
-    getOrderHistory,
+  getOrderStatus,
+  getRecommendationFeedbackStats,
+  getEmployees,
+  getEmployeeByGithubId,
+  getEmployeeById,
+  getItems,
+  getXReport,
+  getInventoryUsage,
+  getCustomerByPhone,
+  getCustomerByEmail,
+  createOrFindCustomer,
 
-    // Setters
-    addEmployee,
-    updateEmployee,
-    removeEmployee,
-    addProduct,
-    updateProductPrice,
-    removeProduct,
-    addItem,
-    removeItem,
-    addInventoryItem,
-    updateInventoryStock,
-    addProductWithItems,
-    setProductConstituentItems,
-    placeOrder,
+  // Setters
+  addEmployee,
+  updateEmployee,
+  removeEmployee,
+  addProduct,
+  updateProductPrice,
+  removeProduct,
+  addItem,
+  removeItem,
+  addInventoryItem,
+  updateInventoryStock,
+  addProductWithItems,
+  setProductConstituentItems,
+  placeOrder,
+  updateOrderStatus,
+  saveRecommendationFeedback,
 
   // Screen-level data
   getManagerData

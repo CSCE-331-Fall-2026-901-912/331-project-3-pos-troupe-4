@@ -1,0 +1,126 @@
+/* Order Status & Email Notification System Styles */
+
+.order-notification-system-root {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* Status Update Toast Banner */
+.order-status-toast {
+  background: #ffffff;
+  border: 1.5px solid #2e6f5e;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(46, 111, 94, 0.15);
+  animation: slideInToast 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInToast {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.order-toast-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.order-toast-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.order-toast-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.order-toast-body strong {
+  font-size: 0.82rem;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.order-toast-body span {
+  font-size: 0.78rem;
+  color: #2e6f5e;
+  font-weight: 600;
+}
+
+.order-toast-dismiss {
+  background: transparent;
+  border: none;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.order-toast-dismiss:hover {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Live Email Notification Indicator Card */
+.order-email-indicator-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.order-email-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.order-email-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.order-email-title {
+  font-size: 0.82rem;
+  color: #166534;
+  font-weight: 700;
+}
+
+.order-email-desc {
+  font-size: 0.76rem;
+  color: #374151;
+  line-height: 1.35;
+}
+
+@media (max-width: 480px) {
+  .order-email-indicator-card {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .order-email-title {
+    font-size: 0.78rem;
+  }
+
+  .order-email-desc {
+    font-size: 0.72rem;
+  }
+}

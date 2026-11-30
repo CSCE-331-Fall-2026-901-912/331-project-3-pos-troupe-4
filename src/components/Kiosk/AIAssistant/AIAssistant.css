@@ -226,3 +226,153 @@
         opacity: 1;
     }
 }
+
+/* ==========================================================================
+   SIMULATED PHONE VIEW (CustomerOrderView inside PhoneSimulator)
+   ========================================================================== */
+.customer-order-root.is-simulated-view .ai-assistant-container,
+.ai-assistant-container.is-simulated {
+    position: absolute !important;
+    bottom: 1rem !important;
+    right: 1rem !important;
+    z-index: 48 !important;
+    font-family: var(--font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+.customer-order-root.is-simulated-view .ai-assistant-container.has-cart-bar,
+.ai-assistant-container.is-simulated.has-cart-bar {
+    bottom: 4.8rem !important;
+    transition: bottom 0.25s ease;
+}
+
+.customer-order-root.is-simulated-view .ai-assistant-toggle,
+.ai-assistant-container.is-simulated .ai-assistant-toggle {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 24px !important;
+    box-shadow: 0 4px 14px rgba(85, 53, 138, 0.35) !important;
+}
+
+.customer-order-root.is-simulated-view .ai-assistant-window,
+.ai-assistant-container.is-simulated .ai-assistant-window {
+    position: absolute !important;
+    bottom: 56px !important;
+    right: 0 !important;
+    width: 345px !important;
+    max-width: calc(393px - 2rem) !important;
+    height: 480px !important;
+    max-height: 520px !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+    z-index: 50 !important;
+}
+
+/* ==========================================================================
+   NATIVE MOBILE VIEW (Real Mobile Browser)
+   ========================================================================== */
+.ai-assistant-container.is-mobile:not(.is-simulated) {
+    position: fixed !important;
+    bottom: 1.25rem !important;
+    right: 1.25rem !important;
+    z-index: 9999 !important;
+}
+
+.ai-assistant-container.is-mobile:not(.is-simulated).has-cart-bar {
+    bottom: 5.25rem !important;
+    transition: bottom 0.25s ease;
+}
+
+.ai-assistant-container.is-mobile:not(.is-simulated) .ai-assistant-toggle {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 26px !important;
+}
+
+/* ==========================================================================
+   DESKTOP CUSTOMER VIEW
+   ========================================================================== */
+.customer-order-root.is-desktop-view .ai-assistant-container {
+    position: fixed !important;
+    bottom: 24px !important;
+    right: 24px !important;
+    z-index: 9999 !important;
+}
+
+/* ==========================================================================
+   HIGH CONTRAST MODE
+   ========================================================================== */
+html.high-contrast .ai-assistant-toggle {
+    background: #ffff00 !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 0 12px rgba(255, 255, 0, 0.6) !important;
+}
+
+html.high-contrast .ai-assistant-window {
+    background: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    box-shadow: 0 0 20px rgba(255, 255, 0, 0.3) !important;
+}
+
+html.high-contrast .ai-assistant-header {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border-bottom: 2px solid #ffff00 !important;
+}
+
+html.high-contrast .ai-assistant-avatar {
+    background: #222222 !important;
+    color: #ffff00 !important;
+    border: 1px solid #ffff00 !important;
+}
+
+html.high-contrast .ai-assistant-close {
+    color: #ffff00 !important;
+}
+
+html.high-contrast .ai-assistant-messages {
+    background: #000000 !important;
+}
+
+html.high-contrast .ai-message.assistant {
+    background: #111111 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffff00 !important;
+}
+
+html.high-contrast .ai-message.user {
+    background: #ffff00 !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+    border: 1.5px solid #ffffff !important;
+}
+
+html.high-contrast .ai-assistant-input-area {
+    background: #000000 !important;
+    border-top: 2px solid #ffff00 !important;
+}
+
+html.high-contrast .ai-assistant-input-area input {
+    background: #000000 !important;
+    color: #ffff00 !important;
+    border: 1.5px solid #ffff00 !important;
+}
+
+html.high-contrast .ai-assistant-input-area input::placeholder {
+    color: rgba(255, 255, 0, 0.6) !important;
+}
+
+html.high-contrast .ai-assistant-input-area button {
+    background: #ffff00 !important;
+    color: #000000 !important;
+    font-weight: 900 !important;
+}
+
+html.high-contrast .ai-assistant-input-area button:disabled {
+    background: #333333 !important;
+    color: #777777 !important;
+}
+
+html.high-contrast .ai-typing span {
+    background: #ffff00 !important;
+}

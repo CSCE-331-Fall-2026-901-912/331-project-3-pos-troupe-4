@@ -1349,6 +1349,8 @@
 
 .customer-order-root.is-simulated-view .customer-modal-backdrop,
 .customer-order-root.is-simulated-view .customer-cart-backdrop,
+.customer-order-root.is-simulated-view .rec-modal-backdrop,
+.customer-order-root.is-simulated-view .sms-thread-backdrop,
 .is-simulated-backdrop {
   position: absolute !important;
   inset: 0 !important;
@@ -1357,14 +1359,21 @@
   z-index: 500 !important;
   border-radius: 36px !important;
   overflow: hidden !important;
+  align-items: flex-end !important;
+  padding: 0 !important;
 }
 
 .customer-order-root.is-simulated-view .customer-modal-card.is-mobile-sheet,
-.customer-order-root.is-simulated-view .customer-profile-card.is-mobile-sheet {
+.customer-order-root.is-simulated-view .customer-profile-card.is-mobile-sheet,
+.customer-order-root.is-simulated-view .sms-thread-modal,
+.customer-order-root.is-simulated-view .rec-modal-dialog {
   width: 100% !important;
   max-width: 100% !important;
-  max-height: 82% !important;
+  max-height: 85% !important;
   border-radius: 20px 20px 0 0 !important;
+  margin: auto 0 0 !important;
+  align-self: flex-end !important;
+  box-sizing: border-box !important;
 }
 
 .customer-order-root.is-simulated-view .customer-cart-panel.is-mobile-cart-panel {

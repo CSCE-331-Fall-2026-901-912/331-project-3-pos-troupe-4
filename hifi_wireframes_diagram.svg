@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" style="background:#090d16; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <linearGradient id="bg28" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#151e2e"/>
+    </linearGradient>
+    <filter id="hifi-glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+    <marker id="hifi-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a7c957"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bg28)"/>
+
+  <!-- Title & Subtitle -->
+  <text x="800" y="55" text-anchor="middle" fill="#f8fafc" font-size="32" font-weight="700" letter-spacing="1">HI-FI WIREFRAMES &amp; DESIGN SYSTEM OVERHAUL</text>
+  <text x="800" y="88" text-anchor="middle" fill="#a7c957" font-size="16" font-weight="500">Master Doc Brand Palette (#2E6F5E, #A7C957) &bull; Packaging Protection &bull; Sticky Navigation &bull; Responsive Ergononics</text>
+
+  <!-- ==================== SCREEN 1: HI-FI KIOSK INTERFACE ==================== -->
+  <g filter="url(#hifi-glow)">
+    <rect x="60" y="130" width="460" height="700" rx="16" fill="#fafbf8" stroke="#2e6f5e" stroke-width="2"/>
+    
+    <!-- Topbar (AppHeader) -->
+    <rect x="60" y="130" width="460" height="55" rx="16" fill="#2e6f5e"/>
+    <text x="85" y="164" fill="#ffffff" font-size="16" font-weight="700">&#129483; Boba POS</text>
+    <rect x="185" y="145" width="85" height="24" rx="12" fill="#a7c957"/>
+    <text x="227" y="161" text-anchor="middle" fill="#142816" font-size="11" font-weight="800">KIOSK MODE</text>
+
+    <!-- Accessibility Bar in Header -->
+    <rect x="360" y="145" width="28" height="24" rx="4" fill="#ffffff" fill-opacity="0.2"/>
+    <text x="374" y="161" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">A-</text>
+    <rect x="395" y="145" width="42" height="24" rx="4" fill="#ffffff" fill-opacity="0.2"/>
+    <text x="416" y="161" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">100%</text>
+    <rect x="445" y="145" width="28" height="24" rx="4" fill="#ffffff" fill-opacity="0.2"/>
+    <text x="459" y="161" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">A+</text>
+    <rect x="480" y="145" width="28" height="24" rx="4" fill="#ffffff" fill-opacity="0.2"/>
+    <text x="494" y="161" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">&#9681;</text>
+
+    <!-- Category Tabs -->
+    <rect x="75" y="198" width="95" height="32" rx="16" fill="#2e6f5e"/>
+    <text x="122" y="219" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">All Drinks</text>
+
+    <rect x="178" y="198" width="105" height="32" rx="16" fill="#d9f0e1" stroke="#2e6f5e" stroke-width="1"/>
+    <text x="230" y="219" text-anchor="middle" fill="#2e6f5e" font-size="12" font-weight="600">Classic Milk</text>
+
+    <rect x="290" y="198" width="95" height="32" rx="16" fill="#ffffff" stroke="#e5ece6" stroke-width="1"/>
+    <text x="337" y="219" text-anchor="middle" fill="#4b5563" font-size="12">Fruit Teas</text>
+
+    <rect x="392" y="198" width="115" height="32" rx="16" fill="#ffffff" stroke="#e5ece6" stroke-width="1"/>
+    <text x="449" y="219" text-anchor="middle" fill="#4b5563" font-size="12">Specialties</text>
+
+    <!-- Search & Sort Bar -->
+    <rect x="75" y="240" width="265" height="36" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="95" y="263" fill="#94a3b8" font-size="13">&#128269; Search menu items...</text>
+    <rect x="350" y="240" width="155" height="36" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="427" y="263" text-anchor="middle" fill="#2e6f5e" font-size="12" font-weight="600">Sort: Popular &#9662;</text>
+
+    <!-- Product Grid (4 High-Fi Cards) -->
+    <!-- Card 1: Brown Sugar Milk Tea -->
+    <rect x="75" y="290" width="205" height="225" rx="10" fill="#ffffff" stroke="#e5ece6" stroke-width="1.5"/>
+    <rect x="75" y="290" width="205" height="105" rx="10" fill="#fef3c7"/>
+    <circle cx="177" cy="342" r="32" fill="#78350f" fill-opacity="0.15"/>
+    <text x="177" y="352" text-anchor="middle" fill="#78350f" font-size="28">&#129483;</text>
+    <text x="90" y="415" fill="#1f1f1f" font-size="14" font-weight="700">Brown Sugar Milk</text>
+    <text x="90" y="435" fill="#2e6f5e" font-size="15" font-weight="800">$5.50</text>
+    <rect x="90" y="455" width="175" height="36" rx="8" fill="#2e6f5e"/>
+    <text x="177" y="478" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Select &amp; Customize</text>
+
+    <!-- Card 2: Taro Milk Tea -->
+    <rect x="295" y="290" width="205" height="225" rx="10" fill="#ffffff" stroke="#e5ece6" stroke-width="1.5"/>
+    <rect x="295" y="290" width="205" height="105" rx="10" fill="#ede9fe"/>
+    <circle cx="397" cy="342" r="32" fill="#6d28d9" fill-opacity="0.15"/>
+    <text x="397" y="352" text-anchor="middle" fill="#6d28d9" font-size="28">&#127861;</text>
+    <text x="310" y="415" fill="#1f1f1f" font-size="14" font-weight="700">Taro Cream Tea</text>
+    <text x="310" y="435" fill="#2e6f5e" font-size="15" font-weight="800">$5.75</text>
+    <rect x="310" y="455" width="175" height="36" rx="8" fill="#2e6f5e"/>
+    <text x="397" y="478" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Select &amp; Customize</text>
+
+    <!-- Card 3: Mango Green Tea -->
+    <rect x="75" y="525" width="205" height="210" rx="10" fill="#ffffff" stroke="#e5ece6" stroke-width="1.5"/>
+    <rect x="75" y="525" width="205" height="95" rx="10" fill="#ffedd5"/>
+    <circle cx="177" cy="572" r="28" fill="#c2410c" fill-opacity="0.15"/>
+    <text x="177" y="582" text-anchor="middle" fill="#c2410c" font-size="24">&#127821;</text>
+    <text x="90" y="640" fill="#1f1f1f" font-size="14" font-weight="700">Mango Green Tea</text>
+    <text x="90" y="660" fill="#2e6f5e" font-size="15" font-weight="800">$5.25</text>
+    <rect x="90" y="680" width="175" height="36" rx="8" fill="#2e6f5e"/>
+    <text x="177" y="703" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Select &amp; Customize</text>
+
+    <!-- Card 4: Matcha Latte -->
+    <rect x="295" y="525" width="205" height="210" rx="10" fill="#ffffff" stroke="#e5ece6" stroke-width="1.5"/>
+    <rect x="295" y="525" width="205" height="95" rx="10" fill="#ecfccb"/>
+    <circle cx="397" cy="572" r="28" fill="#4d7c0f" fill-opacity="0.15"/>
+    <text x="397" y="582" text-anchor="middle" fill="#4d7c0f" font-size="24">&#127861;</text>
+    <text x="310" y="640" fill="#1f1f1f" font-size="14" font-weight="700">Matcha Latte</text>
+    <text x="310" y="660" fill="#2e6f5e" font-size="15" font-weight="800">$6.00</text>
+    <rect x="310" y="680" width="175" height="36" rx="8" fill="#2e6f5e"/>
+    <text x="397" y="703" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">Select &amp; Customize</text>
+
+    <!-- Sticky Bottom Bar -->
+    <rect x="60" y="750" width="460" height="80" rx="0" fill="#142816"/>
+    <text x="85" y="780" fill="#a7c957" font-size="12" font-weight="700">BAG TOTAL (2 ITEMS)</text>
+    <text x="85" y="808" fill="#ffffff" font-size="22" font-weight="800">$12.50</text>
+    <rect x="320" y="765" width="180" height="48" rx="10" fill="#a7c957"/>
+    <text x="410" y="795" text-anchor="middle" fill="#142816" font-size="15" font-weight="800">Review &amp; Pay &rarr;</text>
+
+    <text x="290" y="855" text-anchor="middle" fill="#a7c957" font-size="15" font-weight="700">1. Refined Customer Kiosk (Design Tokens)</text>
+  </g>
+
+  <!-- Flow Arrow -->
+  <path d="M 530 400 L 575 400" fill="none" stroke="#a7c957" stroke-width="2.5" marker-end="url(#hifi-arrow)"/>
+
+  <!-- ==================== SCREEN 2: HI-FI CUSTOMIZATION MODAL (PACKAGING SAFEGUARDS) ==================== -->
+  <g filter="url(#hifi-glow)">
+    <rect x="585" y="130" width="460" height="700" rx="16" fill="#ffffff" stroke="#2e6f5e" stroke-width="2"/>
+    
+    <!-- Modal Header -->
+    <rect x="585" y="130" width="460" height="55" rx="16" fill="#2e6f5e"/>
+    <text x="610" y="164" fill="#ffffff" font-size="17" font-weight="700">Customize: Brown Sugar Boba</text>
+    <circle cx="1015" cy="157" r="14" fill="#ffffff" fill-opacity="0.2"/>
+    <text x="1015" y="162" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">&times;</text>
+
+    <!-- KEY DESIGN MOVE BANNER: PACKAGING SAFEGUARD -->
+    <rect x="605" y="198" width="420" height="48" rx="8" fill="#d9f0e1" stroke="#2e6f5e" stroke-width="1.5"/>
+    <text x="625" y="220" fill="#142816" font-size="12" font-weight="800">&#128737; USER STUDY FIX: Packaging Protected</text>
+    <text x="625" y="236" fill="#2e6f5e" font-size="11">Cups, lids &amp; straws locked from removal &bull; Consumables only</text>
+
+    <!-- Ice Level Selection -->
+    <text x="610" y="270" fill="#1f1f1f" font-size="13" font-weight="700">ICE LEVEL (REQUIRED)</text>
+    <rect x="610" y="282" width="95" height="34" rx="8" fill="#f3f4f6" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="657" y="304" text-anchor="middle" fill="#4b5563" font-size="12">No Ice</text>
+
+    <rect x="715" y="282" width="95" height="34" rx="8" fill="#2e6f5e"/>
+    <text x="762" y="304" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Less Ice &#10003;</text>
+
+    <rect x="820" y="282" width="95" height="34" rx="8" fill="#f3f4f6" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="867" y="304" text-anchor="middle" fill="#4b5563" font-size="12">Regular</text>
+
+    <rect x="925" y="282" width="95" height="34" rx="8" fill="#f3f4f6" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="972" y="304" text-anchor="middle" fill="#4b5563" font-size="12">Extra Ice</text>
+
+    <!-- Sweetness Selection -->
+    <text x="610" y="342" fill="#1f1f1f" font-size="13" font-weight="700">SWEETNESS LEVEL (REQUIRED)</text>
+    <rect x="610" y="354" width="95" height="34" rx="8" fill="#f3f4f6" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="657" y="376" text-anchor="middle" fill="#4b5563" font-size="12">0% (Unsweet)</text>
+
+    <rect x="715" y="354" width="95" height="34" rx="8" fill="#f3f4f6" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="762" y="376" text-anchor="middle" fill="#4b5563" font-size="12">30% (Light)</text>
+
+    <rect x="820" y="354" width="95" height="34" rx="8" fill="#2e6f5e"/>
+    <text x="867" y="376" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">50% (Half) &#10003;</text>
+
+    <rect x="925" y="354" width="95" height="34" rx="8" fill="#f3f4f6" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="972" y="376" text-anchor="middle" fill="#4b5563" font-size="12">100% (Std)</text>
+
+    <!-- Add-In Toppings -->
+    <text x="610" y="415" fill="#1f1f1f" font-size="13" font-weight="700">ADD-IN TOPPINGS (+$0.75 EACH)</text>
+
+    <!-- Selected Topping 1 -->
+    <rect x="610" y="430" width="410" height="42" rx="8" fill="#d9f0e1" stroke="#2e6f5e" stroke-width="1.5"/>
+    <rect x="625" y="442" width="18" height="18" rx="4" fill="#2e6f5e"/>
+    <text x="634" y="456" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">&#10003;</text>
+    <text x="655" y="456" fill="#142816" font-size="13" font-weight="700">Brown Sugar Pearls</text>
+    <text x="1005" y="456" text-anchor="end" fill="#2e6f5e" font-size="13" font-weight="700">+$0.75</text>
+
+    <!-- Unselected Topping 2 -->
+    <rect x="610" y="480" width="410" height="42" rx="8" fill="#ffffff" stroke="#e5ece6" stroke-width="1"/>
+    <rect x="625" y="492" width="18" height="18" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="655" y="506" fill="#4b5563" font-size="13">Lychee Popping Pearls</text>
+    <text x="1005" y="506" text-anchor="end" fill="#94a3b8" font-size="13">+$0.75</text>
+
+    <!-- Selected Topping 3 -->
+    <rect x="610" y="530" width="410" height="42" rx="8" fill="#d9f0e1" stroke="#2e6f5e" stroke-width="1.5"/>
+    <rect x="625" y="542" width="18" height="18" rx="4" fill="#2e6f5e"/>
+    <text x="634" y="556" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">&#10003;</text>
+    <text x="655" y="556" fill="#142816" font-size="13" font-weight="700">Grass Jelly</text>
+    <text x="1005" y="556" text-anchor="end" fill="#2e6f5e" font-size="13" font-weight="700">+$0.75</text>
+
+    <!-- Modify Cart Support Feature -->
+    <rect x="610" y="585" width="410" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+    <text x="630" y="610" fill="#92400e" font-size="12" font-weight="700">&#9998; In-Cart Modification Supported: Live item editing</text>
+
+    <!-- Modal Action Buttons -->
+    <rect x="610" y="650" width="195" height="50" rx="10" fill="#ffffff" stroke="#2e6f5e" stroke-width="1.5"/>
+    <text x="707" y="682" text-anchor="middle" fill="#2e6f5e" font-size="15" font-weight="700">Cancel</text>
+
+    <rect x="825" y="650" width="195" height="50" rx="10" fill="#2e6f5e"/>
+    <text x="922" y="682" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">Update Order ($7.00)</text>
+
+    <text x="815" y="855" text-anchor="middle" fill="#a7c957" font-size="15" font-weight="700">2. Whitelisted Customization &amp; In-Cart Edit</text>
+  </g>
+
+  <!-- Flow Arrow -->
+  <path d="M 1055 400 L 1100 400" fill="none" stroke="#a7c957" stroke-width="2.5" marker-end="url(#hifi-arrow)"/>
+
+  <!-- ==================== SCREEN 3: PHONE SIMULATOR (MOBILE ORDERING) ==================== -->
+  <g filter="url(#hifi-glow)">
+    <!-- Smartphone Chassis -->
+    <rect x="1110" y="130" width="430" height="700" rx="36" fill="#000000" stroke="#334155" stroke-width="3"/>
+    <!-- Screen Bezel -->
+    <rect x="1125" y="145" width="400" height="670" rx="28" fill="#fafbf8"/>
+    <!-- Dynamic Island Pill -->
+    <rect x="1275" y="155" width="100" height="22" rx="11" fill="#000000"/>
+    <circle cx="1360" cy="166" r="5" fill="#1e293b"/>
+
+    <!-- Mobile App Header -->
+    <rect x="1125" y="185" width="400" height="50" fill="#2e6f5e"/>
+    <text x="1145" y="216" fill="#ffffff" font-size="16" font-weight="700">&#129483; Boba Express</text>
+    <rect x="1435" y="195" width="70" height="28" rx="14" fill="#a7c957"/>
+    <text x="1470" y="214" text-anchor="middle" fill="#142816" font-size="11" font-weight="800">Account</text>
+
+    <!-- Customer Greeting Card -->
+    <rect x="1140" y="245" width="370" height="75" rx="12" fill="#d9f0e1" stroke="#2e6f5e" stroke-width="1"/>
+    <text x="1155" y="272" fill="#142816" font-size="15" font-weight="800">Welcome Back, Joshua!</text>
+    <text x="1155" y="293" fill="#2e6f5e" font-size="12">140 Boba Rewards Points &bull; Gold Member</text>
+    <text x="1155" y="310" fill="#4b5563" font-size="11">Est. Pickup: 10-15 mins</text>
+
+    <!-- 1-Tap Quick Reorder Section -->
+    <text x="1140" y="345" fill="#1f1f1f" font-size="13" font-weight="700">&#9829; FAVORITES &amp; QUICK REORDER</text>
+    <rect x="1140" y="358" width="370" height="70" rx="10" fill="#ffffff" stroke="#e5ece6" stroke-width="1.5"/>
+    <circle cx="1175" cy="393" r="20" fill="#fef3c7"/>
+    <text x="1175" y="400" text-anchor="middle" fill="#78350f" font-size="18">&#129483;</text>
+    <text x="1205" y="383" fill="#1f1f1f" font-size="13" font-weight="700">"My Go-To Drink"</text>
+    <text x="1205" y="401" fill="#6b7280" font-size="11">Brown Sugar Milk, Less Ice, 50% Sugar, Boba</text>
+    <text x="1205" y="418" fill="#2e6f5e" font-size="12" font-weight="700">$6.25</text>
+    <rect x="1425" y="375" width="75" height="35" rx="8" fill="#2e6f5e"/>
+    <text x="1462" y="398" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">+ Add</text>
+
+    <!-- Mobile Catalog Item -->
+    <text x="1140" y="450" fill="#1f1f1f" font-size="13" font-weight="700">FEATURED PROMOTIONS</text>
+    <rect x="1140" y="465" width="370" height="70" rx="10" fill="#ffffff" stroke="#e5ece6" stroke-width="1.5"/>
+    <circle cx="1175" cy="500" r="20" fill="#ffedd5"/>
+    <text x="1175" y="507" text-anchor="middle" fill="#c2410c" font-size="18">&#127821;</text>
+    <text x="1205" y="492" fill="#1f1f1f" font-size="13" font-weight="700">Mango Passionfruit Freeze</text>
+    <text x="1205" y="510" fill="#6b7280" font-size="11">Cold brewed jasmine tea with fresh mango</text>
+    <text x="1205" y="525" fill="#2e6f5e" font-size="12" font-weight="700">$5.75</text>
+    <rect x="1425" y="482" width="75" height="35" rx="8" fill="#2e6f5e"/>
+    <text x="1462" y="505" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">+ Add</text>
+
+    <!-- Mobile Drawer Checkout Bar -->
+    <rect x="1125" y="685" width="400" height="130" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="1300" y="695" width="50" height="4" rx="2" fill="#cbd5e1"/>
+    <text x="1145" y="725" fill="#1f1f1f" font-size="15" font-weight="800">Your Bag &bull; 1 Drink ($6.25)</text>
+    <text x="1145" y="745" fill="#6b7280" font-size="12">Pickup at Counter &bull; No physical wait</text>
+    <rect x="1145" y="755" width="360" height="45" rx="10" fill="#2e6f5e"/>
+    <text x="1325" y="783" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">Submit Mobile Order &rarr;</text>
+
+    <text x="1325" y="855" text-anchor="middle" fill="#a7c957" font-size="15" font-weight="700">3. Mobile Ordering &amp; Account Portal</text>
+  </g>
+</svg>

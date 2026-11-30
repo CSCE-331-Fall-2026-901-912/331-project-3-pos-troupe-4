@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backend Database ERD Diagram — Slide 17</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #090d16;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      max-width: 1200px;
+      width: 100%;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #38bdf8;
+    }
+    p {
+      margin: 4px 0 0 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button, a.btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button:hover, a.btn:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background: #334155;
+    }
+    button.secondary:hover {
+      background: #475569;
+    }
+    .diagram-container {
+      max-width: 1200px;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .grid-row {
+      max-width: 1200px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .grid-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .box {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 20px;
+      box-sizing: border-box;
+      border: 1px solid #334155;
+    }
+    .box h3 {
+      margin-top: 0;
+      color: #38bdf8;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .code-text {
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.4;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre;
+      user-select: all;
+    }
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>PostgreSQL Database ERD Diagram</h1>
+      <p>Visual for Slide 17 &bull; 8 Relational Entities &bull; Primary &amp; Foreign Keys &bull; Bill of Materials</p>
+    </div>
+    <div class="btn-group">
+      <button onclick="downloadPNG()">
+        &#128190; Download 1600x900 PNG for Google Slides
+      </button>
+      <a class="btn secondary" href="https://mermaid.live" target="_blank" rel="noopener">
+        &#128279; Open Mermaid Live Editor
+      </a>
+    </div>
+  </div>
+
+  <div class="diagram-container">
+    <!-- Embed SVG Directly -->
+    <svg id="erd-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" style="background:#0f172a; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+      <defs>
+        <linearGradient id="erd-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+        <filter id="table-shadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/>
+        </filter>
+        <marker id="erd-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+        </marker>
+        <marker id="erd-arrow-emerald" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+        </marker>
+        <marker id="erd-arrow-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+        </marker>
+      </defs>
+
+      <rect width="1600" height="900" fill="url(#erd-bg)"/>
+
+      <text x="800" y="55" text-anchor="middle" fill="#f8fafc" font-size="30" font-weight="700" letter-spacing="1">POSTGRESQL DATABASE ENTITY-RELATIONSHIP DIAGRAM (ERD)</text>
+      <text x="800" y="85" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="400">Team 04 Point-of-Sale Relational Schema &bull; 8 Entities &bull; Foreign Key Constraints &bull; Bill of Materials</text>
+
+      <!-- Employees -->
+      <g filter="url(#table-shadow)">
+        <rect x="70" y="130" width="280" height="200" rx="10" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+        <path d="M 70 140 Q 70 130 80 130 L 340 130 Q 350 130 350 140 L 350 172 L 70 172 Z" fill="#1d4ed8"/>
+        <text x="85" y="158" fill="#ffffff" font-size="16" font-weight="700">Employees</text>
+        <text x="335" y="158" text-anchor="end" fill="#bfdbfe" font-size="12">Staff &amp; Auth</text>
+        <rect x="80" y="182" width="28" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="94" y="195" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK</text>
+        <text x="116" y="196" fill="#f8fafc" font-size="13" font-weight="600">Employee_ID</text>
+        <text x="335" y="196" text-anchor="end" fill="#94a3b8" font-size="12">INTEGER</text>
+        <text x="116" y="228" fill="#cbd5e1" font-size="13">Employee_Name</text>
+        <text x="335" y="228" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+        <text x="116" y="260" fill="#cbd5e1" font-size="13">Is_Manager</text>
+        <text x="335" y="260" text-anchor="end" fill="#94a3b8" font-size="12">BOOLEAN</text>
+        <text x="116" y="292" fill="#cbd5e1" font-size="13">Password</text>
+        <text x="335" y="292" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+      </g>
+
+      <!-- Order_History -->
+      <g filter="url(#table-shadow)">
+        <rect x="440" y="130" width="310" height="235" rx="10" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+        <path d="M 440 140 Q 440 130 450 130 L 740 130 Q 750 130 750 140 L 750 172 L 440 172 Z" fill="#1d4ed8"/>
+        <text x="455" y="158" fill="#ffffff" font-size="16" font-weight="700">Order_History</text>
+        <text x="735" y="158" text-anchor="end" fill="#bfdbfe" font-size="12">Completed Orders</text>
+        <rect x="450" y="182" width="28" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="464" y="195" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK</text>
+        <text x="486" y="196" fill="#f8fafc" font-size="13" font-weight="600">Order_ID</text>
+        <text x="735" y="196" text-anchor="end" fill="#94a3b8" font-size="12">INTEGER</text>
+        <rect x="450" y="214" width="28" height="18" rx="4" fill="#38bdf8" fill-opacity="0.2"/>
+        <text x="464" y="227" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">FK</text>
+        <text x="486" y="228" fill="#f8fafc" font-size="13" font-weight="600">Employee_ID</text>
+        <text x="735" y="228" text-anchor="end" fill="#94a3b8" font-size="12">INTEGER</text>
+        <text x="486" y="260" fill="#cbd5e1" font-size="13">Total_Price</text>
+        <text x="735" y="260" text-anchor="end" fill="#94a3b8" font-size="12">DECIMAL(10,2)</text>
+        <text x="486" y="292" fill="#cbd5e1" font-size="13">Customer_Name</text>
+        <text x="735" y="292" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+        <text x="486" y="324" fill="#cbd5e1" font-size="13">Date_Time</text>
+        <text x="735" y="324" text-anchor="end" fill="#94a3b8" font-size="12">TIMESTAMP</text>
+      </g>
+
+      <!-- Orders_Products -->
+      <g filter="url(#table-shadow)">
+        <rect x="850" y="130" width="300" height="170" rx="10" fill="#1e293b" stroke="#0ea5e9" stroke-width="1.5"/>
+        <path d="M 850 140 Q 850 130 860 130 L 1140 130 Q 1150 130 1150 140 L 1150 172 L 850 172 Z" fill="#0284c7"/>
+        <text x="865" y="158" fill="#ffffff" font-size="16" font-weight="700">Orders_Products</text>
+        <text x="1135" y="158" text-anchor="end" fill="#bae6fd" font-size="12">Order Items (M:N)</text>
+        <rect x="860" y="184" width="28" height="18" rx="4" fill="#38bdf8" fill-opacity="0.2"/>
+        <text x="874" y="197" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">FK</text>
+        <text x="896" y="198" fill="#f8fafc" font-size="13" font-weight="600">Order_ID</text>
+        <text x="1135" y="198" text-anchor="end" fill="#94a3b8" font-size="12">INTEGER</text>
+        <rect x="860" y="222" width="28" height="18" rx="4" fill="#38bdf8" fill-opacity="0.2"/>
+        <text x="874" y="235" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">FK</text>
+        <text x="896" y="236" fill="#f8fafc" font-size="13" font-weight="600">Product_Name</text>
+        <text x="1135" y="236" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+      </g>
+
+      <!-- Products -->
+      <g filter="url(#table-shadow)">
+        <rect x="1245" y="130" width="280" height="160" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+        <path d="M 1245 140 Q 1245 130 1255 130 L 1515 130 Q 1525 130 1525 140 L 1525 172 L 1245 172 Z" fill="#059669"/>
+        <text x="1260" y="158" fill="#ffffff" font-size="16" font-weight="700">Products</text>
+        <text x="1510" y="158" text-anchor="end" fill="#a7f3d0" font-size="12">Menu Drinks</text>
+        <rect x="1255" y="184" width="28" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="1269" y="197" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK</text>
+        <text x="1291" y="198" fill="#f8fafc" font-size="13" font-weight="600">Product_Name</text>
+        <text x="1510" y="198" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+        <text x="1291" y="236" fill="#cbd5e1" font-size="13">Price</text>
+        <text x="1510" y="236" text-anchor="end" fill="#94a3b8" font-size="12">DECIMAL(10,2)</text>
+      </g>
+
+      <!-- Add_Ins -->
+      <g filter="url(#table-shadow)">
+        <rect x="440" y="440" width="310" height="170" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+        <path d="M 440 450 Q 440 440 450 440 L 740 440 Q 750 440 750 450 L 750 482 L 440 482 Z" fill="#d97706"/>
+        <text x="455" y="468" fill="#ffffff" font-size="16" font-weight="700">Add_Ins</text>
+        <text x="735" y="468" text-anchor="end" fill="#fde68a" font-size="12">Drink Modifiers</text>
+        <rect x="450" y="494" width="28" height="18" rx="4" fill="#38bdf8" fill-opacity="0.2"/>
+        <text x="464" y="507" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">FK</text>
+        <text x="486" y="508" fill="#f8fafc" font-size="13" font-weight="600">Order_ID</text>
+        <text x="735" y="508" text-anchor="end" fill="#94a3b8" font-size="12">INTEGER</text>
+        <rect x="450" y="532" width="28" height="18" rx="4" fill="#38bdf8" fill-opacity="0.2"/>
+        <text x="464" y="545" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800">FK</text>
+        <text x="486" y="546" fill="#f8fafc" font-size="13" font-weight="600">Item_Name</text>
+        <text x="735" y="546" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+      </g>
+
+      <!-- Products_Items -->
+      <g filter="url(#table-shadow)">
+        <rect x="1245" y="370" width="280" height="180" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+        <path d="M 1245 380 Q 1245 370 1255 370 L 1515 370 Q 1525 370 1525 380 L 1525 412 L 1245 412 Z" fill="#059669"/>
+        <text x="1260" y="398" fill="#ffffff" font-size="16" font-weight="700">Products_Items</text>
+        <text x="1510" y="398" text-anchor="end" fill="#a7f3d0" font-size="12">Recipe BOM</text>
+        <rect x="1255" y="424" width="46" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="1278" y="437" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK, FK</text>
+        <text x="1309" y="438" fill="#f8fafc" font-size="13" font-weight="600">Item_Name</text>
+        <text x="1510" y="438" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+        <rect x="1255" y="462" width="46" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="1278" y="475" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK, FK</text>
+        <text x="1309" y="476" fill="#f8fafc" font-size="13" font-weight="600">Product_Name</text>
+        <text x="1510" y="476" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+      </g>
+
+      <!-- Items -->
+      <g filter="url(#table-shadow)">
+        <rect x="850" y="440" width="300" height="200" rx="10" fill="#1e293b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <path d="M 850 450 Q 850 440 860 440 L 1140 440 Q 1150 440 1150 450 L 1150 482 L 850 482 Z" fill="#7c3aed"/>
+        <text x="865" y="468" fill="#ffffff" font-size="16" font-weight="700">Items</text>
+        <text x="1135" y="468" text-anchor="end" fill="#ddd6fe" font-size="12">Raw Ingredients</text>
+        <rect x="860" y="494" width="28" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="874" y="507" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK</text>
+        <text x="896" y="508" fill="#f8fafc" font-size="13" font-weight="600">Item_Name</text>
+        <text x="1135" y="508" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+        <text x="896" y="546" fill="#cbd5e1" font-size="13">Price</text>
+        <text x="1135" y="546" text-anchor="end" fill="#94a3b8" font-size="12">DECIMAL(10,2)</text>
+        <text x="896" y="584" fill="#cbd5e1" font-size="13">Is_Addable</text>
+        <text x="1135" y="584" text-anchor="end" fill="#94a3b8" font-size="12">BOOLEAN</text>
+      </g>
+
+      <!-- Inventory -->
+      <g filter="url(#table-shadow)">
+        <rect x="850" y="695" width="300" height="160" rx="10" fill="#1e293b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <path d="M 850 705 Q 850 695 860 695 L 1140 695 Q 1150 695 1150 705 L 1150 737 L 850 737 Z" fill="#7c3aed"/>
+        <text x="865" y="723" fill="#ffffff" font-size="16" font-weight="700">Inventory</text>
+        <text x="1135" y="723" text-anchor="end" fill="#ddd6fe" font-size="12">Live Stock Levels</text>
+        <rect x="860" y="749" width="46" height="18" rx="4" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="883" y="762" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="800">PK, FK</text>
+        <text x="914" y="763" fill="#f8fafc" font-size="13" font-weight="600">Item_Name</text>
+        <text x="1135" y="763" text-anchor="end" fill="#94a3b8" font-size="12">TEXT</text>
+        <text x="914" y="801" fill="#cbd5e1" font-size="13">Amount</text>
+        <text x="1135" y="801" text-anchor="end" fill="#94a3b8" font-size="12">INT</text>
+      </g>
+
+      <!-- Connectors -->
+      <line x1="350" y1="215" x2="440" y2="215" stroke="#38bdf8" stroke-width="2" marker-end="url(#erd-arrow)"/>
+      <text x="365" y="208" fill="#38bdf8" font-size="11" font-weight="700">1</text>
+      <text x="425" y="208" fill="#38bdf8" font-size="11" font-weight="700">N</text>
+
+      <line x1="750" y1="195" x2="850" y2="195" stroke="#38bdf8" stroke-width="2" marker-end="url(#erd-arrow)"/>
+      <text x="765" y="188" fill="#38bdf8" font-size="11" font-weight="700">1</text>
+      <text x="835" y="188" fill="#38bdf8" font-size="11" font-weight="700">N</text>
+
+      <line x1="1245" y1="210" x2="1150" y2="210" stroke="#34d399" stroke-width="2" marker-end="url(#erd-arrow-emerald)"/>
+      <text x="1230" y="202" fill="#34d399" font-size="11" font-weight="700">1</text>
+      <text x="1165" y="202" fill="#34d399" font-size="11" font-weight="700">N</text>
+
+      <line x1="595" y1="365" x2="595" y2="440" stroke="#fbbf24" stroke-width="2" marker-end="url(#erd-arrow-amber)"/>
+      <text x="605" y="385" fill="#fbbf24" font-size="11" font-weight="700">1</text>
+      <text x="605" y="425" fill="#fbbf24" font-size="11" font-weight="700">N</text>
+
+      <line x1="850" y1="525" x2="750" y2="525" stroke="#a78bfa" stroke-width="2" marker-end="url(#erd-arrow)"/>
+      <text x="835" y="518" fill="#a78bfa" font-size="11" font-weight="700">1</text>
+      <text x="765" y="518" fill="#a78bfa" font-size="11" font-weight="700">N</text>
+
+      <line x1="1385" y1="290" x2="1385" y2="370" stroke="#34d399" stroke-width="2" marker-end="url(#erd-arrow-emerald)"/>
+      <text x="1395" y="315" fill="#34d399" font-size="11" font-weight="700">1</text>
+      <text x="1395" y="355" fill="#34d399" font-size="11" font-weight="700">N</text>
+
+      <line x1="1150" y1="500" x2="1245" y2="500" stroke="#a78bfa" stroke-width="2" marker-end="url(#erd-arrow)"/>
+      <text x="1165" y="492" fill="#a78bfa" font-size="11" font-weight="700">1</text>
+      <text x="1230" y="492" fill="#a78bfa" font-size="11" font-weight="700">N</text>
+
+      <line x1="1000" y1="640" x2="1000" y2="695" stroke="#a78bfa" stroke-width="2" marker-end="url(#erd-arrow)"/>
+      <text x="1010" y="658" fill="#a78bfa" font-size="11" font-weight="700">1</text>
+      <text x="1010" y="682" fill="#a78bfa" font-size="11" font-weight="700">1</text>
+
+      <!-- Legend -->
+      <g filter="url(#table-shadow)">
+        <rect x="70" y="695" width="280" height="160" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+        <text x="90" y="725" fill="#f8fafc" font-size="15" font-weight="700">Diagram Legend</text>
+        <rect x="90" y="740" width="28" height="16" rx="3" fill="#fbbf24" fill-opacity="0.2"/>
+        <text x="104" y="752" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="800">PK</text>
+        <text x="128" y="753" fill="#cbd5e1" font-size="12">Primary Key (Unique)</text>
+        <rect x="90" y="768" width="28" height="16" rx="3" fill="#38bdf8" fill-opacity="0.2"/>
+        <text x="104" y="780" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="800">FK</text>
+        <text x="128" y="781" fill="#cbd5e1" font-size="12">Foreign Key Constraint</text>
+        <text x="90" y="812" fill="#38bdf8" font-size="13" font-weight="700">1 &#8594; N</text>
+        <text x="140" y="812" fill="#cbd5e1" font-size="12">One-to-Many Relationship</text>
+        <text x="90" y="836" fill="#a78bfa" font-size="13" font-weight="700">1 &#8594; 1</text>
+        <text x="140" y="836" fill="#cbd5e1" font-size="12">One-to-One Inventory Stock</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="grid-row">
+    <!-- Mermaid Box -->
+    <div class="box">
+      <h3>
+        <span>Mermaid.js ERD Code</span>
+        <button class="secondary" style="padding: 6px 12px; font-size: 12px;" onclick="copyMermaid()">Copy Code</button>
+      </h3>
+      <div class="code-text" id="mermaidContent">erDiagram
+    Employees ||--o{ Order_History : "places"
+    Order_History ||--|{ Orders_Products : "contains"
+    Products ||--o{ Orders_Products : "ordered_in"
+    Order_History ||--o{ Add_Ins : "includes"
+    Items ||--o{ Add_Ins : "added_as"
+    Products ||--|{ Products_Items : "composed_of"
+    Items ||--o{ Products_Items : "constituent_of"
+    Items ||--|| Inventory : "tracked_in"
+
+    Employees {
+        int Employee_ID PK
+        text Employee_Name
+        boolean Is_Manager
+        text Password
+    }
+
+    Order_History {
+        int Order_ID PK
+        int Employee_ID FK
+        decimal Total_Price
+        text Customer_Name
+        timestamp Date_Time
+    }
+
+    Orders_Products {
+        int Order_ID FK
+        text Product_Name FK
+    }
+
+    Products {
+        text Product_Name PK
+        decimal Price
+    }
+
+    Add_Ins {
+        int Order_ID FK
+        text Item_Name FK
+    }
+
+    Products_Items {
+        text Item_Name PK_FK
+        text Product_Name PK_FK
+    }
+
+    Items {
+        text Item_Name PK
+        decimal Price
+        boolean Is_Addable
+    }
+
+    Inventory {
+        text Item_Name PK_FK
+        int Amount
+    }</div>
+    </div>
+
+    <!-- Web Antigravity Box -->
+    <div class="box">
+      <h3>
+        <span>Web Antigravity Image Prompt (Slide 17)</span>
+        <button class="secondary" style="padding: 6px 12px; font-size: 12px;" onclick="copyPrompt()">Copy Prompt</button>
+      </h3>
+      <div class="code-text" id="promptContent">A clean, high-resolution Entity-Relationship Diagram (ERD) of a relational database on a dark slate background (#0f172a), 16:9 presentation aspect ratio. Eight organized relational database table cards with glowing borders and headers in blue, green, and amber: Employees, Order_History, Orders_Products, Products, Products_Items, Items, Add_Ins, and Inventory. Each table clearly displays column names, data types, and distinct badges for Primary Keys (PK in gold) and Foreign Keys (FK in cyan). Clean directional connector lines with crow's foot notation and 1 to N cardinality indicators link the entities. Crisp presentation graphic, professional software engineering design, minimalist vector aesthetic.</div>
+    </div>
+  </div>
+
+  <canvas id="exportCanvas" width="1600" height="900"></canvas>
+
+  <script>
+    function downloadPNG() {
+      const svgElement = document.getElementById('erd-svg');
+      const svgString = new XMLSerializer().serializeToString(svgElement);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const URL = window.URL || window.webkitURL || window;
+      const blobURL = URL.createObjectURL(svgBlob);
+      
+      const image = new Image();
+      image.onload = function() {
+        const canvas = document.getElementById('exportCanvas');
+        const context = canvas.getContext('2d');
+        context.clearRect(0, 0, 1600, 900);
+        context.drawImage(image, 0, 0, 1600, 900);
+        
+        const pngURL = canvas.toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.download = 'Slide17_Backend_Database_ERD.png';
+        downloadLink.href = pngURL;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      };
+      image.src = blobURL;
+    }
+
+    function copyMermaid() {
+      const text = document.getElementById('mermaidContent').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Mermaid ERD code copied! You can paste it into https://mermaid.live or Markdown.');
+      });
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('promptContent').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Prompt copied! You can paste this directly into Web Antigravity.');
+      });
+    }
+  </script>
+</body>
+</html>

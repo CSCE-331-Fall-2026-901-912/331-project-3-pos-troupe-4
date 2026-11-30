@@ -1,0 +1,99 @@
+/* Customer checkout section */
+.customer-checkout {
+  margin: 24px 0;
+  padding: 22px 24px;
+  background: #ffffff;
+  border: 1px solid #dbe3e8;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.customer-checkout h3 {
+  margin: 0 0 6px;
+  color: #1f2937;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.customer-checkout label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #374151;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.customer-checkout input[type="radio"],
+.customer-checkout input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #16866a;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.customer-checkout input[type="text"],
+.customer-checkout input[type="tel"] {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.customer-checkout input[type="text"]:focus,
+.customer-checkout input[type="tel"]:focus {
+  outline: none;
+  border-color: #16866a;
+  box-shadow: 0 0 0 3px rgba(22, 134, 106, 0.12);
+}
+
+.customer-checkout input::placeholder {
+  color: #9ca3af;
+}
+
+.customer-checkout input:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.customer-checkout .btn {
+  align-self: flex-start;
+  margin: 2px 0;
+}
+
+.customer-checkout .muted {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+.customer-checkout label:has(input[type="checkbox"]) {
+  margin-top: 5px;
+  padding-top: 13px;
+  border-top: 1px solid #e5e7eb;
+  line-height: 1.4;
+}
+
+/* Responsive spacing */
+@media (max-width: 600px) {
+  .customer-checkout {
+    padding: 17px;
+    margin: 18px 0;
+  }
+
+  .customer-checkout input[type="text"],
+  .customer-checkout input[type="tel"] {
+    max-width: 100%;
+  }
+}

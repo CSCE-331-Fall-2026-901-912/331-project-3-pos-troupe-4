@@ -3,7 +3,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { sendAIMessage } from '../../../api';
 import './AIAssistant.css';
 
-export default function AIAssistant() {
+export default function AIAssistant({
+    isSimulated = false,
+    isMobile = false,
+    hasCartBar = false
+} = {}) {
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [messages, setMessages] = useState([
@@ -79,7 +83,7 @@ export default function AIAssistant() {
     };
 
     return (
-        <div className="ai-assistant-container">
+        <div className={`ai-assistant-container ${isSimulated ? 'is-simulated' : ''} ${isMobile ? 'is-mobile' : ''} ${hasCartBar ? 'has-cart-bar' : ''}`}>
 
             {/* Expanded chat window */}
             {isOpen && (

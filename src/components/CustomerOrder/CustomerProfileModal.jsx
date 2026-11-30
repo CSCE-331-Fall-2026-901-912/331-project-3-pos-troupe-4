@@ -187,7 +187,7 @@ export default function CustomerProfileModal({ isOpen, onClose, onSelectDrink, i
                 <input
                   id="acc-email"
                   type="email"
-                  placeholder="name@example.com"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="profile-input"

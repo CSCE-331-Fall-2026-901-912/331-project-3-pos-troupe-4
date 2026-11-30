@@ -1,0 +1,699 @@
+/* "Find Me a Drink" Adaptive Recommendation System Styles (PB-16) */
+
+/* Modal Backdrop */
+.rec-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: recFadeIn 0.25s ease-out;
+}
+
+@keyframes recFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.rec-modal-dialog {
+  width: 100%;
+  max-width: 580px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  animation: recScaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes recScaleUp {
+  from {
+    transform: scale(0.94) translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modal Header */
+.rec-modal-header {
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, #2e6f5e 0%, #245749 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rec-header-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rec-header-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.rec-header-title-wrap h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #ffffff;
+}
+
+.rec-header-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: #d9f0e1;
+}
+
+.rec-close-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #ffffff;
+  font-size: 1.1rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.rec-close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Progress Bar */
+.rec-progress-container {
+  background: #f1f5f9;
+  height: 6px;
+  width: 100%;
+}
+
+.rec-progress-fill {
+  background: linear-gradient(90deg, #a7c957, #2e6f5e);
+  height: 100%;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Modal Body */
+.rec-modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Quiz Steps */
+.quiz-step-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.quiz-step-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quiz-step-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #d9f0e1;
+  color: #2e6f5e;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.quiz-question-title {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.quiz-question-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+.quiz-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 480px) {
+  .quiz-options-grid.grid-2col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.quiz-option-card {
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quiz-option-card:hover {
+  border-color: #a7c957;
+  background: #f8fafc;
+  transform: translateY(-2px);
+}
+
+.quiz-option-card.selected {
+  border-color: #2e6f5e;
+  background: #f0fdf4;
+  box-shadow: 0 4px 12px rgba(46, 111, 94, 0.15);
+}
+
+.quiz-option-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.quiz-option-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.quiz-option-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.quiz-option-desc {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Modal Footer / Navigation Controls */
+.rec-modal-footer {
+  padding: 1rem 1.5rem;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rec-back-btn {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 0.65rem 1.25rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rec-back-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.rec-back-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rec-next-btn {
+  background: #2e6f5e;
+  border: none;
+  color: #ffffff;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rec-next-btn:hover:not(:disabled) {
+  background: #245749;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 111, 94, 0.25);
+}
+
+.rec-next-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Recommendations Results Screen */
+.rec-results-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rec-results-header {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.rec-results-header h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.rec-results-header p {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+/* Top Match Card */
+.top-match-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f4fbf7 100%);
+  border: 2px solid #2e6f5e;
+  border-radius: 20px;
+  padding: 1.4rem;
+  box-shadow: 0 10px 25px rgba(46, 111, 94, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.top-match-ribbon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #2e6f5e;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(46, 111, 94, 0.3);
+}
+
+.top-match-main {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.top-match-drink-visual {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #d9f0e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.top-match-drink-info {
+  flex: 1;
+}
+
+.top-match-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.top-match-price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2e6f5e;
+  display: inline-block;
+  margin-top: 2px;
+}
+
+.top-match-vibe {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.top-match-rationale-box {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  border: 1px solid #d9f0e1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #1e293b;
+}
+
+.rationale-icon {
+  font-size: 1rem;
+}
+
+.top-match-feedback-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #d97706;
+  background: #fef3c7;
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.top-match-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.rec-direct-add-btn {
+  flex: 1;
+  background: #2e6f5e;
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.rec-direct-add-btn:hover {
+  background: #245749;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(46, 111, 94, 0.3);
+}
+
+.rec-customize-btn {
+  background: #ffffff;
+  color: #2e6f5e;
+  border: 1.5px solid #2e6f5e;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rec-customize-btn:hover {
+  background: #d9f0e1;
+}
+
+/* Runner-up Matches */
+.rec-runners-up-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.rec-runner-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: all 0.15s ease;
+}
+
+.rec-runner-card:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.rec-runner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rec-runner-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.rec-runner-match-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2e6f5e;
+  background: #d9f0e1;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+
+.rec-runner-price {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.rec-runner-btn {
+  background: #f1f5f9;
+  border: none;
+  color: #2e6f5e;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rec-runner-btn:hover {
+  background: #d9f0e1;
+}
+
+/* Post-Order Recommendation Feedback Card */
+.rec-feedback-card {
+  margin-top: 1.25rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f7faf8 100%);
+  border: 1.5px solid #a7c957;
+  border-radius: 18px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 4px 16px rgba(46, 111, 94, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rec-feedback-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rec-feedback-icon {
+  font-size: 1.5rem;
+}
+
+.rec-feedback-header h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.rec-feedback-header p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* Star Rating Controls */
+.rec-stars-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rec-star-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.8rem;
+  cursor: pointer;
+  color: #cbd5e1;
+  transition: transform 0.15s ease, color 0.15s ease;
+  line-height: 1;
+  padding: 2px;
+}
+
+.rec-star-btn:hover {
+  transform: scale(1.2);
+}
+
+.rec-star-btn.active {
+  color: #f59e0b;
+}
+
+/* Tag Pills */
+.rec-tags-scroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rec-tag-pill {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rec-tag-pill:hover {
+  border-color: #2e6f5e;
+  background: #d9f0e1;
+}
+
+.rec-tag-pill.active {
+  background: #2e6f5e;
+  color: #ffffff;
+  border-color: #2e6f5e;
+}
+
+.rec-feedback-submit-btn {
+  align-self: flex-start;
+  background: #2e6f5e;
+  color: #ffffff;
+  border: none;
+  padding: 7px 18px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rec-feedback-submit-btn:hover:not(:disabled) {
+  background: #245749;
+  box-shadow: 0 2px 8px rgba(46, 111, 94, 0.25);
+}
+
+.rec-feedback-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rec-feedback-confirmed-box {
+  background: #d9f0e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: #2e6f5e;
+  font-weight: 600;
+}
+
+/* Mobile & Simulator Sizing Overrides */
+@media (max-width: 600px) {
+  .rec-modal-dialog {
+    max-height: 90vh;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .rec-modal-body {
+    padding: 1rem;
+  }
+
+  .rec-options-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.5rem !important;
+  }
+
+  .rec-option-card {
+    padding: 0.75rem 0.9rem !important;
+  }
+}
+
+.rec-modal-backdrop.is-simulated-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 36px !important;
+  padding: 0 !important;
+  align-items: flex-end !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-modal-dialog,
+.rec-modal-dialog.is-mobile-dialog {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 85% !important;
+  height: 85% !important;
+  border-radius: 20px 20px 0 0 !important;
+  margin: 0 !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-modal-body,
+.rec-modal-dialog.is-mobile-dialog .rec-modal-body {
+  padding: 0.9rem !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-options-grid,
+.rec-modal-dialog.is-mobile-dialog .rec-options-grid {
+  grid-template-columns: 1fr !important;
+  gap: 0.5rem !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-option-card,
+.rec-modal-dialog.is-mobile-dialog .rec-option-card {
+  padding: 0.75rem 0.85rem !important;
+}

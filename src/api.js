@@ -239,6 +239,32 @@ export async function removeItem(itemName) {
   });
 }
 
+
+// CUSTOMER LOOKUP (BY PHONE OR EMAIL)
+
+export async function handlePhoneLookup(phone) {
+    return apiFetch('/customer/lookup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ phone, query: phone })
+    });
+}
+
+export async function handleCustomerLookup(query) {
+    return apiFetch('/customer/lookup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ email: query, phone: query, query })
+    });
+}
+
+
 // ORDERS
 
 export async function placeOrder(order) {
@@ -267,4 +293,41 @@ export async function sendAIMessage(message) {
       message
     })
   });
+}
+
+export async function sendReadyNotification(orderId) {
+  return apiFetch(`/orders/${orderId}/ready-notification`, {
+    method: 'POST'
+  });
+}
+
+// Beyond Feature 1: Order Status & SMS Notifications (PB-15)
+export async function getOrderStatus(orderId) {
+  if (!orderId) return null;
+  return apiFetch(`/orders/${encodeURIComponent(orderId)}/status`);
+}
+
+export async function updateOrderStatus(orderId, status) {
+  return apiFetch(`/orders/${encodeURIComponent(orderId)}/status`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ status })
+  });
+}
+
+// Beyond Feature 2: Recommendation Engine Feedback & Stats (PB-16)
+export async function rateRecommendation(data) {
+  return apiFetch('/recommendations/rate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+}
+
+export async function getRecommendationStats() {
+  return apiFetch('/recommendations/stats');
 }
