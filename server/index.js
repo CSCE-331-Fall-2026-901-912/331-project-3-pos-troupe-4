@@ -124,10 +124,11 @@ app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
             });
         }
 
-        // Send using your approved Twilio template
+        // Send formatted live SMS ready notification
+        const readyMessage = `Troupe 04 Boba: Order #${order.order_id} is READY for pickup at the front counter! Enjoy! 🎉`;
         const message = await sendSMS(
             order.customer_phone,
-            'sms_order_confirmation'
+            readyMessage
         );
 
         console.log(
@@ -738,6 +739,14 @@ app.post('/api/orders', async (req, res) => {
     }
 
     const orderId = typeof result === 'object' ? result.orderId : result;
+    if (req.body.customerPhone && req.body.smsConsent) {
+      try {
+        const initialMsg = `Troupe 04 Boba: Order #${orderId} confirmed! Est. pickup in ~15 mins. We'll text you when it's brewing!`;
+        await sendSMS(req.body.customerPhone, initialMsg);
+      } catch (smsErr) {
+        console.warn('Initial SMS dispatch notice:', smsErr.message);
+      }
+    }
     res.status(201).json({ success: true, orderId });
 
   } catch (err) {
@@ -938,6 +947,14 @@ app.put('/api/orders/:orderId/status', async (req, res) => {
     const updated = await Model.updateOrderStatus(orderId, status);
     if (!updated) {
       return res.status(404).json({ error: 'Order not found' });
+    }
+    // If notification recorded and customer consented, dispatch live SMS
+    if (updated.notification && updated.customer_phone && updated.sms_consent) {
+      try {
+        await sendSMS(updated.customer_phone, updated.notification.message);
+      } catch (smsErr) {
+        console.warn('Live SMS dispatch notice:', smsErr.message);
+      }
     }
     res.json({ success: true, ...updated });
   } catch (err) {

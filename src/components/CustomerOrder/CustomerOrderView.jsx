@@ -42,9 +42,43 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
   const [isRecommendationModalOpen, setIsRecommendationModalOpen] = useState(false);
   const [lastQuizTraits, setLastQuizTraits] = useState(null);
 
-  // Order Confirmed State
-  const [lastOrderPlaced, setLastOrderPlaced] = useState(null);
-  const [liveOrderStatus, setLiveOrderStatus] = useState('In Queue');
+  // Order Confirmed State (persisted across page switches/kitchen view)
+  const [lastOrderPlaced, setLastOrderPlaced] = useState(() => {
+    try {
+      const saved = localStorage.getItem('active_customer_order');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [liveOrderStatus, setLiveOrderStatus] = useState(() => {
+    try {
+      const saved = localStorage.getItem('active_customer_order');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return parsed.orderStatus || 'In Queue';
+      }
+      return 'In Queue';
+    } catch {
+      return 'In Queue';
+    }
+  });
+
+  // Sync active order state to localStorage
+  useEffect(() => {
+    try {
+      if (lastOrderPlaced) {
+        localStorage.setItem(
+          'active_customer_order',
+          JSON.stringify({ ...lastOrderPlaced, orderStatus: liveOrderStatus })
+        );
+      } else {
+        localStorage.removeItem('active_customer_order');
+      }
+    } catch (err) {
+      console.warn('Could not persist active order:', err);
+    }
+  }, [lastOrderPlaced, liveOrderStatus]);
 
   useEffect(() => {
     let active = true;
@@ -268,6 +302,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
                       currentStatus={liveOrderStatus}
                       onStatusChange={(status) => setLiveOrderStatus(status)}
                       isMobile={isMobile}
+                      isSimulated={isSimulated}
                     />
 
                     {/* Beyond Feature 2: Post-Order Recommendation Feedback Loop */}
@@ -287,6 +322,9 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
               onClick={() => {
                 setLastOrderPlaced(null);
                 setLiveOrderStatus('In Queue');
+                try {
+                  localStorage.removeItem('active_customer_order');
+                } catch {}
               }}
             >
               Order Another Drink
@@ -523,6 +561,8 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
         menuItems={menuItems}
         onSelectRecommendedDrink={handleSelectRecommendedDrink}
         onDirectAddToCart={handleDirectAddToCart}
+        isMobile={isMobile}
+        isSimulated={isSimulated}
       />
 
       {/* AI Assistant Chat Bot */}

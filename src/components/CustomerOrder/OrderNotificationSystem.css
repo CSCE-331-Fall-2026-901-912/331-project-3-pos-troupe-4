@@ -372,3 +372,25 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Simulated Phone View & Mobile Sheet Overrides */
+.sms-thread-backdrop.is-simulated-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 36px !important;
+  padding: 0 !important;
+  align-items: flex-end !important;
+  z-index: 500 !important;
+}
+
+.sms-thread-backdrop.is-simulated-backdrop .sms-thread-modal,
+.sms-thread-modal.is-mobile-sheet {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 85% !important;
+  height: 85% !important;
+  border-radius: 20px 20px 0 0 !important;
+  margin: 0 !important;
+}

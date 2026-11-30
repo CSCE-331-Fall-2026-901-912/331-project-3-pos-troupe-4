@@ -640,3 +640,60 @@
   color: #2e6f5e;
   font-weight: 600;
 }
+
+/* Mobile & Simulator Sizing Overrides */
+@media (max-width: 600px) {
+  .rec-modal-dialog {
+    max-height: 90vh;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .rec-modal-body {
+    padding: 1rem;
+  }
+
+  .rec-options-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.5rem !important;
+  }
+
+  .rec-option-card {
+    padding: 0.75rem 0.9rem !important;
+  }
+}
+
+.rec-modal-backdrop.is-simulated-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 36px !important;
+  padding: 0 !important;
+  align-items: flex-end !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-modal-dialog,
+.rec-modal-dialog.is-mobile-dialog {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 85% !important;
+  height: 85% !important;
+  border-radius: 20px 20px 0 0 !important;
+  margin: 0 !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-modal-body,
+.rec-modal-dialog.is-mobile-dialog .rec-modal-body {
+  padding: 0.9rem !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-options-grid,
+.rec-modal-dialog.is-mobile-dialog .rec-options-grid {
+  grid-template-columns: 1fr !important;
+  gap: 0.5rem !important;
+}
+
+.rec-modal-backdrop.is-simulated-backdrop .rec-option-card,
+.rec-modal-dialog.is-mobile-dialog .rec-option-card {
+  padding: 0.75rem 0.85rem !important;
+}

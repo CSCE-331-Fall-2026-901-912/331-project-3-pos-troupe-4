@@ -1,23 +1,32 @@
 .customer-entry {
-    max-width: 620px;
-    margin: 25px auto;
-    padding: 28px;
-    background: #fff;
-    border: 1px solid #dbe3e8;
+    max-width: 100%;
+    margin: 10px 0 14px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 12px;
     text-align: center;
+    box-sizing: border-box;
 }
 
 .customer-entry h2 {
-    margin-top: 0;
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 700;
     color: #1f2937;
+}
+
+.customer-entry p {
+    margin: 0 0 10px;
+    font-size: 0.8rem;
+    color: #64748b;
 }
 
 .customer-entry__choices {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 22px;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .customer-entry__button {
@@ -25,81 +34,113 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 120px;
-    padding: 18px;
-    background: white;
-    border: 1px solid #cbd5e1;
-    border-radius: 9px;
+    gap: 3px;
+    min-height: 58px;
+    padding: 8px 10px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
     color: #1f2937;
     cursor: pointer;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
 }
 
 .customer-entry__button:hover {
     background: #f0faf6;
-    border-color: #16866a;
+    border-color: #2e6f5e;
 }
 
 .customer-entry__button--primary {
-    border: 2px solid #16866a;
+    border: 1.5px solid #2e6f5e;
+    background: #f0fdf4;
+}
+
+.customer-entry__button strong {
+    font-size: 0.82rem;
+    color: #1e293b;
+    line-height: 1.2;
 }
 
 .customer-entry__button small {
+    font-size: 0.7rem;
     color: #64748b;
+    line-height: 1.1;
 }
 
 .customer-entry input[type="text"],
 .customer-entry input[type="tel"] {
     width: 100%;
     box-sizing: border-box;
-    margin: 12px 0;
-    padding: 13px;
+    margin: 8px 0;
+    padding: 9px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
-    font: inherit;
+    font-size: 0.9rem;
 }
 
 .customer-entry input:focus {
     outline: none;
-    border-color: #16866a;
-    box-shadow: 0 0 0 3px rgba(22, 134, 106, 0.12);
+    border-color: #2e6f5e;
+    box-shadow: 0 0 0 3px rgba(46, 111, 94, 0.12);
 }
 
 .customer-entry__welcome {
-    color: #16866a;
+    color: #2e6f5e;
     font-weight: 650;
+    font-size: 0.88rem;
+    margin: 8px 0 4px;
 }
 
 .customer-sms-consent {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 9px;
-    margin: 15px 0;
-    font-size: 0.9rem;
+    gap: 8px;
+    margin: 10px 0;
+    font-size: 0.8rem;
+    color: #334155;
+    text-align: left;
 }
 
 .customer-sms-consent input {
-    accent-color: #16866a;
+    accent-color: #2e6f5e;
+    width: 16px;
+    height: 16px;
 }
 
 .customer-entry__back {
     display: block;
-    margin: 16px auto 0;
-    padding: 8px 14px;
+    margin: 10px auto 0;
+    padding: 6px 12px;
     border: none;
     background: transparent;
     color: #64748b;
     cursor: pointer;
+    font-size: 0.8rem;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 480px) {
     .customer-entry {
-        margin: 15px;
-        padding: 20px;
+        margin: 8px 0 12px;
+        padding: 10px 12px;
     }
 
     .customer-entry__choices {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+
+    .customer-entry__button {
+        min-height: 54px;
+        padding: 6px 8px;
+    }
+
+    .customer-entry__button strong {
+        font-size: 0.78rem;
+    }
+
+    .customer-entry__button small {
+        font-size: 0.68rem;
     }
 }

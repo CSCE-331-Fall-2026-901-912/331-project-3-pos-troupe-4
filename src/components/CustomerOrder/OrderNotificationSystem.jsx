@@ -45,12 +45,12 @@ export default function OrderNotificationSystem({
   smsConsent = true,
   currentStatus = 'In Queue',
   onStatusChange,
-  isMobile = false
+  isMobile = false,
+  isSimulated = false
 }) {
   const [notifications, setNotifications] = useState([]);
   const [activeBanner, setActiveBanner] = useState(null);
   const [isThreadOpen, setIsThreadOpen] = useState(false);
-  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const prevCountRef = useRef(0);
   const bannerTimerRef = useRef(null);
 
@@ -90,7 +90,7 @@ export default function OrderNotificationSystem({
     }
 
     pollStatus();
-    const interval = setInterval(pollStatus, 3500);
+    const interval = setInterval(pollStatus, 3000);
 
     return () => {
       isMounted = false;
@@ -98,31 +98,6 @@ export default function OrderNotificationSystem({
       if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
     };
   }, [orderId, onStatusChange]);
-
-  // Handle fast-forward demo status button
-  async function handleAdvanceDemo(newStatus) {
-    if (!orderId || isUpdatingStatus) return;
-    setIsUpdatingStatus(true);
-    try {
-      const res = await updateOrderStatus(orderId, newStatus);
-      if (res?.notification) {
-        setNotifications((prev) => [...prev, res.notification]);
-        setActiveBanner(res.notification);
-        playChimeSound();
-        if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
-        bannerTimerRef.current = setTimeout(() => setActiveBanner(null), 6500);
-      }
-      if (onStatusChange) {
-        onStatusChange(newStatus);
-      }
-    } catch (err) {
-      console.error('Demo advance failed:', err);
-    } finally {
-      setIsUpdatingStatus(false);
-    }
-  }
-
-  const normalizedStatus = (currentStatus || 'In Queue').toLowerCase();
 
   return (
     <>
@@ -163,69 +138,31 @@ export default function OrderNotificationSystem({
         </aside>
       )}
 
-      {/* Barista Simulation Quick Controller & SMS Thread Action Bar */}
-      <div className="order-notification-actions-row" style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <button
-            type="button"
-            className="sms-thread-trigger-btn"
-            onClick={() => setIsThreadOpen(true)}
-            aria-label={`View SMS thread, ${notifications.length} updates`}
-          >
-            <span>💬 SMS Updates</span>
-            <span className="sms-badge">{notifications.length}</span>
-          </button>
+      {/* SMS Thread Action Bar */}
+      <div className="order-notification-actions-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginTop: '16px' }}>
+        <button
+          type="button"
+          className="sms-thread-trigger-btn"
+          onClick={() => setIsThreadOpen(true)}
+          aria-label={`View SMS thread, ${notifications.length} updates`}
+        >
+          <span>💬 SMS Updates</span>
+          <span className="sms-badge">{notifications.length}</span>
+        </button>
 
-          <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
-            📱 {customerPhone ? `Sent to ${customerPhone}` : 'SMS notifications active'}
-          </span>
-        </div>
-
-        {/* Live Presentation Demo Helper Bar */}
-        <section className="barista-demo-controller" aria-label="Demo Barista Controller">
-          <div className="barista-demo-header">
-            <span className="barista-demo-title">
-              ⚡ Barista Fast-Forward Controller
-            </span>
-            <span className="barista-demo-badge">Presentation Sandbox</span>
-          </div>
-          <p style={{ margin: '0 0 4px', fontSize: '0.78rem', color: '#475569' }}>
-            Simulate kitchen staff actions to trigger real-time SMS banners &amp; status progression:
-          </p>
-          <div className="barista-demo-buttons">
-            <button
-              type="button"
-              className={`demo-status-btn ${normalizedStatus === 'in queue' ? 'active' : ''}`}
-              onClick={() => handleAdvanceDemo('In Queue')}
-              disabled={isUpdatingStatus}
-            >
-              ⏳ In Queue
-            </button>
-            <button
-              type="button"
-              className={`demo-status-btn ${normalizedStatus === 'preparing' || normalizedStatus === 'in progress' ? 'active' : ''}`}
-              onClick={() => handleAdvanceDemo('Preparing')}
-              disabled={isUpdatingStatus}
-            >
-              🧋 Brewing
-            </button>
-            <button
-              type="button"
-              className={`demo-status-btn ${normalizedStatus === 'ready' || normalizedStatus === 'completed' ? 'active' : ''}`}
-              onClick={() => handleAdvanceDemo('Ready')}
-              disabled={isUpdatingStatus}
-            >
-              🎉 Ready!
-            </button>
-          </div>
-        </section>
+        <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
+          📱 {customerPhone ? `Sent to ${customerPhone}` : 'SMS notifications active'}
+        </span>
       </div>
 
-      {/* Simulated SMS Conversation Drawer / Modal */}
+      {/* SMS Conversation Drawer / Modal */}
       {isThreadOpen && (
-        <div className="sms-thread-backdrop" onClick={() => setIsThreadOpen(false)}>
+        <div
+          className={`sms-thread-backdrop ${isMobile ? 'is-mobile-backdrop' : ''} ${isSimulated ? 'is-simulated-backdrop' : ''}`}
+          onClick={() => setIsThreadOpen(false)}
+        >
           <div
-            className="sms-thread-modal"
+            className={`sms-thread-modal ${isMobile ? 'is-mobile-sheet' : ''}`}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"

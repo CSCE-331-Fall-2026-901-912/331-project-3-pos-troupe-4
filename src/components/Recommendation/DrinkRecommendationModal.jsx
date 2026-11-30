@@ -67,7 +67,9 @@ export default function DrinkRecommendationModal({
   onClose,
   menuItems = [],
   onSelectRecommendedDrink,
-  onDirectAddToCart
+  onDirectAddToCart,
+  isMobile = false,
+  isSimulated = false
 }) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState({
@@ -146,9 +148,12 @@ export default function DrinkRecommendationModal({
   const runnerUps = results && results.length > 1 ? results.slice(1, 3) : [];
 
   return (
-    <div className="rec-modal-backdrop" onClick={onClose}>
+    <div
+      className={`rec-modal-backdrop ${isMobile ? 'is-mobile-backdrop' : ''} ${isSimulated ? 'is-simulated-backdrop' : ''}`}
+      onClick={onClose}
+    >
       <div
-        className="rec-modal-dialog"
+        className={`rec-modal-dialog ${isMobile ? 'is-mobile-dialog' : ''}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
