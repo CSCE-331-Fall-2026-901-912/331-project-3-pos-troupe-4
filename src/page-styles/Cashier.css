@@ -24,6 +24,14 @@
   gap: 0.75rem;
 }
 
+.cashier__header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .cashier__search {
   width: 360px;
   max-width: 100%;

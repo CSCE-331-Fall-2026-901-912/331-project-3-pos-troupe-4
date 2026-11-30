@@ -235,12 +235,12 @@ async function removeEmployee(employeeID) {
 
 async function addProduct(productName, price) {
   try {
-    const result = await pool.query(
+    await pool.query(
       `INSERT INTO products (product_name, price)
             VALUES ($1, $2)`,
       [productName, price]
     );
-
+    return true;
   } catch (err) {
     console.error('Error adding product: ', err);
     throw err;
@@ -255,14 +255,14 @@ async function removeProduct(productName) {
       [productName]
     );
 
-    await pool.query(
+    const result = await pool.query(
       `DELETE FROM products
             WHERE product_name = $1`,
       [productName]
     );
-
+    return result.rowCount > 0;
   } catch (err) {
-    console.error('Error removing employee: ', err);
+    console.error('Error removing product: ', err);
     throw err;
   }
 }
@@ -274,7 +274,7 @@ async function addItem(itemName, supplierPricePerUnit, isAddable) {
             VALUES ($1, $2, $3)`,
       [itemName, supplierPricePerUnit, isAddable]
     );
-
+    return true;
   } catch (err) {
     console.error('Error adding item: ', err);
     throw err;
@@ -284,7 +284,7 @@ async function addItem(itemName, supplierPricePerUnit, isAddable) {
 async function removeItem(itemName) {
   try {
     await pool.query(
-      `DELETE FROM items
+      `DELETE FROM products_items
             WHERE item_name = $1`,
       [itemName]
     );
@@ -295,8 +295,14 @@ async function removeItem(itemName) {
       [itemName]
     );
 
+    const result = await pool.query(
+      `DELETE FROM items
+            WHERE item_name = $1`,
+      [itemName]
+    );
+    return result.rowCount > 0;
   } catch (err) {
-    console.error('Error adding item: ', err);
+    console.error('Error removing item: ', err);
     throw err;
   }
 }
@@ -540,6 +546,14 @@ async function placeOrder(order) {
 
 
     const orderId = orderResult.rows[0].order_id;
+
+    // Sync customer name to customers table if customer account is linked
+    if (customerId !== null && customerName && customerName !== 'Guest') {
+      await client.query(
+        'UPDATE customers SET customer_name = $1 WHERE customer_id = $2',
+        [customerName, customerId]
+      );
+    }
 
     // Insert initial notification if email or phone provided and consented
     if ((customerEmail && emailConsent) || (customerPhone && smsConsent)) {
@@ -1015,6 +1029,13 @@ async function createOrFindCustomer(customerName, contact) {
         [email]
       );
       if (existingEmail.rowCount > 0) {
+        if (name && name !== 'Guest' && name !== existingEmail.rows[0].customer_name) {
+          const updated = await pool.query(
+            'UPDATE customers SET customer_name = $1 WHERE customer_id = $2 RETURNING customer_id, customer_name, email, phone_number',
+            [name, existingEmail.rows[0].customer_id]
+          );
+          return updated.rows[0];
+        }
         return existingEmail.rows[0];
       }
     }
@@ -1026,6 +1047,13 @@ async function createOrFindCustomer(customerName, contact) {
         [phone]
       );
       if (existingPhone.rowCount > 0) {
+        if (name && name !== 'Guest' && name !== existingPhone.rows[0].customer_name) {
+          const updated = await pool.query(
+            'UPDATE customers SET customer_name = $1 WHERE customer_id = $2 RETURNING customer_id, customer_name, email, phone_number',
+            [name, existingPhone.rows[0].customer_id]
+          );
+          return updated.rows[0];
+        }
         return existingPhone.rows[0];
       }
     }

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { getMenuItems } from '../api';
 import ProductSlot from '../components/Cashier/ProductSlot';
 import CustomizePanel from '../components/Cashier/CustomizePanel';
+import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import { useCart } from '../components/Cashier/CartHandling';
 import '../page-styles/Cashier.css';
 import '../styles.css';
@@ -140,12 +141,15 @@ export default function CashierPage({ initialCustomizing = null }) {
         ) : (
           <>
             <div className="cashier__header-controls">
-              <input
-                className="cashier__search"
-                placeholder="🔍 Search drinks (e.g. Taro, Chai, Berry)..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <div className="cashier__header-top-row">
+                <input
+                  className="cashier__search"
+                  placeholder="🔍 Search drinks (e.g. Taro, Chai, Berry)..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <WeatherBadge />
+              </div>
 
               <nav className="cashier__tabs" aria-label="Menu categories">
                 {CATEGORIES.map((cat) => {

@@ -248,6 +248,85 @@
     cursor: not-allowed;
 }
 
+/* Login Error Alert Banner */
+.role-login-alert {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1rem 0;
+    padding: 1rem 1.25rem;
+    background: #fef2f2;
+    border: 1.5px solid #f87171;
+    border-radius: var(--radius-md, 8px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12);
+    animation: slideDownAlert 0.25s ease-out;
+}
+
+@keyframes slideDownAlert {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.role-login-alert__content {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    text-align: left;
+}
+
+.role-login-alert__icon {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.role-login-alert__content strong {
+    display: block;
+    font-size: 0.95rem;
+    color: #991b1b;
+    margin-bottom: 0.25rem;
+}
+
+.role-login-alert__content p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #7f1d1d;
+    line-height: 1.4;
+}
+
+.role-login-alert__close {
+    background: transparent;
+    border: none;
+    color: #991b1b;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    transition: background 0.15s ease;
+}
+
+.role-login-alert__close:hover {
+    background: #fee2e2;
+}
+
+html.high-contrast .role-login-alert {
+    background: #000000 !important;
+    border: 2px solid #ff6b6b !important;
+}
+
+html.high-contrast .role-login-alert__content strong,
+html.high-contrast .role-login-alert__content p,
+html.high-contrast .role-login-alert__close {
+    color: #ff6b6b !important;
+}
+
 /* Footer */
 
 .role-footer {

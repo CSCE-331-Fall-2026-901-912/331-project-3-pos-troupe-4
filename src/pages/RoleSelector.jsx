@@ -1,10 +1,14 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import './RoleSelector.css';
 
 export default function RoleSelector() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [logoutStatus, setLogoutStatus] = useState('loggingOut');
+
+    const searchParams = new URLSearchParams(location.search);
+    const loginError = searchParams.get('login');
 
     const handleDemoLogin = async (mode) => {
         try {
@@ -117,6 +121,36 @@ export default function RoleSelector() {
                     </div>
                     <span className="role-status">System Ready</span>
                 </header>
+
+                {loginError && (
+                    <div className="role-login-alert" role="alert">
+                        <div className="role-login-alert__content">
+                            <span className="role-login-alert__icon">⚠️</span>
+                            <div>
+                                <strong>
+                                    {loginError === 'denied' && 'GitHub Authentication Failed / Account Not Found'}
+                                    {loginError === 'forbidden' && 'Access Forbidden: Manager Privileges Required'}
+                                    {loginError === 'unauthorized' && 'Employee Login Required'}
+                                    {!['denied', 'forbidden', 'unauthorized'].includes(loginError) && 'Authentication Error'}
+                                </strong>
+                                <p>
+                                    {loginError === 'denied' && 'Your GitHub account is not registered as an active employee in our POS database, or the login was canceled. Please ask a manager to register your GitHub account, or use "Demo Login" on any employee card below.'}
+                                    {loginError === 'forbidden' && 'You logged in with an employee account, but this view requires Manager privileges. Please log in with a manager account or use Manager Demo Login.'}
+                                    {loginError === 'unauthorized' && 'You must be logged in as an authorized employee to access that workspace. Please select a role and log in below.'}
+                                    {!['denied', 'forbidden', 'unauthorized'].includes(loginError) && 'Could not verify your employee credentials. Please try logging in again or use Demo Login.'}
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            className="role-login-alert__close"
+                            onClick={() => navigate('/', { replace: true })}
+                            aria-label="Dismiss error"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                )}
 
                 <section className="role-content">
                     <div className="role-intro">
