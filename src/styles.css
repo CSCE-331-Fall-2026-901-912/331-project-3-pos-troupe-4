@@ -262,3 +262,7 @@ html.simple-view .cashier__card-remove-btn{
   min-width: 2.75rem;
   min-height: 2.75rem;
 }
+
+html.simple-view {
+  font-size: 130% !important;
+}

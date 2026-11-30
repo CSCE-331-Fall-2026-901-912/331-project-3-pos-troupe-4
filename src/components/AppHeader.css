@@ -266,6 +266,12 @@ html.simple-view .app-header__translate select option{
   font-size: 1.4rem;
 }
 
+html.simple-view .app-header__a11y-label,
+html.simple-view .app-header__a11y-group,
+html.simple-view .app-header__divider{
+  display: none;
+}
+
 @media (max-width: 720px) {
   .app-header {
     padding: 0.5rem 0.75rem;

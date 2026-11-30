@@ -2,10 +2,20 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './AppHeader.css';
 
+const LANGUAGES = [
+  {code : 'en', label: 'English'},
+  {code : 'es', label: 'Español'},
+  {code: 'zh-CN', label :'中文' },
+  {code : 'bn', label: 'বাংলা'  },
+  {code: 'vi', label: 'Tiếng Việt'},
+];
+
 export default function AppHeader() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [textSizePercent, setTextSizePercent] = useState(100);
+  const [textSizePercent, setTextSizePercent] = useState(
+    () => (localStorage.getItem('simpleView') == 'true' ? 130 : 100)
+  );
   const [isHighContrastOn, setIsHighContrastOn] = useState(false);
 
   useEffect(() => {
@@ -42,6 +52,24 @@ export default function AppHeader() {
   
   }, []);
 
+  //Simple view
+  const [isSimpleViewOn, setIsSimpleViewOn] = useState(
+    () => localStorage.getItem('simpleView') == 'true'
+  );
+
+  const [activeLang, setActiveLang] = useState(() => {
+    const match = document.cookie.match(/googtrans=\/en\?([^;]+)/);
+    return match ? match[1] : 'en';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('simple-view', isSimpleViewOn);
+    try{
+      localStorage.setItem('simpleView', isSimpleViewOn);
+      }
+    catch{}
+  }),[isSimpleViewOn];
+
   function makeTextBigger() {
     if (textSizePercent < 175) {
       setTextSizePercent((prev) => prev + 15);
@@ -62,20 +90,20 @@ export default function AppHeader() {
     setIsHighContrastOn((prev) => !prev);
   }
 
+  function handleLanguage(code){
+    setActiveLang(code)
+    if (code == 'en'){
+      document.cookie = 'googtrans=; expires = Thu, 01 Jan 1970 00;00;00 UTC; path =/;';
+      window.location.reload();
+      return
+    }
+    const select = document.querySelector('.goog-te-combo');
+    if(!select)
+      return;
+    select.value = code;
+    select.dispatchEvent(new Event('change'));
+  }
 
-  const [isSimpleViewOn, setIsSimpleViewOn] = useState(
-    () => localStorage.getItem('simpleView') == 'true'
-  );
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('simple-view', isSimpleViewOn);
-    if(isSimpleViewOn)
-      setTextSizePercent((prev) => Math.max(prev, 130));
-    try{
-      localStorage.setItem('simpleView', isSimpleViewOn);
-      }
-    catch{}
-  }),[isSimpleViewOn];
 
   const pathname = location.pathname;
   const isPortal = pathname === '/';
@@ -215,14 +243,37 @@ export default function AppHeader() {
           <button
             type = "button"
             className = {`app-header__btn app-header__btn--contrast ${isSimpleViewOn ? 'app-header_btn--active' : ''}`}
-            onClick={() => setIsSimpleViewOn((prev) => !prev)}
+            onClick={() => {
+              setTextSizePercent(isSimpleViewOn ? 100 : Math.max(textSizePercent, 130));
+              setIsSimpleViewOn((prev) => !prev);
+          
+          }}
             aria-pressed = {isSimpleViewOn}
             title="Toggle Simple View"
           >
             <span>Simple View</span>
           </button>
 
-        <div id = "google_translate_element" className="app-header__translate"></div>
+          {isSimpleViewOn &&(
+            <div className = "app-header__lang-group" role = "group" aria-label = "Choose language" translate = "no">
+              {LANGUAGES.map(({code,label}) => (
+                <button
+                    key = {code}
+                    type = "button"
+                    lang = {code}
+                    className = "app-header__btn app-header__lang-btn"
+                    onClick = {() => handleLanguage(code)}
+                >
+                  {label}
+                </button>
+              ))}
+              </div>
+          )}
+
+        <div id = "google_translate_element" className="app-header__translate"
+              style = {{ display: isSimpleViewOn ? 'none' : undefined}}
+        ></div>
+
         </div>
       </div>
     </header>
