@@ -238,7 +238,7 @@ export default function ManagerPage() {
   // Tab 5: Menu & Employees
   const [employees, setEmployees] = useState([]);
   const [selectedEmp, setSelectedEmp] = useState({ id: '', name: '', isManager: false, password: '' });
-  const [newEmpForm, setNewEmpForm] = useState({ name: '', isManager: false, password: '' });
+  const [newEmpForm, setNewEmpForm] = useState({ name: '', isManager: false, password: '', githubUsername: '' });
 
   const [products, setProducts] = useState([]);
   const [selectedProd, setSelectedProd] = useState({ name: '', price: '', constituentItems: [] });
@@ -365,7 +365,7 @@ export default function ManagerPage() {
     e.preventDefault();
     if (!newEmpForm.name.trim()) return;
     try {
-      await addEmployee(newEmpForm.name, newEmpForm.isManager, newEmpForm.password);
+      await addEmployee(newEmpForm.name, newEmpForm.isManager, newEmpForm.password, newEmpForm.githubUsername);
       showMessage(`Added employee: ${newEmpForm.name}`);
       setNewEmpForm({ name: '', isManager: false, password: '' });
       const freshEmp = await getEmployees();
@@ -1116,6 +1116,13 @@ export default function ManagerPage() {
                   className="form-input"
                   value={newEmpForm.name}
                   onChange={(e) => setNewEmpForm({ ...newEmpForm, name: e.target.value })}
+                />
+                <input
+                  type="text"
+                  placeholder="New employee github username"
+                  className="form-input"
+                  value={newEmpForm.githubUsername}
+                  onChange={(e) => setNewEmpForm({ ...newEmpForm, githubUsername: e.target.value })}
                 />
                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.9rem' }}>
