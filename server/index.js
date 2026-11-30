@@ -116,39 +116,47 @@ app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
         let emailSent = false;
         let smsSid = null;
 
+        const tasks = [];
+
         // 1. Audrey's Twilio SMS Notification
         if (order.customer_phone && order.sms_consent === true) {
-            try {
-                const message = await sendSMS(
-                    order.customer_phone,
-                    'sms_order_confirmation'
-                );
-                smsSid = message?.sid;
-                smsSent = true;
-                console.log(
-                    `Ready notification sent for order ${order.order_id}. SID: ${smsSid}`
-                );
-            } catch (smsErr) {
-                console.error('Failed to send ready SMS notification:', smsErr.message);
-            }
+            tasks.push(
+                sendSMS(order.customer_phone, 'sms_order_confirmation')
+                    .then((message) => {
+                        if (message?.sid && message.status !== 'failed' && message.status !== 'skipped') {
+                            smsSid = message.sid;
+                            smsSent = true;
+                            console.log(`Ready SMS notification sent for order ${order.order_id}. SID: ${smsSid}`);
+                        }
+                    })
+                    .catch((smsErr) => {
+                        console.error('Failed to send ready SMS notification:', smsErr.message);
+                    })
+            );
         }
 
         // 2. Branded HTML Email Notification
         if (order.customer_email && order.email_consent !== false) {
             const readyMessage = `Troupe 04 Boba: Order #${order.order_id} is READY for pickup at the front counter! Enjoy! 🎉`;
-            try {
-                await sendOrderEmail({
+            tasks.push(
+                sendOrderEmail({
                     to: order.customer_email,
                     customerName: order.customer_name,
                     orderId: order.order_id,
                     status: 'Ready',
                     message: readyMessage
-                });
-                emailSent = true;
-            } catch (emailErr) {
-                console.error('Failed to send ready email notification:', emailErr.message);
-            }
+                })
+                    .then((res) => {
+                        if (res?.success) emailSent = true;
+                    })
+                    .catch((emailErr) => {
+                        console.error('Failed to send ready email notification:', emailErr.message);
+                    })
+            );
         }
+
+        // Run both concurrently so SMS delay never blocks email delivery
+        await Promise.allSettled(tasks);
 
         return res.status(200).json({
             success: true,
@@ -756,19 +764,21 @@ app.post('/api/orders', async (req, res) => {
 
     const orderId = typeof result === 'object' ? result.orderId : result;
 
-    // Send confirmation email & digital receipt
+    // Send confirmation email & digital receipt (awaited so Render does not throttle before delivery)
     if (req.body.customerEmail && req.body.emailConsent !== false) {
-      sendOrderEmail({
-        to: req.body.customerEmail,
-        customerName: req.body.customerName || 'Boba Lover',
-        orderId,
-        status: 'In Queue',
-        message: 'Your order has been placed and confirmed! Est. pickup in ~15 mins at our front counter. We\'ll update you as your drink is prepared.',
-        items: req.body.items,
-        totalPrice: req.body.totalPrice
-      }).catch((emailErr) => {
+      try {
+        await sendOrderEmail({
+          to: req.body.customerEmail,
+          customerName: req.body.customerName || 'Boba Lover',
+          orderId,
+          status: 'In Queue',
+          message: 'Your order has been placed and confirmed! Est. pickup in ~15 mins at our front counter. We\'ll update you as your drink is prepared.',
+          items: req.body.items,
+          totalPrice: req.body.totalPrice
+        });
+      } catch (emailErr) {
         console.warn('Initial email dispatch notice:', emailErr.message);
-      });
+      }
     }
 
     res.status(201).json({ success: true, orderId });
@@ -978,28 +988,36 @@ app.put('/api/orders/:orderId/status', async (req, res) => {
     if (!updated) {
       return res.status(404).json({ error: 'Order not found' });
     }
-    // If customer consented to email, dispatch live email notification
+    // Dispatch live status notifications in parallel
+    const statusTasks = [];
+
     if (updated.customer_email && updated.email_consent !== false) {
-      sendOrderEmail({
-        to: updated.customer_email,
-        customerName: updated.customer_name || 'Boba Lover',
-        orderId,
-        status,
-        message: updated.notification?.message || `Order #${orderId} status updated to ${status}.`
-      }).catch((emailErr) => {
-        console.warn('Status email dispatch notice:', emailErr.message);
-      });
+      statusTasks.push(
+        sendOrderEmail({
+          to: updated.customer_email,
+          customerName: updated.customer_name || 'Boba Lover',
+          orderId,
+          status,
+          message: updated.notification?.message || `Order #${orderId} status updated to ${status}.`
+        }).catch((emailErr) => {
+          console.warn('Status email dispatch notice:', emailErr.message);
+        })
+      );
     }
 
     // Dispatch SMS when order is Ready (Audrey's approved Twilio template)
     if (updated.customer_phone && updated.sms_consent === true && status === 'Ready') {
-      sendSMS(
-        updated.customer_phone,
-        'sms_order_confirmation'
-      ).catch((smsErr) => {
-        console.warn('Status SMS dispatch notice:', smsErr.message);
-      });
+      statusTasks.push(
+        sendSMS(
+          updated.customer_phone,
+          'sms_order_confirmation'
+        ).catch((smsErr) => {
+          console.warn('Status SMS dispatch notice:', smsErr.message);
+        })
+      );
     }
+
+    await Promise.allSettled(statusTasks);
 
     res.json({ success: true, ...updated });
   } catch (err) {
@@ -1036,6 +1054,27 @@ app.get('/api/recommendations/stats', async (req, res) => {
   } catch (err) {
     console.error('Failed to fetch recommendation stats:', err);
     res.status(500).json({ error: 'Failed to fetch recommendation stats' });
+  }
+});
+
+// Diagnostic endpoint for testing live email delivery
+app.get('/api/test-email', async (req, res) => {
+  const to = req.query.to || 'joshua.christopher.holmes@gmail.com';
+  try {
+    const start = Date.now();
+    const result = await sendOrderEmail({
+      to,
+      customerName: 'Joshua (Live Verification)',
+      orderId: 88888,
+      status: 'Ready',
+      message: 'Instant test notification from the Troupe 04 Boba live server!',
+      items: [{ productName: 'Classic Black Milk Tea', itemTotal: 6.50 }],
+      totalPrice: 6.50
+    });
+    const durationMs = Date.now() - start;
+    res.json({ success: true, to, durationMs, result });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 

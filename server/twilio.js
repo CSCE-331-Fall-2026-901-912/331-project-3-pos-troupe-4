@@ -23,18 +23,24 @@ async function sendSMS(to, message) {
             return { sid: 'twilio-no-from-number', status: 'skipped' };
         }
 
+        // 5-second timeout so slow Twilio calls never stall the server or block email delivery
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Twilio request timed out after 5000ms')), 5000)
+        );
+
         // Send exact approved template message (e.g. 'sms_order_confirmation')
-        const result = await client.messages.create({
+        const smsPromise = client.messages.create({
             body: message,
             from: fromNumber,
             to: to
         });
 
+        const result = await Promise.race([smsPromise, timeoutPromise]);
         console.log('SMS sent:', result.sid);
         return result;
     } catch (error) {
         console.error('SMS Error:', error.message);
-        throw error;
+        return { sid: null, status: 'failed', error: error.message };
     }
 }
 
