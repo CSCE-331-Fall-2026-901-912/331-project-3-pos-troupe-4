@@ -190,13 +190,13 @@ async function getSalesReport(startDate, endDate) {
 //SETTERS
 
 //note: manager is BOOL
-async function addEmployee(employeeName, manager, password) {
+async function addEmployee(employeeName, manager, password, userid) {
   try {
         const isMgr = manager === true || manager === 'true' || manager === 't' || manager === 1;
     const result = await pool.query(
-      `INSERT INTO employees (employee_name, is_manager, password)
-            VALUES ($1, $2, $3)`,
-            [employeeName, isMgr, password]
+      `INSERT INTO employees (employee_name, is_manager, password, userid)
+            VALUES ($1, $2, $3, $4)`,
+            [employeeName, isMgr, password, userid]
         );
         return true;
     } catch(err) {
