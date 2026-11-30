@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" style="background:#0f172a; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <linearGradient id="bg27" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="wire-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+    <marker id="wire-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="url(#bg27)"/>
+
+  <!-- Header -->
+  <text x="800" y="55" text-anchor="middle" fill="#f8fafc" font-size="32" font-weight="700" letter-spacing="1">LO-FI PROTOTYPING &amp; STRUCTURAL WIREFRAMES</text>
+  <text x="800" y="88" text-anchor="middle" fill="#94a3b8" font-size="16" font-weight="400">Early Conceptual Architecture &bull; Spatial Hierarchy &bull; Touch Targets &bull; Workflow Validation</text>
+
+  <!-- ==================== WIREFRAME 1: KIOSK ORDERING ==================== -->
+  <g filter="url(#wire-shadow)">
+    <!-- Device Frame -->
+    <rect x="70" y="130" width="450" height="690" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <!-- Wireframe Header -->
+    <rect x="70" y="130" width="450" height="48" rx="14" fill="#334155"/>
+    <rect x="90" y="144" width="70" height="20" rx="4" fill="#64748b"/>
+    <text x="125" y="158" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">LOGO</text>
+    <rect x="360" y="144" width="60" height="20" rx="4" fill="#475569"/>
+    <rect x="430" y="144" width="70" height="20" rx="4" fill="#475569"/>
+
+    <!-- Category Tabs Wireframe -->
+    <rect x="90" y="195" width="80" height="28" rx="14" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="130" y="213" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">All Items</text>
+    <rect x="180" y="195" width="80" height="28" rx="14" fill="#334155" stroke="#475569" stroke-width="1"/>
+    <text x="220" y="213" text-anchor="middle" fill="#94a3b8" font-size="11">Milk Tea</text>
+    <rect x="270" y="195" width="80" height="28" rx="14" fill="#334155" stroke="#475569" stroke-width="1"/>
+    <text x="310" y="213" text-anchor="middle" fill="#94a3b8" font-size="11">Fruit Tea</text>
+    <rect x="360" y="195" width="80" height="28" rx="14" fill="#334155" stroke="#475569" stroke-width="1"/>
+    <text x="400" y="213" text-anchor="middle" fill="#94a3b8" font-size="11">Specials</text>
+
+    <!-- Product Grid Wireframe (4 items) -->
+    <!-- Card 1 -->
+    <rect x="90" y="240" width="195" height="220" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <rect x="105" y="255" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-dasharray="4 4"/>
+    <line x1="105" y1="255" x2="270" y2="355" stroke="#475569" stroke-width="1"/>
+    <line x1="105" y1="355" x2="270" y2="255" stroke="#475569" stroke-width="1"/>
+    <text x="187" y="310" text-anchor="middle" fill="#64748b" font-size="12">[ Image ]</text>
+    <rect x="105" y="370" width="110" height="14" rx="3" fill="#64748b"/>
+    <rect x="105" y="392" width="50" height="12" rx="3" fill="#38bdf8"/>
+    <rect x="105" y="415" width="165" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="187" y="435" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">+ Customize</text>
+
+    <!-- Card 2 -->
+    <rect x="305" y="240" width="195" height="220" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <rect x="320" y="255" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-dasharray="4 4"/>
+    <line x1="320" y1="255" x2="485" y2="355" stroke="#475569" stroke-width="1"/>
+    <line x1="320" y1="355" x2="485" y2="255" stroke="#475569" stroke-width="1"/>
+    <text x="402" y="310" text-anchor="middle" fill="#64748b" font-size="12">[ Image ]</text>
+    <rect x="320" y="370" width="110" height="14" rx="3" fill="#64748b"/>
+    <rect x="320" y="392" width="50" height="12" rx="3" fill="#38bdf8"/>
+    <rect x="320" y="415" width="165" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="402" y="435" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">+ Customize</text>
+
+    <!-- Card 3 -->
+    <rect x="90" y="475" width="195" height="220" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <rect x="105" y="490" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-dasharray="4 4"/>
+    <line x1="105" y1="490" x2="270" y2="590" stroke="#475569" stroke-width="1"/>
+    <line x1="105" y1="590" x2="270" y2="490" stroke="#475569" stroke-width="1"/>
+    <text x="187" y="545" text-anchor="middle" fill="#64748b" font-size="12">[ Image ]</text>
+    <rect x="105" y="605" width="110" height="14" rx="3" fill="#64748b"/>
+    <rect x="105" y="627" width="50" height="12" rx="3" fill="#38bdf8"/>
+    <rect x="105" y="650" width="165" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="187" y="670" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">+ Customize</text>
+
+    <!-- Card 4 -->
+    <rect x="305" y="475" width="195" height="220" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <rect x="320" y="490" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-dasharray="4 4"/>
+    <line x1="320" y1="490" x2="485" y2="590" stroke="#475569" stroke-width="1"/>
+    <line x1="320" y1="590" x2="485" y2="490" stroke="#475569" stroke-width="1"/>
+    <text x="402" y="545" text-anchor="middle" fill="#64748b" font-size="12">[ Image ]</text>
+    <rect x="320" y="605" width="110" height="14" rx="3" fill="#64748b"/>
+    <rect x="320" y="627" width="50" height="12" rx="3" fill="#38bdf8"/>
+    <rect x="320" y="650" width="165" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="402" y="670" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">+ Customize</text>
+
+    <!-- Bottom Sticky Order Bar Wireframe -->
+    <rect x="70" y="745" width="450" height="75" rx="0" fill="#0b1329" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="90" y="763" width="90" height="14" rx="3" fill="#94a3b8"/>
+    <rect x="90" y="785" width="60" height="18" rx="3" fill="#38bdf8"/>
+    <rect x="330" y="760" width="170" height="45" rx="8" fill="#0284c7"/>
+    <text x="415" y="788" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">View Bag (2) &gt;</text>
+
+    <text x="295" y="845" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700">1. Kiosk Menu Wireframe</text>
+  </g>
+
+  <!-- Arrow from Screen 1 to Screen 2 -->
+  <path d="M 525 350 L 575 350" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#wire-arrow)"/>
+
+  <!-- ==================== WIREFRAME 2: CUSTOMIZATION MODAL ==================== -->
+  <g filter="url(#wire-shadow)">
+    <!-- Modal Backdrop Box -->
+    <rect x="580" y="130" width="440" height="690" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <rect x="580" y="130" width="440" height="48" rx="14" fill="#334155"/>
+    <text x="605" y="160" fill="#f8fafc" font-size="16" font-weight="700">Customize Drink Modal</text>
+    <rect x="970" y="142" width="26" height="24" rx="4" fill="#ef4444" fill-opacity="0.8"/>
+    <text x="983" y="159" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">&times;</text>
+
+    <!-- Drink Title Header -->
+    <rect x="605" y="195" width="180" height="18" rx="3" fill="#f8fafc"/>
+    <rect x="605" y="220" width="80" height="14" rx="3" fill="#38bdf8"/>
+
+    <!-- Section: Ice Level (Radio Pills) -->
+    <text x="605" y="265" fill="#94a3b8" font-size="13" font-weight="700">ICE LEVEL (REQUIRED)</text>
+    <rect x="605" y="280" width="85" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="647" y="300" text-anchor="middle" fill="#cbd5e1" font-size="11">No Ice</text>
+    <rect x="700" y="280" width="85" height="32" rx="6" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="742" y="300" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Less Ice</text>
+    <rect x="795" y="280" width="85" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="837" y="300" text-anchor="middle" fill="#cbd5e1" font-size="11">Regular</text>
+    <rect x="890" y="280" width="85" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="932" y="300" text-anchor="middle" fill="#cbd5e1" font-size="11">Extra</text>
+
+    <!-- Section: Sweetness Level (Radio Pills) -->
+    <text x="605" y="340" fill="#94a3b8" font-size="13" font-weight="700">SWEETNESS LEVEL (REQUIRED)</text>
+    <rect x="605" y="355" width="85" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="647" y="375" text-anchor="middle" fill="#cbd5e1" font-size="11">0% (None)</text>
+    <rect x="700" y="355" width="85" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="742" y="375" text-anchor="middle" fill="#cbd5e1" font-size="11">30% (Low)</text>
+    <rect x="795" y="355" width="85" height="32" rx="6" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="837" y="375" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">50% (Half)</text>
+    <rect x="890" y="355" width="85" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="932" y="375" text-anchor="middle" fill="#cbd5e1" font-size="11">100% (Std)</text>
+
+    <!-- Section: Add-ins / Toppings (Checkboxes) -->
+    <text x="605" y="415" fill="#94a3b8" font-size="13" font-weight="700">ADD-IN TOPPINGS (+$0.75 EACH)</text>
+    
+    <rect x="605" y="430" width="390" height="36" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <rect x="618" y="440" width="16" height="16" rx="3" fill="#0284c7"/>
+    <text x="626" y="452" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">&#10003;</text>
+    <text x="645" y="453" fill="#f8fafc" font-size="12">Brown Sugar Boba Pearls</text>
+    <text x="975" y="453" text-anchor="end" fill="#38bdf8" font-size="12">+$0.75</text>
+
+    <rect x="605" y="475" width="390" height="36" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <rect x="618" y="485" width="16" height="16" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+    <text x="645" y="498" fill="#cbd5e1" font-size="12">Lychee Popping Boba</text>
+    <text x="975" y="498" text-anchor="end" fill="#94a3b8" font-size="12">+$0.75</text>
+
+    <rect x="605" y="520" width="390" height="36" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <rect x="618" y="530" width="16" height="16" rx="3" fill="#0284c7"/>
+    <text x="626" y="542" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">&#10003;</text>
+    <text x="645" y="543" fill="#f8fafc" font-size="12">Grass Jelly</text>
+    <text x="975" y="543" text-anchor="end" fill="#38bdf8" font-size="12">+$0.75</text>
+
+    <!-- Omit Constituents Section -->
+    <text x="605" y="585" fill="#94a3b8" font-size="13" font-weight="700">RECIPE CONSTITUENTS (OMIT)</text>
+    <rect x="605" y="600" width="185" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="697" y="621" text-anchor="middle" fill="#cbd5e1" font-size="11">Black Tea Base</text>
+    <rect x="805" y="600" width="190" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="900" y="621" text-anchor="middle" fill="#cbd5e1" font-size="11">Whole Milk</text>
+
+    <!-- Action Buttons -->
+    <rect x="605" y="660" width="185" height="48" rx="8" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="697" y="690" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="600">Cancel</text>
+    <rect x="805" y="660" width="190" height="48" rx="8" fill="#0284c7"/>
+    <text x="900" y="690" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Add to Order ($6.75)</text>
+
+    <text x="800" y="745" text-anchor="middle" fill="#94a3b8" font-size="12">&bull; Wireframe test: Min 44px tap targets for fingers</text>
+    <text x="800" y="765" text-anchor="middle" fill="#94a3b8" font-size="12">&bull; Testing required vs optional group logic</text>
+
+    <text x="800" y="845" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700">2. Customization Flow Wireframe</text>
+  </g>
+
+  <!-- Arrow from Screen 2 to Screen 3 -->
+  <path d="M 1025 350 L 1075 350" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#wire-arrow)"/>
+
+  <!-- ==================== WIREFRAME 3: CASHIER / CHECKOUT POS ==================== -->
+  <g filter="url(#wire-shadow)">
+    <rect x="1080" y="130" width="450" height="690" rx="14" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <rect x="1080" y="130" width="450" height="48" rx="14" fill="#334155"/>
+    <text x="1105" y="160" fill="#f8fafc" font-size="16" font-weight="700">Cashier POS &amp; Checkout</text>
+    <rect x="1410" y="142" width="100" height="24" rx="4" fill="#475569"/>
+    <text x="1460" y="158" text-anchor="middle" fill="#cbd5e1" font-size="11">Staff: #104</text>
+
+    <!-- Cart Receipt Ticket Area -->
+    <rect x="1105" y="195" width="400" height="340" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <text x="1125" y="225" fill="#f8fafc" font-size="14" font-weight="700">Current Order: #208</text>
+    <line x1="1125" y1="235" x2="1485" y2="235" stroke="#334155" stroke-width="1"/>
+
+    <!-- Line Item 1 -->
+    <text x="1125" y="260" fill="#f8fafc" font-size="13" font-weight="600">1x Classic Milk Tea</text>
+    <text x="1485" y="260" text-anchor="end" fill="#f8fafc" font-size="13">$5.25</text>
+    <text x="1140" y="280" fill="#94a3b8" font-size="11">&bull; Less Ice (50%), Half Sugar (50%)</text>
+    <text x="1140" y="296" fill="#38bdf8" font-size="11">&bull; + Brown Sugar Boba ($0.75)</text>
+
+    <!-- Line Item 2 -->
+    <text x="1125" y="325" fill="#f8fafc" font-size="13" font-weight="600">1x Mango Fruit Green Tea</text>
+    <text x="1485" y="325" text-anchor="end" fill="#f8fafc" font-size="13">$5.75</text>
+    <text x="1140" y="345" fill="#94a3b8" font-size="11">&bull; Regular Ice, 30% Sweetness</text>
+    <text x="1140" y="361" fill="#38bdf8" font-size="11">&bull; + Lychee Jelly ($0.75)</text>
+
+    <line x1="1125" y1="390" x2="1485" y2="390" stroke="#334155" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Totals -->
+    <text x="1125" y="420" fill="#94a3b8" font-size="12">Subtotal:</text>
+    <text x="1485" y="420" text-anchor="end" fill="#cbd5e1" font-size="12">$12.50</text>
+    <text x="1125" y="445" fill="#94a3b8" font-size="12">Sales Tax (8.25%):</text>
+    <text x="1485" y="445" text-anchor="end" fill="#cbd5e1" font-size="12">$1.03</text>
+    <text x="1125" y="480" fill="#38bdf8" font-size="18" font-weight="700">Total Due:</text>
+    <text x="1485" y="480" text-anchor="end" fill="#38bdf8" font-size="20" font-weight="800">$13.53</text>
+
+    <!-- Payment Action Buttons -->
+    <text x="1105" y="565" fill="#94a3b8" font-size="13" font-weight="700">PAYMENT TENDER METHOD</text>
+    <rect x="1105" y="580" width="190" height="60" rx="8" fill="#166534" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="1200" y="615" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">&#128181; CASH</text>
+
+    <rect x="1315" y="580" width="190" height="60" rx="8" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="1410" y="615" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">&#128179; CREDIT CARD</text>
+
+    <rect x="1105" y="655" width="400" height="48" rx="8" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <text x="1305" y="685" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="600">Void / Cancel Order</text>
+
+    <text x="1305" y="745" text-anchor="middle" fill="#94a3b8" font-size="12">&bull; Direct split-screen layout for rapid counter cashiering</text>
+    <text x="1305" y="765" text-anchor="middle" fill="#94a3b8" font-size="12">&bull; Transaction verification flow before database commit</text>
+
+    <text x="1305" y="845" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700">3. Cashier POS Wireframe</text>
+  </g>
+</svg>

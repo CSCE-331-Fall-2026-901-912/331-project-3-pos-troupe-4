@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Stack Relational Diagram — Slide 18</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #090d16;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      max-width: 1200px;
+      width: 100%;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #38bdf8;
+    }
+    p {
+      margin: 4px 0 0 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background: #334155;
+    }
+    button.secondary:hover {
+      background: #475569;
+    }
+    .diagram-container {
+      max-width: 1200px;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .prompt-box {
+      max-width: 1200px;
+      width: 100%;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 20px;
+      box-sizing: border-box;
+      border: 1px solid #334155;
+    }
+    .prompt-box h3 {
+      margin-top: 0;
+      color: #a855f7;
+      font-size: 16px;
+    }
+    .prompt-text {
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      user-select: all;
+    }
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>Full Stack Architecture &amp; Tech Stack Relational Diagram</h1>
+      <p>Visual for Slide 18 &bull; 16:9 Presentation Format &bull; React, Vite, Node, Express, PostgreSQL, Render</p>
+    </div>
+    <div class="btn-group">
+      <button onclick="downloadPNG()">
+        &#128190; Download 1600x900 PNG for Google Slides
+      </button>
+      <button class="secondary" onclick="copyPrompt()">
+        &#128203; Copy Web Antigravity Prompt
+      </button>
+    </div>
+  </div>
+
+  <div class="diagram-container" id="svg-wrapper">
+    <!-- Embed SVG Directly -->
+    <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" style="background:#0f172a; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+      <defs>
+        <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+        <linearGradient id="react-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00d8ff" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#00d8ff" stop-opacity="0.03"/>
+        </linearGradient>
+        <linearGradient id="node-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#22c55e" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#22c55e" stop-opacity="0.03"/>
+        </linearGradient>
+        <linearGradient id="pg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.03"/>
+        </linearGradient>
+        <linearGradient id="render-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a855f7" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#a855f7" stop-opacity="0.03"/>
+        </linearGradient>
+        <filter id="card-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.4"/>
+        </filter>
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+        </marker>
+        <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ade80"/>
+        </marker>
+        <marker id="arrow-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+        </marker>
+        <marker id="arrow-orange" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/>
+        </marker>
+      </defs>
+
+      <rect width="1600" height="900" fill="url(#bg-grad)"/>
+
+      <text x="800" y="65" text-anchor="middle" fill="#f8fafc" font-size="32" font-weight="700" letter-spacing="1">TEAM 04 FULL STACK ARCHITECTURE</text>
+      <text x="800" y="98" text-anchor="middle" fill="#94a3b8" font-size="16" font-weight="400">System Flow: Client Interfaces &bull; Frontend Single Page App &bull; Backend REST API &bull; Database &bull; Cloud Integrations</text>
+
+      <!-- Tier 1: Frontend -->
+      <g filter="url(#card-glow)">
+        <rect x="90" y="140" width="360" height="490" rx="16" fill="url(#react-grad)" stroke="#00d8ff" stroke-width="1.5"/>
+        <rect x="90" y="140" width="360" height="48" rx="16" fill="#00d8ff" fill-opacity="0.15"/>
+        <text x="270" y="172" text-anchor="middle" fill="#38bdf8" font-size="19" font-weight="700" letter-spacing="0.5">FRONTEND CLIENT TIER</text>
+
+        <rect x="115" y="205" width="310" height="115" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <circle cx="160" cy="262" r="26" fill="#0b192c" stroke="#00d8ff" stroke-width="2"/>
+        <text x="160" y="271" text-anchor="middle" fill="#00d8ff" font-size="22" font-weight="900">&#9883;</text>
+        <text x="205" y="248" fill="#f8fafc" font-size="19" font-weight="700">React 18 SPA</text>
+        <text x="205" y="270" fill="#94a3b8" font-size="13">Component Hierarchy</text>
+        <text x="205" y="292" fill="#38bdf8" font-size="12" font-weight="600">5 Distinct User Views</text>
+        <text x="205" y="308" fill="#64748b" font-size="11">Cashier &bull; Kiosk &bull; Kitchen &bull; Mgr &bull; Mobile</text>
+
+        <rect x="115" y="335" width="310" height="100" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <circle cx="160" cy="385" r="26" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+        <text x="160" y="392" text-anchor="middle" fill="#c084fc" font-size="18" font-weight="800">&lt;/&gt;</text>
+        <text x="205" y="372" fill="#f8fafc" font-size="19" font-weight="700">Vite Build Tool</text>
+        <text x="205" y="394" fill="#94a3b8" font-size="13">Build Bundling &amp; Dev Server</text>
+        <text x="205" y="416" fill="#c084fc" font-size="12" font-weight="600">Tree-shaken Production Bundle</text>
+
+        <rect x="115" y="450" width="310" height="160" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <text x="135" y="480" fill="#f8fafc" font-size="16" font-weight="700">UI / UX &amp; Accessibility</text>
+        <text x="135" y="506" fill="#cbd5e1" font-size="13">&bull; CSS Custom Property Tokens</text>
+        <text x="135" y="529" fill="#cbd5e1" font-size="13">&bull; Responsive Grid &amp; Flexbox</text>
+        <text x="135" y="552" fill="#cbd5e1" font-size="13">&bull; Font Size Scaling (70% - 175%)</text>
+        <text x="135" y="575" fill="#38bdf8" font-size="13" font-weight="600">&bull; High Contrast Mode (WCAG 2.1)</text>
+        <text x="135" y="596" fill="#94a3b8" font-size="11">&bull; React Router v6 Client Routing</text>
+      </g>
+
+      <!-- Tier 2: Backend -->
+      <g filter="url(#card-glow)">
+        <rect x="620" y="140" width="360" height="490" rx="16" fill="url(#node-grad)" stroke="#22c55e" stroke-width="1.5"/>
+        <rect x="620" y="140" width="360" height="48" rx="16" fill="#22c55e" fill-opacity="0.15"/>
+        <text x="800" y="172" text-anchor="middle" fill="#4ade80" font-size="19" font-weight="700" letter-spacing="0.5">BACKEND SERVER TIER</text>
+
+        <rect x="645" y="205" width="310" height="115" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <circle cx="690" cy="262" r="26" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+        <text x="690" y="270" text-anchor="middle" fill="#4ade80" font-size="20" font-weight="900">JS</text>
+        <text x="735" y="248" fill="#f8fafc" font-size="19" font-weight="700">Node.js Runtime</text>
+        <text x="735" y="270" fill="#94a3b8" font-size="13">Asynchronous Event Loop</text>
+        <text x="735" y="292" fill="#4ade80" font-size="12" font-weight="600">High-Concurrency Server</text>
+        <text x="735" y="308" fill="#64748b" font-size="11">Scalable HTTP Service</text>
+
+        <rect x="645" y="335" width="310" height="110" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <circle cx="690" cy="390" r="26" fill="#18181b" stroke="#71717a" stroke-width="2"/>
+        <text x="690" y="397" text-anchor="middle" fill="#e4e4e7" font-size="17" font-weight="800">ex</text>
+        <text x="735" y="372" fill="#f8fafc" font-size="19" font-weight="700">Express.js API</text>
+        <text x="735" y="394" fill="#94a3b8" font-size="13">RESTful API Endpoints</text>
+        <text x="735" y="416" fill="#a1a1aa" font-size="12" font-weight="600">/api/orders &bull; /api/menu &bull; /api/inventory</text>
+        <text x="735" y="432" fill="#64748b" font-size="11">/api/salesReport &bull; /api/customer/orders</text>
+
+        <rect x="645" y="460" width="310" height="150" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <text x="665" y="490" fill="#f8fafc" font-size="16" font-weight="700">State &amp; Route Protection</text>
+        <text x="665" y="515" fill="#cbd5e1" font-size="13">&bull; Express-Session Cookie Store</text>
+        <text x="665" y="538" fill="#cbd5e1" font-size="13">&bull; Role-Based Route Guards (requireManager)</text>
+        <text x="665" y="561" fill="#cbd5e1" font-size="13">&bull; Transactional Order Processing</text>
+        <text x="665" y="584" fill="#4ade80" font-size="12" font-weight="600">&bull; Atomic Recipe Inventory Deduction</text>
+      </g>
+
+      <!-- Tier 3: Database -->
+      <g filter="url(#card-glow)">
+        <rect x="1150" y="140" width="360" height="490" rx="16" fill="url(#pg-grad)" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="1150" y="140" width="360" height="48" rx="16" fill="#38bdf8" fill-opacity="0.15"/>
+        <text x="1330" y="172" text-anchor="middle" fill="#38bdf8" font-size="19" font-weight="700" letter-spacing="0.5">DATABASE TIER</text>
+
+        <rect x="1175" y="205" width="310" height="125" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <circle cx="1220" cy="268" r="26" fill="#082f49" stroke="#38bdf8" stroke-width="2"/>
+        <text x="1220" y="276" text-anchor="middle" fill="#38bdf8" font-size="22" font-weight="900">&#128024;</text>
+        <text x="1265" y="248" fill="#f8fafc" font-size="19" font-weight="700">PostgreSQL</text>
+        <text x="1265" y="270" fill="#94a3b8" font-size="13">Hosted Relational Database</text>
+        <text x="1265" y="292" fill="#38bdf8" font-size="12" font-weight="600">ACID Compliant Transactions</text>
+        <text x="1265" y="312" fill="#64748b" font-size="11">node-postgres (pg) Connection Pool</text>
+
+        <rect x="1175" y="345" width="310" height="265" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+        <text x="1195" y="375" fill="#f8fafc" font-size="16" font-weight="700">Relational Entities (8 Tables)</text>
+        <text x="1195" y="401" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Employees:</tspan> Roles &amp; credentials</text>
+        <text x="1195" y="425" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Order_History:</tspan> Orders, totals &amp; time</text>
+        <text x="1195" y="449" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Products &amp; Items:</tspan> Menu catalog</text>
+        <text x="1195" y="473" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Products_Items:</tspan> Drink recipe BOM</text>
+        <text x="1195" y="497" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Inventory:</tspan> Ingredient stock levels</text>
+        <text x="1195" y="521" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Orders_Products:</tspan> Drink line items</text>
+        <text x="1195" y="545" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#38bdf8" font-weight="600">Add_Ins:</tspan> Selected drink modifiers</text>
+        <text x="1195" y="575" fill="#94a3b8" font-size="12">Shared single source of truth</text>
+      </g>
+
+      <!-- Arrows -->
+      <line x1="450" y1="300" x2="610" y2="300" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-blue)"/>
+      <rect x="475" y="275" width="110" height="22" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+      <text x="530" y="290" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">HTTPS Requests</text>
+
+      <line x1="610" y1="355" x2="455" y2="355" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+      <rect x="475" y="343" width="110" height="22" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="1"/>
+      <text x="530" y="358" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="700">JSON Responses</text>
+
+      <line x1="980" y1="300" x2="1140" y2="300" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+      <rect x="1005" y="275" width="110" height="22" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="1"/>
+      <text x="1060" y="290" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="700">pg Connection Pool</text>
+
+      <line x1="1140" y1="355" x2="985" y2="355" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-blue)"/>
+      <rect x="1005" y="343" width="110" height="22" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+      <text x="1060" y="358" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">SQL Rows / Tuples</text>
+
+      <!-- Bottom Tier -->
+      <g filter="url(#card-glow)">
+        <rect x="90" y="660" width="440" height="200" rx="16" fill="url(#render-grad)" stroke="#a855f7" stroke-width="1.5"/>
+        <rect x="90" y="660" width="440" height="40" rx="16" fill="#a855f7" fill-opacity="0.15"/>
+        <text x="310" y="686" text-anchor="middle" fill="#c084fc" font-size="16" font-weight="700">HOSTING &amp; DEPLOYMENT</text>
+        <circle cx="140" cy="760" r="28" fill="#2e1065" stroke="#a855f7" stroke-width="2"/>
+        <text x="140" y="768" text-anchor="middle" fill="#c084fc" font-size="20" font-weight="900">&#9729;</text>
+        <text x="185" y="742" fill="#f8fafc" font-size="19" font-weight="700">Render Cloud Platform</text>
+        <text x="185" y="768" fill="#cbd5e1" font-size="13">&bull; Monolithic Vite Build + Express Service</text>
+        <text x="185" y="792" fill="#cbd5e1" font-size="13">&bull; Continuous Automated Deployment from GitHub</text>
+        <text x="185" y="816" fill="#c084fc" font-size="12" font-weight="600">&bull; Unified Environment Configuration</text>
+      </g>
+
+      <g filter="url(#card-glow)">
+        <rect x="580" y="660" width="440" height="200" rx="16" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="580" y="660" width="440" height="40" rx="16" fill="#334155" fill-opacity="0.3"/>
+        <text x="800" y="686" text-anchor="middle" fill="#94a3b8" font-size="16" font-weight="700">DEVOPS &amp; AGILE WORKFLOW</text>
+        <text x="610" y="736" fill="#f8fafc" font-size="18" font-weight="700">GitHub &amp; Jira Scrum</text>
+        <text x="610" y="764" fill="#cbd5e1" font-size="13">&bull; Git Collaborative Branching &amp; PR Code Reviews</text>
+        <text x="610" y="788" fill="#cbd5e1" font-size="13">&bull; Jira Product Backlog &amp; Sprint Velocity Tracking</text>
+        <text x="610" y="812" fill="#cbd5e1" font-size="13">&bull; Automated Build Verification on Every Push</text>
+        <text x="610" y="836" fill="#94a3b8" font-size="12">&bull; Version Controlled Database Migrations</text>
+      </g>
+
+      <g filter="url(#card-glow)">
+        <rect x="1070" y="660" width="440" height="200" rx="16" fill="#1e293b" stroke="#f97316" stroke-width="1.5"/>
+        <rect x="1070" y="660" width="440" height="40" rx="16" fill="#f97316" fill-opacity="0.15"/>
+        <text x="1290" y="686" text-anchor="middle" fill="#fb923c" font-size="16" font-weight="700">EXTERNAL THIRD-PARTY APIS</text>
+        <text x="1100" y="736" fill="#f8fafc" font-size="18" font-weight="700">Third-Party Services</text>
+        <text x="1100" y="764" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#fb923c" font-weight="600">Passport GitHub OAuth 2.0:</tspan> Employee Login</text>
+        <text x="1100" y="790" fill="#cbd5e1" font-size="13">&bull; <tspan fill="#fb923c" font-weight="600">OpenWeather API:</tspan> Dynamic Menu Promotions</text>
+        <text x="1100" y="814" fill="#94a3b8" font-size="13">&bull; Secure HTTPS Token-Based Communication</text>
+        <text x="1100" y="836" fill="#fb923c" font-size="12" font-weight="600">&bull; Demo Login Fallback for Grading Access</text>
+      </g>
+
+      <path d="M 730 630 L 730 645 L 310 645 L 310 660" fill="none" stroke="#c084fc" stroke-width="2" marker-end="url(#arrow-purple)"/>
+      <path d="M 800 630 L 800 660" fill="none" stroke="#94a3b8" stroke-width="2"/>
+      <path d="M 870 630 L 870 645 L 1290 645 L 1290 660" fill="none" stroke="#fb923c" stroke-width="2" marker-end="url(#arrow-orange)"/>
+    </svg>
+  </div>
+
+  <div class="prompt-box">
+    <h3>Web Antigravity / Gemini / Midjourney Prompt (Slide 18 Image Gen)</h3>
+    <div class="prompt-text" id="promptContent">A clean, high-resolution software architecture diagram of a full-stack web application on a modern dark slate background (#0f172a), 16:9 aspect ratio. The diagram displays three prominent vertical tier cards with glowing outlines: 1) Frontend Client Tier featuring cyan React 18 logo and purple Vite logo; 2) Backend Server Tier featuring green Node.js and dark Express.js logos with REST API arrows; 3) Database Tier featuring blue PostgreSQL elephant logo with data tables. Clear directional glowing arrows show HTTPS requests and SQL queries between tiers. Across the bottom are three infrastructure cards: Render cloud platform, GitHub version control with Jira Scrum, and third-party badges for GitHub OAuth and OpenWeather API. Presentation slide ready, sharp text labels, minimalist tech aesthetic, vector style.</div>
+  </div>
+
+  <canvas id="exportCanvas" width="1600" height="900"></canvas>
+
+  <script>
+    function downloadPNG() {
+      const svgElement = document.getElementById('diagram-svg');
+      const svgString = new XMLSerializer().serializeToString(svgElement);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const URL = window.URL || window.webkitURL || window;
+      const blobURL = URL.createObjectURL(svgBlob);
+      
+      const image = new Image();
+      image.onload = function() {
+        const canvas = document.getElementById('exportCanvas');
+        const context = canvas.getContext('2d');
+        context.clearRect(0, 0, 1600, 900);
+        context.drawImage(image, 0, 0, 1600, 900);
+        
+        const pngURL = canvas.toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.download = 'Slide18_FullStack_TechStack_Diagram.png';
+        downloadLink.href = pngURL;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      };
+      image.src = blobURL;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('promptContent').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Prompt copied to clipboard! You can paste this directly into Web Antigravity.');
+      });
+    }
+  </script>
+</body>
+</html>

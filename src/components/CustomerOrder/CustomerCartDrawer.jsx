@@ -26,15 +26,14 @@ export default function CustomerCartDrawer({
   } = useCustomerCart();
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-
   const [paymentMethod, setPaymentMethod] = useState('apple-pay');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [customer, setCustomer] = useState({
-    customerName: 'Guest',
+    customerName: profile.name || 'Guest',
     customerId: null,
-    customerPhone: null,
-    smsConsent: false,
+    customerPhone: profile.phone || null,
+    smsConsent: true,
     customerStatus: 'guest'
   });
 
@@ -54,17 +53,16 @@ export default function CustomerCartDrawer({
     return `${hours}:${minutes} ${ampm}`;
   })();
 
-
-  
-async function handlePlaceOrder(e) {
+  async function handlePlaceOrder(e) {
     e.preventDefault();
 
     if (items.length === 0 || isSubmitting) return;
 
     setCheckoutError('');
 
-    const finalName = customer.customerName;
-    const finalPhone = customer.customerPhone;
+    const finalName = customer.customerName?.trim() || 'Online Guest';
+    const finalPhone = customer.customerPhone ? customer.customerPhone.trim() : null;
+    const finalSmsConsent = Boolean(customer.smsConsent && finalPhone);
 
     setIsSubmitting(true);
 
@@ -100,7 +98,8 @@ async function handlePlaceOrder(e) {
         totalPrice: total,
         customerId: finalCustomerId,
         customerPhone: finalPhone,
-        smsConsent: Boolean(customer.smsConsent && finalPhone),
+        smsConsent: finalSmsConsent,
+        orderStatus: 'In Queue',
         items: items.map((item) => ({
           productName: item.productName,
           selectAddOns: (item.addOns || []).map((name) => ({
@@ -123,6 +122,7 @@ async function handlePlaceOrder(e) {
       }
 
       const orderId = response.orderId;
+      const placedItems = [...items];
 
       addRecentOrder({
         orderId,
@@ -131,19 +131,16 @@ async function handlePlaceOrder(e) {
         totalPrice: total,
         itemsSummary: items.map((item) => item.productName).join(', '),
         dateTime: new Date().toISOString(),
-        items: [...items]
+        items: placedItems
       });
 
-      // Only save account details to the profile for account customers.
-      if (customer.customerStatus === 'existing' ||
-          customer.customerStatus === 'new') {
+      // Save account details to the profile for account customers or when phone is entered
+      if (customer.customerStatus === 'existing' || customer.customerStatus === 'new' || finalPhone) {
         updateProfile({
           name: finalName,
-          phone: finalPhone
+          phone: finalPhone || ''
         });
       }
-
-      const placedItems = [...items];
 
       clearCart();
       setIsCheckingOut(false);
@@ -151,6 +148,8 @@ async function handlePlaceOrder(e) {
       onOrderSuccess({
         orderId,
         customerName: finalName,
+        customerPhone: finalPhone,
+        smsConsent: finalSmsConsent,
         total,
         pickupTime: estimatedTime,
         itemsPlaced: placedItems

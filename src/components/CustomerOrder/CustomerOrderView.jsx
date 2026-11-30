@@ -6,6 +6,9 @@ import DrinkIcon from '../Kiosk/DrinkIcon';
 import CustomerCustomizationModal from './CustomerCustomizationModal';
 import CustomerCartDrawer from './CustomerCartDrawer';
 import CustomerProfileModal from './CustomerProfileModal';
+import OrderNotificationSystem from './OrderNotificationSystem';
+import DrinkRecommendationModal from '../Recommendation/DrinkRecommendationModal';
+import RecommendationFeedbackCard from '../Recommendation/RecommendationFeedbackCard';
 import './CustomerOrderView.css';
 
 export default function CustomerOrderView({ isMobile = false, isSimulated = false }) {
@@ -35,9 +38,12 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
   const [initialCustomData, setInitialCustomData] = useState(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isRecommendationModalOpen, setIsRecommendationModalOpen] = useState(false);
+  const [lastQuizTraits, setLastQuizTraits] = useState(null);
 
   // Order Confirmed State
   const [lastOrderPlaced, setLastOrderPlaced] = useState(null);
+  const [liveOrderStatus, setLiveOrderStatus] = useState('In Queue');
 
   useEffect(() => {
     let active = true;
@@ -115,6 +121,24 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
     }
     setCustomizingItem(null);
     setInitialCustomData(null);
+  }
+
+  function handleSelectRecommendedDrink(rawDrink, customizedPayload, quizTraits) {
+    setLastQuizTraits(quizTraits);
+    const itemToCustomize = rawDrink || menuItems.find((m) => m.name === customizedPayload.productName) || {
+      name: customizedPayload.productName,
+      price: customizedPayload.basePrice || customizedPayload.itemTotal,
+      constituentItems: []
+    };
+    setCustomizingItem(itemToCustomize);
+    setInitialCustomData(customizedPayload);
+    setEditingCartIndex(null);
+  }
+
+  function handleDirectAddToCart(customizedPayload, quizTraits) {
+    setLastQuizTraits(quizTraits);
+    addItem(customizedPayload);
+    setIsCartOpen(true);
   }
 
   return (
@@ -210,40 +234,94 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
               </div>
 
               {/* Live Status Tracker */}
-              <div className="order-live-tracker">
-                <div className="tracker-step completed">
-                  <span className="step-circle">✓</span>
-                  <span className="step-label">Received</span>
-                </div>
-                <div className="tracker-line active" />
-                <div className="tracker-step in-progress">
-                  <span className="step-circle">🍳</span>
-                  <span className="step-label">Brewing</span>
-                </div>
-                <div className="tracker-line" />
-                <div className="tracker-step">
-                  <span className="step-circle">🛍️</span>
-                  <span className="step-label">Counter Pickup</span>
-                </div>
-              </div>
+              {(() => {
+                const norm = (liveOrderStatus || 'in queue').toLowerCase();
+                const isReceived = true;
+                const isBrewing = norm === 'preparing' || norm === 'in progress' || norm === 'brewing' || norm === 'ready' || norm === 'completed';
+                const isReady = norm === 'ready' || norm === 'completed';
+
+                return (
+                  <>
+                    <div className="order-live-tracker">
+                      <div className={`tracker-step ${isReceived ? 'completed' : ''}`}>
+                        <span className="step-circle">✓</span>
+                        <span className="step-label">Received</span>
+                      </div>
+                      <div className={`tracker-line ${isBrewing ? 'active' : ''}`} />
+                      <div className={`tracker-step ${isReady ? 'completed' : isBrewing ? 'in-progress' : ''}`}>
+                        <span className="step-circle">{isReady ? '✓' : '🧋'}</span>
+                        <span className="step-label">Brewing</span>
+                      </div>
+                      <div className={`tracker-line ${isReady ? 'active' : ''}`} />
+                      <div className={`tracker-step ${isReady ? 'completed' : ''}`}>
+                        <span className="step-circle">{isReady ? '🎉' : '🛍️'}</span>
+                        <span className="step-label">{isReady ? 'Ready for Pickup!' : 'Counter Pickup'}</span>
+                      </div>
+                    </div>
+
+                    {/* Beyond Feature 1: Real-Time SMS Push Banner & Thread System */}
+                    <OrderNotificationSystem
+                      orderId={lastOrderPlaced.orderId}
+                      customerPhone={lastOrderPlaced.customerPhone}
+                      smsConsent={lastOrderPlaced.smsConsent}
+                      currentStatus={liveOrderStatus}
+                      onStatusChange={(status) => setLiveOrderStatus(status)}
+                      isMobile={isMobile}
+                    />
+
+                    {/* Beyond Feature 2: Post-Order Recommendation Feedback Loop */}
+                    <RecommendationFeedbackCard
+                      orderedDrinks={lastOrderPlaced.itemsPlaced || []}
+                      quizTraits={lastQuizTraits}
+                      orderId={lastOrderPlaced.orderId}
+                    />
+                  </>
+                );
+              })()}
             </div>
 
             <button
               type="button"
               className="new-order-btn"
-              onClick={() => setLastOrderPlaced(null)}
+              onClick={() => {
+                setLastOrderPlaced(null);
+                setLiveOrderStatus('In Queue');
+              }}
             >
               Order Another Drink
             </button>
           </section>
         ) : (
           <>
-            {/* Promo Banner */}
+            {/* Promo Banner with Recommendation Engine Trigger */}
             <section className="customer-promo-banner">
               <div className="promo-text-wrap">
                 <span className="promo-pill">⚡ Order Ahead Online</span>
                 <h2>Skip the Line &amp; Pick Up Fast</h2>
                 <p>Customize sweetness, ice, and premium toppings with instant counter pickup.</p>
+                <button
+                  type="button"
+                  className="promo-find-drink-btn"
+                  onClick={() => setIsRecommendationModalOpen(true)}
+                  style={{
+                    marginTop: '12px',
+                    background: '#2e6f5e',
+                    color: '#ffffff',
+                    border: '1.5px solid #a7c957',
+                    borderRadius: '12px',
+                    padding: '8px 16px',
+                    fontSize: '0.88rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    boxShadow: '0 3px 10px rgba(46, 111, 94, 0.2)'
+                  }}
+                >
+                  <span>✨ Find Me a Drink Assistant</span>
+                  <span style={{ fontSize: '0.72rem', background: '#d9f0e1', color: '#2e6f5e', padding: '2px 7px', borderRadius: '999px', fontWeight: 800 }}>AI Match</span>
+                </button>
               </div>
             </section>
 
@@ -270,6 +348,19 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
               </div>
 
               <div className="customer-categories-scroll">
+                <button
+                  type="button"
+                  className="category-pill"
+                  onClick={() => setIsRecommendationModalOpen(true)}
+                  style={{
+                    background: '#d9f0e1',
+                    borderColor: '#2e6f5e',
+                    color: '#2e6f5e',
+                    fontWeight: 800
+                  }}
+                >
+                  ✨ Find Me a Drink
+                </button>
                 <button
                   type="button"
                   className={`category-pill ${activeCategory === 'all' ? 'active' : ''}`}
@@ -434,6 +525,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
         onEditItem={handleEditCartItem}
         onOrderSuccess={(orderData) => {
           setIsCartOpen(false);
+          setLiveOrderStatus('In Queue');
           setLastOrderPlaced(orderData);
         }}
         isMobile={isMobile}
@@ -445,6 +537,14 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
         onClose={() => setIsProfileOpen(false)}
         isMobile={isMobile}
         isSimulated={isSimulated}
+      />
+
+      <DrinkRecommendationModal
+        isOpen={isRecommendationModalOpen}
+        onClose={() => setIsRecommendationModalOpen(false)}
+        menuItems={menuItems}
+        onSelectRecommendedDrink={handleSelectRecommendedDrink}
+        onDirectAddToCart={handleDirectAddToCart}
       />
     </div>
   );

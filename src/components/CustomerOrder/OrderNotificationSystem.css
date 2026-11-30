@@ -1,0 +1,374 @@
+/* SMS Notification Banner and Message Thread Styles */
+
+/* Sliding iOS Push Notification Banner */
+.sms-push-banner {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  right: 12px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(220, 226, 230, 0.8);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: slideDownBanner 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sms-push-banner:hover {
+  transform: translateY(2px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+}
+
+@keyframes slideDownBanner {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sms-banner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sms-banner-sender-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sms-banner-app-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #34c759, #30b350);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  box-shadow: 0 2px 4px rgba(52, 199, 89, 0.35);
+}
+
+.sms-banner-app-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: -0.2px;
+}
+
+.sms-banner-time {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.sms-banner-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 10px;
+  line-height: 1;
+}
+
+.sms-banner-close-btn:hover {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.sms-banner-body {
+  font-size: 0.86rem;
+  color: #1e293b;
+  line-height: 1.35;
+  font-weight: 500;
+  margin: 0;
+}
+
+.sms-banner-hint {
+  font-size: 0.72rem;
+  color: #2e6f5e;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Floating SMS Button */
+.sms-thread-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #2e6f5e;
+  border: 1.5px solid #2e6f5e;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(46, 111, 94, 0.12);
+  transition: all 0.2s ease;
+}
+
+.sms-thread-trigger-btn:hover {
+  background: #d9f0e1;
+  transform: translateY(-1px);
+}
+
+.sms-badge {
+  background: #2e6f5e;
+  color: #ffffff;
+  font-size: 0.75rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+/* SMS Drawer Modal */
+.sms-thread-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeInBackdrop 0.2s ease;
+}
+
+@keyframes fadeInBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sms-thread-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #f8fafc;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  max-height: 82vh;
+  overflow: hidden;
+  animation: slideUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUpModal {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.sms-modal-header {
+  background: #ffffff;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sms-modal-contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sms-contact-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #d9f0e1;
+  color: #2e6f5e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.sms-contact-info h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.sms-contact-info span {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.sms-modal-close-btn {
+  background: #f1f5f9;
+  border: none;
+  font-size: 15px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #475569;
+}
+
+.sms-modal-close-btn:hover {
+  background: #e2e8f0;
+}
+
+.sms-messages-container {
+  padding: 20px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sms-timestamp-divider {
+  text-align: center;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 4px 0;
+}
+
+.sms-bubble {
+  max-width: 82%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.sms-bubble.incoming {
+  align-self: flex-start;
+  background: #ffffff;
+  color: #1e293b;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.sms-bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.sms-bubble-status-tag {
+  color: #2e6f5e;
+  font-weight: 700;
+  background: #d9f0e1;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.sms-modal-footer {
+  background: #ffffff;
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* Barista Simulation Controls for Grading & Presentation */
+.barista-demo-controller {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #e8f5e9 100%);
+  border: 1.5px dashed #2e6f5e;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.barista-demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.barista-demo-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #2e6f5e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.barista-demo-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #2e6f5e;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.barista-demo-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.demo-status-btn {
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.demo-status-btn:hover:not(:disabled) {
+  border-color: #2e6f5e;
+  color: #2e6f5e;
+  background: #d9f0e1;
+}
+
+.demo-status-btn.active {
+  background: #2e6f5e;
+  color: #ffffff;
+  border-color: #2e6f5e;
+  box-shadow: 0 2px 6px rgba(46, 111, 94, 0.3);
+}
+
+.demo-status-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

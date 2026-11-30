@@ -488,6 +488,9 @@ async function placeOrder(order) {
     // Default invalid/guest employee IDs to 0
     const employeeId = order.employeeId < 0 ? 0 : order.employeeId;
     const customerName = order.customerName || 'Guest';
+    const customerPhone = order.customerPhone ? String(order.customerPhone).trim() : null;
+    const smsConsent = order.smsConsent !== undefined ? Boolean(order.smsConsent) : (customerPhone ? true : false);
+    const orderStatus = order.orderStatus || 'In Queue';
 
     // Optional customer information
     const customerId =
@@ -501,13 +504,13 @@ async function placeOrder(order) {
 
     const customerPhone = order.customerPhone || null;
     const smsConsent = order.smsConsent === true && !!customerPhone;
+    const orderStatus = order.orderStatus || 'In Queue';
 
     // A. Insert order history record
     const orderResult = await client.query(
       `INSERT INTO order_history
-          (employee_id, total_price, customer_name, date_time,
-          customer_id, customer_phone, sms_consent)
-      VALUES ($1, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6)
+          (employee_id, total_price, customer_name, customer_id, customer_phone, sms_consent, order_status, date_time)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)
       RETURNING order_id`,
       [
         employeeId,
@@ -515,12 +518,23 @@ async function placeOrder(order) {
         customerName,
         customerId,
         customerPhone,
-        smsConsent
+        smsConsent,
+        orderStatus
       ]
     );
 
 
     const orderId = orderResult.rows[0].order_id;
+
+    // Insert initial SMS confirmation notification if phone provided and consented
+    if (customerPhone && smsConsent) {
+      const initialMsg = `Troupe 04 Boba: Order #${orderId} confirmed! Est. pickup in ~15 mins. We'll text you when it's brewing!`;
+      await client.query(
+        `INSERT INTO order_notifications (order_id, phone_number, message, status, sent_at)
+         VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)`,
+        [orderId, customerPhone, initialMsg, orderStatus]
+      );
+    }
 
     // B. Insert products, add-ins, and deduct inventory
     for (const product of order.items) {
@@ -576,6 +590,130 @@ async function placeOrder(order) {
 
   } finally {
     client.release();
+  }
+}
+
+// Update order status and record SMS notification if consented
+async function updateOrderStatus(orderId, status) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const res = await client.query(
+      `UPDATE order_history
+       SET order_status = $1
+       WHERE order_id = $2
+       RETURNING order_id, customer_name, customer_phone, sms_consent, order_status`,
+      [status, orderId]
+    );
+
+    if (res.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+
+    const order = res.rows[0];
+    let notification = null;
+
+    if (order.customer_phone && order.sms_consent) {
+      let message = '';
+      const sLower = (status || '').toLowerCase();
+      if (sLower === 'preparing' || sLower === 'in progress' || sLower === 'brewing') {
+        message = `Troupe 04 Boba: Order #${orderId} is now being brewed fresh by our baristas! 🧋`;
+      } else if (sLower === 'ready') {
+        message = `Troupe 04 Boba: Order #${orderId} is READY for pickup at the front counter! Enjoy! 🎉`;
+      } else if (sLower === 'completed' || sLower === 'picked up' || sLower === 'archived') {
+        message = `Troupe 04 Boba: Order #${orderId} has been picked up. Thank you for visiting Troupe 04 Boba!`;
+      } else if (sLower === 'in queue') {
+        message = `Troupe 04 Boba: Order #${orderId} is confirmed and in our kitchen queue.`;
+      } else {
+        message = `Troupe 04 Boba: Order #${orderId} status updated to ${status}.`;
+      }
+
+      const notifRes = await client.query(
+        `INSERT INTO order_notifications (order_id, phone_number, message, status, sent_at)
+         VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
+         RETURNING *`,
+        [orderId, order.customer_phone, message, status]
+      );
+      notification = notifRes.rows[0];
+    }
+
+    await client.query('COMMIT');
+    return { ...order, notification };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('Error updating order status:', err);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+// Get order status and notification log
+async function getOrderStatus(orderId) {
+  try {
+    const orderRes = await pool.query(
+      `SELECT order_id, customer_name, customer_phone, sms_consent, order_status, date_time, total_price
+       FROM order_history WHERE order_id = $1`,
+      [orderId]
+    );
+    if (orderRes.rowCount === 0) return null;
+    const notifsRes = await pool.query(
+      `SELECT * FROM order_notifications WHERE order_id = $1 ORDER BY sent_at ASC`,
+      [orderId]
+    );
+    return {
+      order: orderRes.rows[0],
+      notifications: notifsRes.rows
+    };
+  } catch (err) {
+    console.error('Error fetching order status:', err);
+    throw err;
+  }
+}
+
+// Save post-order recommendation feedback for adaptive learning
+async function saveRecommendationFeedback({ quizTraits, productName, rating, feedbackTag }) {
+  try {
+    const res = await pool.query(
+      `INSERT INTO recommendation_feedback (quiz_traits, product_name, rating, feedback_tag, created_at)
+       VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
+       RETURNING *`,
+      [quizTraits ? JSON.stringify(quizTraits) : null, productName, rating, feedbackTag || null]
+    );
+    return res.rows[0];
+  } catch (err) {
+    console.error('Error saving recommendation feedback:', err);
+    throw err;
+  }
+}
+
+// Retrieve recommendation analytics and product rating boosts
+async function getRecommendationFeedbackStats() {
+  try {
+    const summaryRes = await pool.query(
+      `SELECT ROUND(AVG(rating)::numeric, 2) as overall_avg, COUNT(*) as total_feedback FROM recommendation_feedback`
+    );
+    const productsRes = await pool.query(
+      `SELECT product_name, ROUND(AVG(rating)::numeric, 2) as avg_rating, COUNT(*) as review_count
+       FROM recommendation_feedback
+       GROUP BY product_name
+       ORDER BY avg_rating DESC, review_count DESC`
+    );
+    const recentRes = await pool.query(
+      `SELECT id, product_name, rating, feedback_tag, quiz_traits, created_at
+       FROM recommendation_feedback
+       ORDER BY created_at DESC
+       LIMIT 15`
+    );
+    return {
+      summary: summaryRes.rows[0],
+      productRatings: productsRes.rows,
+      recent: recentRes.rows
+    };
+  } catch (err) {
+    console.error('Error fetching recommendation feedback stats:', err);
+    throw err;
   }
 }
 
@@ -776,7 +914,7 @@ async function getInventoryUsage(startDate, endDate) {
 
 async function getOrderHistory(startDate, endDate, limit = 50) {
     try {
-        let query = `SELECT order_id, employee_id, total_price, customer_name, date_time 
+        let query = `SELECT order_id, employee_id, total_price, customer_name, customer_phone, sms_consent, order_status, date_time 
                      FROM order_history `;
         const params = [];
         if (startDate && endDate) {
@@ -886,13 +1024,14 @@ module.exports = {
   getOrderHistory,
   getOrderProducts,
   getOrderAddIns,
+  getOrderStatus,
+  getRecommendationFeedbackStats,
   getEmployees,
   getEmployeeByGithubId,
   getEmployeeById,
   getItems,
   getXReport,
   getInventoryUsage,
-  getOrderHistory,
   getCustomerByPhone,
   createOrFindCustomer,
 
@@ -910,6 +1049,8 @@ module.exports = {
   addProductWithItems,
   setProductConstituentItems,
   placeOrder,
+  updateOrderStatus,
+  saveRecommendationFeedback,
 
   // Screen-level data
   getManagerData

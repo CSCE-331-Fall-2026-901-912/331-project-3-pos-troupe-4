@@ -777,7 +777,6 @@ app.get('/api/customer/orders', async (req, res) => {
   }
 });
 
-
 // Look up an existing customer by phone number
 app.post('/api/customer/lookup', async (req, res) => {
     try {
@@ -911,6 +910,71 @@ app.post('/api/chat', async (req, res) => {
             error: 'Unable to generate an AI response.'
         });
     }
+});
+
+// GET order status and text notification thread (PB-15)
+app.get('/api/orders/:orderId/status', async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const result = await Model.getOrderStatus(orderId);
+    if (!result) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+    res.json(result);
+  } catch (err) {
+    console.error('Failed to fetch order status:', err);
+    res.status(500).json({ error: 'Failed to fetch order status' });
+  }
+});
+
+// PUT update order status and trigger SMS notifications (PB-15)
+app.put('/api/orders/:orderId/status', async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const { status } = req.body;
+    if (!status) {
+      return res.status(400).json({ error: 'Status is required' });
+    }
+    const updated = await Model.updateOrderStatus(orderId, status);
+    if (!updated) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+    res.json({ success: true, ...updated });
+  } catch (err) {
+    console.error('Failed to update order status:', err);
+    res.status(500).json({ error: 'Failed to update order status' });
+  }
+});
+
+// POST submit post-order recommendation rating and feedback (PB-16)
+app.post('/api/recommendations/rate', async (req, res) => {
+  try {
+    const { quizTraits, productName, rating, feedbackTag } = req.body;
+    if (!productName || !rating) {
+      return res.status(400).json({ error: 'productName and rating are required' });
+    }
+    const feedback = await Model.saveRecommendationFeedback({
+      quizTraits,
+      productName,
+      rating: parseInt(rating, 10),
+      feedbackTag
+    });
+    res.status(201).json({ success: true, feedback });
+  } catch (err) {
+    console.error('Failed to save recommendation feedback:', err);
+    res.status(500).json({ error: 'Failed to save recommendation feedback' });
+  }
+});
+
+// GET recommendation analytics and adaptive rating stats (PB-16)
+app.get('/api/recommendations/stats', async (req, res) => {
+  try {
+    const stats = await Model.getRecommendationFeedbackStats();
+    res.json(stats);
+  } catch (err) {
+    console.error('Failed to fetch recommendation stats:', err);
+    res.status(500).json({ error: 'Failed to fetch recommendation stats' });
+  }
 });
 
 // Serve static frontend assets built by Vite
