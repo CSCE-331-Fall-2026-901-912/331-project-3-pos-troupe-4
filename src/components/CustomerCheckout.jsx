@@ -30,7 +30,7 @@ export default function CustomerCheckout({
     isCashier = false
 }) {
     const hasInitialContact = Boolean(initialEmail || initialPhone);
-    const [step, setStep] = useState(hasInitialContact ? 'contact' : 'choice');
+    const [mode, setMode] = useState(hasInitialContact ? 'contact' : null);
     const [phone, setPhone] = useState(initialPhone || '');
     const [email, setEmail] = useState(initialEmail || '');
     const [name, setName] = useState(initialName || '');
@@ -41,40 +41,11 @@ export default function CustomerCheckout({
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
 
-    function updateParent(values) {
-        onCustomerChange?.(values);
-    }
-
-    // Automatically sync contact info to parent whenever user modifies fields
-    useEffect(() => {
-        if (step === 'contact') {
-            const normalizedPhone = normalizePhoneNumber(phone);
-            const cleanEmail = email.trim();
-            const cleanName = name.trim();
-            updateParent({
-                customerName: cleanName || 'Guest',
-                customerId,
-                customerPhone: normalizedPhone || (phone.trim() ? phone.trim() : null),
-                customerEmail: cleanEmail || null,
-                smsConsent: Boolean(smsConsent && (normalizedPhone || phone.trim())),
-                emailConsent: Boolean(emailConsent && cleanEmail),
-                customerStatus: status === 'idle' ? 'new' : status
-            });
-        }
-    }, [step, phone, email, name, customerId, status, smsConsent, emailConsent]);
-
-    function continueAsGuest() {
+    function selectGuest() {
+        setMode('guest');
         setStatus('guest');
-        setName('');
-        setPhone('');
-        setEmail('');
-        setCustomerId(null);
-        setSmsConsent(false);
-        setEmailConsent(false);
         setMessage('');
-        setStep('complete');
-
-        updateParent({
+        onCustomerChange?.({
             customerName: 'Guest',
             customerId: null,
             customerPhone: null,
@@ -84,6 +55,42 @@ export default function CustomerCheckout({
             customerStatus: 'guest'
         });
     }
+
+    function selectContact() {
+        setMode('contact');
+        const nextStatus = status === 'guest' || status === 'idle' ? 'new' : status;
+        if (status === 'guest') setStatus('new');
+        const normalizedPhone = normalizePhoneNumber(phone);
+        const cleanEmail = email.trim();
+        const cleanName = name.trim();
+        onCustomerChange?.({
+            customerName: cleanName || 'Guest',
+            customerId,
+            customerPhone: normalizedPhone || (phone.trim() ? phone.trim() : null),
+            customerEmail: cleanEmail || null,
+            smsConsent: Boolean(smsConsent && (normalizedPhone || phone.trim())),
+            emailConsent: Boolean(emailConsent && cleanEmail),
+            customerStatus: nextStatus
+        });
+    }
+
+    // Automatically sync contact info to parent whenever user modifies fields in contact mode
+    useEffect(() => {
+        if (mode === 'contact') {
+            const normalizedPhone = normalizePhoneNumber(phone);
+            const cleanEmail = email.trim();
+            const cleanName = name.trim();
+            onCustomerChange?.({
+                customerName: cleanName || 'Guest',
+                customerId,
+                customerPhone: normalizedPhone || (phone.trim() ? phone.trim() : null),
+                customerEmail: cleanEmail || null,
+                smsConsent: Boolean(smsConsent && (normalizedPhone || phone.trim())),
+                emailConsent: Boolean(emailConsent && cleanEmail),
+                customerStatus: status === 'guest' || status === 'idle' ? 'new' : status
+            });
+        }
+    }, [mode, phone, email, name, customerId, status, smsConsent, emailConsent]);
 
     async function lookupCustomer() {
         const normalizedPhone = normalizePhoneNumber(phone);
@@ -113,212 +120,148 @@ export default function CustomerCheckout({
                 if (customer.email && !email) setEmail(customer.email);
                 if (customer.phone_number && !phone) setPhone(customer.phone_number);
                 setStatus('existing');
-                setMessage(`Welcome back, ${customer.customer_name}!`);
-
-                updateParent({
-                    customerName: customer.customer_name,
-                    customerId: customer.customer_id,
-                    customerPhone: normalizedPhone || customer.phone_number || null,
-                    customerEmail: cleanEmail || customer.email || null,
-                    smsConsent,
-                    emailConsent,
-                    customerStatus: 'existing'
-                });
+                setMessage(`Account found: ${customer.customer_name}`);
             } else {
                 setStatus('new');
-                setMessage('Welcome! What should we call you?');
+                setMessage('No account found. We will save this contact!');
             }
         } catch (err) {
-            setMessage(err.message || 'Could not look up your account.');
+            setMessage(err.message || 'Could not look up account.');
         } finally {
             setLoading(false);
         }
     }
 
-    function continueWithAccount() {
-        const normalizedPhone = normalizePhoneNumber(phone);
-        const cleanEmail = email.trim();
-
-        if (status === 'new' && !name.trim()) {
-            setMessage('Please enter your name.');
-            return;
-        }
-
-        if (!normalizedPhone && !cleanEmail) {
-            setMessage('Please enter at least a phone number or email address.');
-            return;
-        }
-
-        setStep('complete');
-
-        updateParent({
-            customerName: name.trim() || 'Guest',
-            customerId,
-            customerPhone: normalizedPhone || (phone ? phone.trim() : null),
-            customerEmail: cleanEmail || null,
-            smsConsent: Boolean(smsConsent && normalizedPhone),
-            emailConsent: Boolean(emailConsent && cleanEmail),
-            customerStatus: status === 'idle' ? 'new' : status
-        });
-    }
-
     return (
         <section className="customer-entry">
-            {step === 'choice' && (
-                <>
-                    <h2>{isCashier ? 'Customer Notifications' : 'Welcome!'}</h2>
-                    <p>
-                        {isCashier
-                            ? 'How would the customer like to receive their receipt & order updates?'
-                            : 'How would you like to receive your receipt & order updates?'}
-                    </p>
+            <div className="customer-entry__header">
+                <h2>{isCashier ? 'Customer Notifications & Receipt' : 'Order Updates & Receipt'}</h2>
+                <p>
+                    {isCashier
+                        ? 'Choose how to handle the customer\'s order updates & digital receipt.'
+                        : 'How would you like to receive your receipt and order updates?'}
+                </p>
+            </div>
 
-                    <div className="customer-entry__choices">
-                        <button
-                            type="button"
-                            className="customer-entry__button customer-entry__button--primary"
-                            onClick={() => setStep('contact')}
-                        >
-                            <strong>{isCashier ? 'Enter customer phone / email' : 'Enter phone / email'}</strong>
-                            <small>{isCashier ? 'Text updates & email receipts' : 'Text updates, email receipts'}</small>
-                        </button>
+            <div className="customer-entry__choices">
+                <button
+                    type="button"
+                    className={`customer-choice-card ${mode === 'guest' ? 'customer-choice-card--active' : ''}`}
+                    onClick={selectGuest}
+                >
+                    <span className="customer-choice-card__title">
+                        {isCashier ? 'Guest Checkout' : 'Continue as Guest'}
+                    </span>
+                    <span className="customer-choice-card__sub">
+                        {isCashier ? 'No contact recorded' : 'No account needed'}
+                    </span>
+                </button>
 
-                        <button
-                            type="button"
-                            className="customer-entry__button"
-                            onClick={continueAsGuest}
-                        >
-                            <strong>Continue as guest</strong>
-                            <small>{isCashier ? 'No contact recorded' : 'No account required'}</small>
-                        </button>
-                    </div>
-                </>
+                <button
+                    type="button"
+                    className={`customer-choice-card ${mode === 'contact' ? 'customer-choice-card--active' : ''}`}
+                    onClick={selectContact}
+                >
+                    <span className="customer-choice-card__title">
+                        {isCashier ? 'Customer Phone / Email' : 'Enter Phone / Email'}
+                    </span>
+                    <span className="customer-choice-card__sub">
+                        Text updates &amp; digital receipts
+                    </span>
+                </button>
+            </div>
+
+            {mode === 'guest' && (
+                <div className="customer-entry__status-banner">
+                    <span>✓ Order will be placed as <strong>Guest</strong>. No contact information will be recorded.</span>
+                </div>
             )}
 
-            {step === 'contact' && (
-                <>
-                    <h2>{isCashier ? 'Customer Notification Details' : 'Account & Notification Details'}</h2>
-                    <p>
-                        {isCashier
-                            ? 'Enter customer phone for text updates, email for digital receipt, or both.'
-                            : 'Enter phone for text updates, email for receipt, or both.'}
-                    </p>
+            {mode === 'contact' && (
+                <div className="customer-entry__form">
+                    <div className="checkout-field">
+                        <label className="checkout-field__label">
+                            {isCashier ? 'Customer Phone Number' : 'Phone Number'}
+                        </label>
+                        <div className="checkout-field__row">
+                            <input
+                                type="tel"
+                                className="checkout-input"
+                                value={phone}
+                                onChange={(e) => {
+                                    setPhone(e.target.value);
+                                    if (status !== 'existing') setStatus('idle');
+                                    setMessage('');
+                                }}
+                                placeholder="(555) 123-4567"
+                            />
+                            <button
+                                type="button"
+                                className="btn btn--outline checkout-lookup-btn"
+                                onClick={lookupCustomer}
+                                disabled={loading || (!phone && !email)}
+                            >
+                                {loading ? 'Checking...' : 'Find Account'}
+                            </button>
+                        </div>
+                    </div>
 
-                    <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => {
-                            setPhone(e.target.value);
-                            setStatus('idle');
-                            setMessage('');
-                        }}
-                        placeholder="Phone: (123) 456-7890"
-                    />
+                    <div className="checkout-field">
+                        <label className="checkout-field__label">
+                            {isCashier ? 'Customer Email' : 'Email Address'}
+                        </label>
+                        <input
+                            type="email"
+                            className="checkout-input"
+                            value={email}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                if (status !== 'existing') setStatus('idle');
+                                setMessage('');
+                            }}
+                            placeholder="name@example.com"
+                        />
+                    </div>
 
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => {
-                            setEmail(e.target.value);
-                            setStatus('idle');
-                            setMessage('');
-                        }}
-                        placeholder="Email: customer@example.com"
-                    />
-
-                    <button
-                        type="button"
-                        className="customer-entry__button customer-entry__button--primary"
-                        onClick={lookupCustomer}
-                        disabled={loading}
-                    >
-                        {loading ? 'Looking up...' : 'Find / Verify Account'}
-                    </button>
-
-                    {message && <p>{message}</p>}
-
-                    {(status === 'new' || status === 'idle') && (
+                    <div className="checkout-field">
+                        <label className="checkout-field__label">
+                            {isCashier ? 'Customer Name' : 'Your Name'}
+                        </label>
                         <input
                             type="text"
+                            className="checkout-input"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder={isCashier ? 'Customer name' : 'Your name'}
+                            placeholder="e.g. Alex"
                             maxLength={100}
                         />
+                    </div>
+
+                    {message && (
+                        <div className={`checkout-alert ${status === 'existing' ? 'checkout-alert--success' : 'checkout-alert--info'}`}>
+                            {message}
+                        </div>
                     )}
 
-                    {status === 'existing' && (
-                        <p className="customer-entry__welcome">
-                            {isCashier ? `Customer found: ${name}!` : `Welcome back, ${name}!`}
-                        </p>
-                    )}
-
-                    <div style={{ marginTop: '10px', textAlign: 'left' }}>
-                        <label className="customer-sms-consent" style={{ margin: '6px 0' }}>
+                    <div className="checkout-consents">
+                        <label className="checkout-checkbox-label">
                             <input
                                 type="checkbox"
                                 checked={smsConsent}
                                 onChange={(e) => setSmsConsent(e.target.checked)}
                             />
-                            {isCashier
-                                ? 'Customer agrees to receive SMS text notifications'
-                                : 'I agree to receive SMS text notifications'}
+                            <span>{isCashier ? 'Customer agrees to receive SMS text notifications' : 'I agree to receive SMS text notifications'}</span>
                         </label>
 
-                        <label className="customer-email-consent" style={{ margin: '6px 0' }}>
+                        <label className="checkout-checkbox-label">
                             <input
                                 type="checkbox"
                                 checked={emailConsent}
                                 onChange={(e) => setEmailConsent(e.target.checked)}
                             />
-                            {isCashier
-                                ? 'Email customer live order updates & digital receipts'
-                                : 'Email me live order updates & digital receipts'}
+                            <span>{isCashier ? 'Email customer live order updates & digital receipts' : 'Email me live order updates & digital receipts'}</span>
                         </label>
                     </div>
-
-                    <button
-                        type="button"
-                        className="customer-entry__button customer-entry__button--primary"
-                        style={{ marginTop: '12px' }}
-                        onClick={continueWithAccount}
-                    >
-                        {isCashier ? 'Confirm customer details' : 'Continue to checkout'}
-                    </button>
-
-                    <button
-                        type="button"
-                        className="customer-entry__back"
-                        onClick={() => {
-                            setStep('choice');
-                            setStatus('guest');
-                            setMessage('');
-                        }}
-                    >
-                        Back
-                    </button>
-                </>
-            )}
-
-            {step === 'complete' && (
-                <div>
-                    <h3>
-                        {status === 'guest'
-                            ? (isCashier ? 'Customer: Guest' : 'Continuing as guest')
-                            : (isCashier ? `Customer: ${name || 'Saved Customer'}` : `Welcome, ${name || 'Friend'}!`)}
-                    </h3>
-                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 10px' }}>
-                        {status === 'guest'
-                            ? (isCashier ? 'No customer contact saved' : 'No phone or email saved')
-                            : `Updates: ${[phone ? '📱 Texts' : null, email ? '✉️ Email' : null].filter(Boolean).join(' & ') || 'In-app tracker'}`}
-                    </p>
-                    <button
-                        type="button"
-                        className="customer-entry__back"
-                        onClick={() => setStep('choice')}
-                    >
-                        Change customer information
-                    </button>
                 </div>
             )}
         </section>

@@ -85,7 +85,7 @@ export default function CartPage() {
     // Require an explicit guest or account selection.
     if (customer.customerStatus === 'idle') {
       setError(
-        'Please choose guest checkout or enter your email address.'
+        'Please choose Guest Checkout or enter customer contact information.'
       );
       return;
     }

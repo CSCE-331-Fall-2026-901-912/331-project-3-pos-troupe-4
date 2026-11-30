@@ -34,7 +34,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
 
         // Require the customer to explicitly choose guest or account checkout.
         if (customer.customerStatus === 'idle') {
-            setError('Please choose guest checkout or enter your email address.');
+            setError('Please choose guest checkout or enter your phone / email.');
             return;
         }
 

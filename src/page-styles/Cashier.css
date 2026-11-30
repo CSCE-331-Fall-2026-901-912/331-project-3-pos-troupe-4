@@ -587,6 +587,8 @@
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   padding: 3px 6px;
+  align-self: flex-start;
+  width: fit-content;
 }
 
 .customize-panel__qty-val {
