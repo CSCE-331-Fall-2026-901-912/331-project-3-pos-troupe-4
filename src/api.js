@@ -240,18 +240,20 @@ export async function removeItem(itemName) {
 }
 
 
-// PHONE LOOKUP
+// CUSTOMER LOOKUP (BY EMAIL OR QUERY)
 
-export async function handlePhoneLookup(phone) {
+export async function handleCustomerLookup(query) {
     return apiFetch('/customer/lookup', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         credentials: 'include',
-        body: JSON.stringify({ phone })
+        body: JSON.stringify({ email: query, query })
     });
 }
+
+export const handlePhoneLookup = handleCustomerLookup;
 
 
 // ORDERS

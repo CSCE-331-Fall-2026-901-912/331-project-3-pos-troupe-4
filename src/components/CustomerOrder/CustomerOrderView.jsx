@@ -294,11 +294,11 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
                       </div>
                     </div>
 
-                    {/* Beyond Feature 1: Real-Time SMS Push Banner & Thread System */}
+                    {/* Live Order Status & Email Notification Updates */}
                     <OrderNotificationSystem
                       orderId={lastOrderPlaced.orderId}
-                      customerPhone={lastOrderPlaced.customerPhone}
-                      smsConsent={lastOrderPlaced.smsConsent}
+                      customerEmail={lastOrderPlaced.customerEmail}
+                      emailConsent={lastOrderPlaced.emailConsent}
                       currentStatus={liveOrderStatus}
                       onStatusChange={(status) => setLiveOrderStatus(status)}
                       isMobile={isMobile}

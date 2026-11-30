@@ -27,8 +27,8 @@ export default function CartPage() {
   const [customer, setCustomer] = useState({
     customerName: 'Guest',
     customerId: null,
-    customerPhone: null,
-    smsConsent: false,
+    customerEmail: null,
+    emailConsent: false,
     customerStatus: 'idle'
   });
 
@@ -83,7 +83,7 @@ export default function CartPage() {
     // Require an explicit guest or account selection.
     if (customer.customerStatus === 'idle') {
       setError(
-        'Please choose guest checkout or enter your phone number.'
+        'Please choose guest checkout or enter your email address.'
       );
       return;
     }
@@ -94,8 +94,8 @@ export default function CartPage() {
     try {
       let finalCustomerId = customer.customerId;
 
-      // Create a new customer account if the phone lookup found no account.
-      if (customer.customerStatus === 'new') {
+      // Create a new customer account if lookup found no account.
+      if (customer.customerStatus === 'new' && (customer.customerEmail || customer.customerPhone)) {
         const response = await fetch('/api/customer', {
           method: 'POST',
           headers: {
@@ -104,7 +104,7 @@ export default function CartPage() {
           credentials: 'include',
           body: JSON.stringify({
             customerName: customer.customerName,
-            phone: customer.customerPhone
+            email: customer.customerEmail || customer.customerPhone
           })
         });
 
@@ -116,7 +116,7 @@ export default function CartPage() {
           );
         }
 
-        finalCustomerId = data.customer.customer_id;
+        finalCustomerId = data.customer?.customer_id || null;
       }
 
       // Build the order using the selected customer information.
@@ -124,10 +124,8 @@ export default function CartPage() {
         employeeId,
         customerName: customer.customerName,
         customerId: finalCustomerId,
-        customerPhone: customer.customerPhone,
-        smsConsent: Boolean(
-          customer.smsConsent && customer.customerPhone
-        ),
+        customerEmail: customer.customerEmail || customer.customerPhone || null,
+        emailConsent: customer.emailConsent !== false,
         totalPrice: total,
 
         items: items.map((item) => ({

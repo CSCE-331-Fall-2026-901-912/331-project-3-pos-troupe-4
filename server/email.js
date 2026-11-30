@@ -1,0 +1,117 @@
+const nodemailer = require('nodemailer');
+
+let cachedTransporter = null;
+let testAccount = null;
+
+async function getTransporter() {
+  if (cachedTransporter) return cachedTransporter;
+
+  const emailUser = process.env.EMAIL_USER || process.env.GMAIL_USER || process.env.SMTP_USER;
+  const emailPass = process.env.EMAIL_PASS || process.env.GMAIL_PASS || process.env.SMTP_PASS;
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587;
+
+  // 1. Configured SMTP or Gmail
+  if (emailUser && emailPass) {
+    if (smtpHost) {
+      cachedTransporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: { user: emailUser, pass: emailPass }
+      });
+    } else {
+      // Default to Gmail service
+      cachedTransporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: emailUser, pass: emailPass }
+      });
+    }
+    console.log(`[Email Service] Configured live SMTP transport with user: ${emailUser}`);
+    return cachedTransporter;
+  }
+
+  // 2. Free instant Ethereal Email test account (100% free, zero config required)
+  try {
+    testAccount = await nodemailer.createTestAccount();
+    cachedTransporter = nodemailer.createTransport({
+      host: testAccount.smtp.host,
+      port: testAccount.smtp.port,
+      secure: testAccount.smtp.secure,
+      auth: {
+        user: testAccount.user,
+        pass: testAccount.pass
+      }
+    });
+    console.log(`[Email Service] Zero-config live email preview enabled (Ethereal test mailbox: ${testAccount.user})`);
+    return cachedTransporter;
+  } catch (err) {
+    console.warn('[Email Service] Could not initialize test email account:', err.message);
+    return null;
+  }
+}
+
+async function sendOrderEmail({ to, customerName, orderId, status, message }) {
+  if (!to) return null;
+
+  try {
+    const transporter = await getTransporter();
+    if (!transporter) return null;
+
+    const fromAddress = process.env.EMAIL_FROM || process.env.EMAIL_USER || '"Troupe 04 Boba" <orders@troupe04boba.com>';
+    const subject = `Troupe 04 Boba: Order #${orderId} — ${status || 'Update'}`;
+
+    const htmlContent = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background: #ffffff;">
+        <div style="text-align: center; padding-bottom: 16px; border-bottom: 2px solid #2e6f5e;">
+          <h1 style="color: #2e6f5e; margin: 0; font-size: 26px;">🧋 Troupe 04 Boba</h1>
+          <p style="color: #64748b; margin: 4px 0 0; font-size: 14px;">Order Status Notification</p>
+        </div>
+
+        <div style="padding: 20px 0;">
+          <h2 style="color: #1e293b; font-size: 20px; margin: 0 0 8px;">Order #${orderId} Update</h2>
+          <p style="font-size: 15px; color: #334155; line-height: 1.5; margin: 0 0 16px;">
+            Hi ${customerName || 'there'},<br/>
+            <strong>${message}</strong>
+          </p>
+
+          <div style="background: #f0fdf4; border: 1.5px solid #a7c957; border-radius: 12px; padding: 14px 18px; margin: 16px 0;">
+            <div style="font-size: 13px; color: #166534; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Current Status</div>
+            <div style="font-size: 22px; font-weight: 800; color: #2e6f5e; margin-top: 4px;">${status}</div>
+          </div>
+
+          <p style="font-size: 13px; color: #64748b; margin-top: 20px;">
+            📍 Counter Pickup: Troupe 04 Boba Front Counter<br/>
+            Need help? Reply to this email or speak with our baristas.
+          </p>
+        </div>
+
+        <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; color: #94a3b8; font-size: 12px;">
+          Troupe 04 Boba POS · CSCE 331 Fall 2026
+        </div>
+      </div>
+    `;
+
+    const info = await transporter.sendMail({
+      from: fromAddress,
+      to,
+      subject,
+      text: `${message}\n\nOrder #${orderId} status: ${status}`,
+      html: htmlContent
+    });
+
+    const previewUrl = nodemailer.getTestMessageUrl(info);
+    if (previewUrl) {
+      console.log(`[Email Service] Live Email Preview URL for Order #${orderId}: ${previewUrl}`);
+    } else {
+      console.log(`[Email Service] Live email successfully sent to ${to}! Message ID: ${info.messageId}`);
+    }
+
+    return { success: true, messageId: info.messageId, previewUrl };
+  } catch (err) {
+    console.error(`[Email Service Error] Failed to send email to ${to}:`, err.message);
+    return { success: false, error: err.message };
+  }
+}
+
+module.exports = { sendOrderEmail };

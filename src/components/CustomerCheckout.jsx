@@ -1,33 +1,18 @@
 import { useState } from 'react';
-import { handlePhoneLookup } from '../api';
+import { handleCustomerLookup } from '../api';
 import './CustomerCheckout.css';
 
-function normalizePhoneNumber(phone) {
-    const cleaned = phone.trim().replace(/[^\d+]/g, '');
-
-    if (/^\+[1-9]\d{7,14}$/.test(cleaned)) {
-        return cleaned;
-    }
-
-    const digits = cleaned.replace(/\D/g, '');
-
-    if (digits.length === 10) {
-        return `+1${digits}`;
-    }
-
-    if (digits.length === 11 && digits.startsWith('1')) {
-        return `+${digits}`;
-    }
-    return null;
+function validateEmail(val) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val).trim());
 }
 
 export default function CustomerCheckout({ onCustomerChange }) {
     const [step, setStep] = useState('choice');
-    const [phone, setPhone] = useState('');
+    const [email, setEmail] = useState('');
     const [name, setName] = useState('');
     const [customerId, setCustomerId] = useState(null);
     const [status, setStatus] = useState('idle');
-    const [smsConsent, setSmsConsent] = useState(false);
+    const [emailConsent, setEmailConsent] = useState(true);
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -38,26 +23,28 @@ export default function CustomerCheckout({ onCustomerChange }) {
     function continueAsGuest() {
         setStatus('guest');
         setName('');
-        setPhone('');
+        setEmail('');
         setCustomerId(null);
-        setSmsConsent(false);
+        setEmailConsent(false);
         setMessage('');
         setStep('complete');
 
         updateParent({
             customerName: 'Guest',
             customerId: null,
+            customerEmail: null,
             customerPhone: null,
+            emailConsent: false,
             smsConsent: false,
             customerStatus: 'guest'
         });
     }
 
     async function lookupCustomer() {
-        const normalizedPhone = normalizePhoneNumber(phone);
+        const cleanEmail = email.trim().toLowerCase();
 
-        if (!normalizedPhone) {
-            setMessage('Please enter a valid phone number.');
+        if (!cleanEmail || !validateEmail(cleanEmail)) {
+            setMessage('Please enter a valid email address.');
             return;
         }
 
@@ -65,13 +52,11 @@ export default function CustomerCheckout({ onCustomerChange }) {
         setMessage('');
 
         try {
-            const data = await handlePhoneLookup(normalizedPhone);
+            const data = await handleCustomerLookup(cleanEmail);
+            setEmail(cleanEmail);
 
-            setPhone(normalizedPhone);
-
-            if (data.customer) {
+            if (data?.customer) {
                 const customer = data.customer;
-
                 setName(customer.customer_name);
                 setCustomerId(customer.customer_id);
                 setStatus('existing');
@@ -80,7 +65,9 @@ export default function CustomerCheckout({ onCustomerChange }) {
                 updateParent({
                     customerName: customer.customer_name,
                     customerId: customer.customer_id,
-                    customerPhone: normalizedPhone,
+                    customerEmail: cleanEmail,
+                    customerPhone: cleanEmail,
+                    emailConsent: true,
                     smsConsent: false,
                     customerStatus: 'existing'
                 });
@@ -99,7 +86,7 @@ export default function CustomerCheckout({ onCustomerChange }) {
 
     function continueWithAccount() {
         if (status !== 'existing' && status !== 'new') {
-            setMessage('Please look up your phone number first.');
+            setMessage('Please look up your email first.');
             return;
         }
 
@@ -111,22 +98,26 @@ export default function CustomerCheckout({ onCustomerChange }) {
         setStep('complete');
 
         updateParent({
-            customerName: name.trim(),
+            customerName: name.trim() || 'Guest',
             customerId,
-            customerPhone: phone,
-            smsConsent,
+            customerEmail: email.trim(),
+            customerPhone: email.trim(),
+            emailConsent,
+            smsConsent: false,
             customerStatus: status
         });
     }
 
     function updateConsent(checked) {
-        setSmsConsent(checked);
+        setEmailConsent(checked);
 
         updateParent({
-            customerName: name.trim(),
+            customerName: name.trim() || 'Guest',
             customerId,
-            customerPhone: phone,
-            smsConsent: checked,
+            customerEmail: email.trim(),
+            customerPhone: email.trim(),
+            emailConsent: checked,
+            smsConsent: false,
             customerStatus: status
         });
     }
@@ -136,16 +127,16 @@ export default function CustomerCheckout({ onCustomerChange }) {
             {step === 'choice' && (
                 <>
                     <h2>Welcome!</h2>
-                    <p>How would you like to continue?</p>
+                    <p>How would you like to receive your receipt & updates?</p>
 
                     <div className="customer-entry__choices">
                         <button
                             type="button"
                             className="customer-entry__button customer-entry__button--primary"
-                            onClick={() => setStep('phone')}
+                            onClick={() => setStep('email')}
                         >
-                            <strong>Enter phone number</strong>
-                            <small>Find or create your account</small>
+                            <strong>Enter email address</strong>
+                            <small>Live updates & receipts</small>
                         </button>
 
                         <button
@@ -154,27 +145,28 @@ export default function CustomerCheckout({ onCustomerChange }) {
                             onClick={continueAsGuest}
                         >
                             <strong>Continue as guest</strong>
-                            <small>No account required</small>
+                            <small>No email required</small>
                         </button>
                     </div>
                 </>
             )}
 
-            {step === 'phone' && (
+            {step === 'email' && (
                 <>
-                    <h2>Enter your phone number</h2>
+                    <h2>Enter your email</h2>
+                    <p>We will email your receipt and live order updates.</p>
                     <input
-                        type="tel"
-                        value={phone}
+                        type="email"
+                        value={email}
                         onChange={(e) => {
-                            setPhone(e.target.value);
+                            setEmail(e.target.value);
                             setStatus('idle');
                             setCustomerId(null);
                             setName('');
-                            setSmsConsent(false);
                             setMessage('');
                         }}
-                        placeholder="(123) 456-7890"
+                        placeholder="you@example.com"
+                        autoComplete="email"
                     />
 
                     <button
@@ -207,13 +199,13 @@ export default function CustomerCheckout({ onCustomerChange }) {
                     {(status === 'existing' ||
                         (status === 'new' && name.trim())) && (
                         <>
-                            <label className="customer-sms-consent">
+                            <label className="customer-sms-consent customer-email-consent">
                                 <input
                                     type="checkbox"
-                                    checked={smsConsent}
+                                    checked={emailConsent}
                                     onChange={(e) => updateConsent(e.target.checked)}
                                 />
-                                I agree to receive SMS order notifications.
+                                Email me live order status updates & receipt
                             </label>
 
                             <button
@@ -245,7 +237,7 @@ export default function CustomerCheckout({ onCustomerChange }) {
                     <h3>
                         {status === 'guest'
                             ? 'Continuing as guest'
-                            : `Welcome, ${name}!`}
+                            : `Updates sending to: ${email}`}
                     </h3>
                     <button
                         type="button"

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getOrderHistory, getOrderProducts, getOrderAddIns, sendReadyNotification, updateOrderStatus } from '../api.js';
+import { getOrderHistory, getOrderProducts, getOrderAddIns, updateOrderStatus } from '../api.js';
 import KitchenCard from '../components/KitchenCard.jsx';
 import EmptyCard from '../components/EmptyCard.jsx';
 import '../page-styles/kitchen-styles.css';
@@ -39,16 +39,6 @@ export default function KitchenPage() {
       await updateOrderStatus(orderId, next);
     } catch (err) {
       console.error('Failed to sync order status to server:', err);
-    }
-
-    // Also trigger Twilio ready notification if status is Ready
-    if (next === 'Ready') {
-      try {
-        await sendReadyNotification(orderId);
-        console.log(`Ready notification sent for order ${orderId}`);
-      } catch (error) {
-        console.warn('Twilio notification status:', error.message);
-      }
     }
   }
 

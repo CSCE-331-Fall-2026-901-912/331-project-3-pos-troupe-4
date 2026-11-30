@@ -500,14 +500,16 @@ async function placeOrder(order) {
     }
 
     const customerPhone = order.customerPhone ? String(order.customerPhone).trim() : null;
+    const customerEmail = order.customerEmail ? String(order.customerEmail).trim() : null;
     const smsConsent = order.smsConsent === true && !!customerPhone;
+    const emailConsent = order.emailConsent !== false && !!customerEmail;
     const orderStatus = order.orderStatus || 'In Queue';
 
     // A. Insert order history record
     const orderResult = await client.query(
       `INSERT INTO order_history
-          (employee_id, total_price, customer_name, customer_id, customer_phone, sms_consent, order_status, date_time)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)
+          (employee_id, total_price, customer_name, customer_id, customer_phone, customer_email, sms_consent, email_consent, order_status, date_time)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_TIMESTAMP)
       RETURNING order_id`,
       [
         employeeId,
@@ -515,7 +517,9 @@ async function placeOrder(order) {
         customerName,
         customerId,
         customerPhone,
+        customerEmail,
         smsConsent,
+        emailConsent,
         orderStatus
       ]
     );
@@ -523,13 +527,13 @@ async function placeOrder(order) {
 
     const orderId = orderResult.rows[0].order_id;
 
-    // Insert initial SMS confirmation notification if phone provided and consented
-    if (customerPhone && smsConsent) {
-      const initialMsg = `Troupe 04 Boba: Order #${orderId} confirmed! Est. pickup in ~15 mins. We'll text you when it's brewing!`;
+    // Insert initial notification if email or phone provided and consented
+    if ((customerEmail && emailConsent) || (customerPhone && smsConsent)) {
+      const initialMsg = `Troupe 04 Boba: Order #${orderId} confirmed! Est. pickup in ~15 mins. Fresh drinks brewing soon!`;
       await client.query(
-        `INSERT INTO order_notifications (order_id, phone_number, message, status, sent_at)
-         VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)`,
-        [orderId, customerPhone, initialMsg, orderStatus]
+        `INSERT INTO order_notifications (order_id, phone_number, customer_email, message, status, sent_at)
+         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)`,
+        [orderId, customerPhone, customerEmail, initialMsg, orderStatus]
       );
     }
 
@@ -599,7 +603,7 @@ async function updateOrderStatus(orderId, status) {
       `UPDATE order_history
        SET order_status = $1
        WHERE order_id = $2
-       RETURNING order_id, customer_name, customer_phone, sms_consent, order_status`,
+       RETURNING order_id, customer_name, customer_phone, customer_email, sms_consent, email_consent, order_status`,
       [status, orderId]
     );
 
@@ -611,7 +615,7 @@ async function updateOrderStatus(orderId, status) {
     const order = res.rows[0];
     let notification = null;
 
-    if (order.customer_phone && order.sms_consent) {
+    if ((order.customer_email && order.email_consent) || (order.customer_phone && order.sms_consent)) {
       let message = '';
       const sLower = (status || '').toLowerCase();
       if (sLower === 'preparing' || sLower === 'in progress' || sLower === 'brewing') {
@@ -627,10 +631,10 @@ async function updateOrderStatus(orderId, status) {
       }
 
       const notifRes = await client.query(
-        `INSERT INTO order_notifications (order_id, phone_number, message, status, sent_at)
-         VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
+        `INSERT INTO order_notifications (order_id, phone_number, customer_email, message, status, sent_at)
+         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
          RETURNING *`,
-        [orderId, order.customer_phone, message, status]
+        [orderId, order.customer_phone, order.customer_email, message, status]
       );
       notification = notifRes.rows[0];
     }
@@ -650,7 +654,7 @@ async function updateOrderStatus(orderId, status) {
 async function getOrderStatus(orderId) {
   try {
     const orderRes = await pool.query(
-      `SELECT order_id, customer_name, customer_phone, sms_consent, order_status, date_time, total_price
+      `SELECT order_id, customer_name, customer_phone, customer_email, sms_consent, email_consent, order_status, date_time, total_price
        FROM order_history WHERE order_id = $1`,
       [orderId]
     );
@@ -954,34 +958,71 @@ async function getCustomerByPhone(phone) {
   }
 }
 
-// Find an existing customer or create a new one
-async function createOrFindCustomer(customerName, phone) {
-  if (
-    !customerName || typeof customerName !== 'string' ||
-    !phone || typeof phone !== 'string'
-  ) {
-    throw new Error('Customer name and phone number are required.');
+// Find customer by email
+async function getCustomerByEmail(email) {
+  if (!email || typeof email !== 'string') return null;
+  const cleanEmail = email.trim().toLowerCase();
+  try {
+    const res = await pool.query(
+      'SELECT customer_id, customer_name, email, phone_number FROM customers WHERE LOWER(email) = $1 LIMIT 1',
+      [cleanEmail]
+    );
+    return res.rows[0] || null;
+  } catch (err) {
+    console.error('Error fetching customer by email:', err);
+    throw err;
   }
+}
 
-  const name = customerName.trim();
-  const normalizedPhone = phone.trim();
+// Find an existing customer or create a new one (supports email, phone, or both)
+async function createOrFindCustomer(customerName, contact) {
+  const name = (customerName || '').trim() || 'Guest';
+  let email = null;
+  let phone = null;
 
-  if (!name || !normalizedPhone) {
-    throw new Error('Customer name and phone number cannot be empty.');
+  if (typeof contact === 'string') {
+    if (contact.includes('@')) {
+      email = contact.trim().toLowerCase();
+    } else {
+      phone = contact.trim();
+    }
+  } else if (contact && typeof contact === 'object') {
+    email = contact.email ? contact.email.trim().toLowerCase() : null;
+    phone = contact.phone ? contact.phone.trim() : null;
   }
 
   try {
+    // Look up by email first if provided
+    if (email) {
+      const existingEmail = await pool.query(
+        'SELECT customer_id, customer_name, email, phone_number FROM customers WHERE LOWER(email) = $1 LIMIT 1',
+        [email]
+      );
+      if (existingEmail.rowCount > 0) {
+        return existingEmail.rows[0];
+      }
+    }
+
+    // Look up by phone if provided
+    if (phone) {
+      const existingPhone = await pool.query(
+        'SELECT customer_id, customer_name, email, phone_number FROM customers WHERE phone_number = $1 LIMIT 1',
+        [phone]
+      );
+      if (existingPhone.rowCount > 0) {
+        return existingPhone.rows[0];
+      }
+    }
+
+    // Insert new customer record
     const result = await pool.query(
-      `INSERT INTO customers (customer_name, phone_number)
-       VALUES ($1, $2)
-       ON CONFLICT (phone_number)
-       DO UPDATE SET phone_number = EXCLUDED.phone_number
-       RETURNING customer_id, customer_name, phone_number`,
-      [name, normalizedPhone]
+      `INSERT INTO customers (customer_name, email, phone_number)
+       VALUES ($1, $2, $3)
+       RETURNING customer_id, customer_name, email, phone_number`,
+      [name, email, phone]
     );
 
     return result.rows[0];
-
   } catch (err) {
     console.error('Error creating or finding customer:', err);
     throw err;
@@ -1030,6 +1071,7 @@ module.exports = {
   getXReport,
   getInventoryUsage,
   getCustomerByPhone,
+  getCustomerByEmail,
   createOrFindCustomer,
 
   // Setters

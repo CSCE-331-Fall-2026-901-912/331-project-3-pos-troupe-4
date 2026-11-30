@@ -69,6 +69,7 @@
 }
 
 .customer-entry input[type="text"],
+.customer-entry input[type="email"],
 .customer-entry input[type="tel"] {
     width: 100%;
     box-sizing: border-box;
@@ -92,7 +93,8 @@
     margin: 8px 0 4px;
 }
 
-.customer-sms-consent {
+.customer-sms-consent,
+.customer-email-consent {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -103,7 +105,8 @@
     text-align: left;
 }
 
-.customer-sms-consent input {
+.customer-sms-consent input,
+.customer-email-consent input {
     accent-color: #2e6f5e;
     width: 16px;
     height: 16px;

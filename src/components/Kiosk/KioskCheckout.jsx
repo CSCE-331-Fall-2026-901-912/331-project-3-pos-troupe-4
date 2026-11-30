@@ -24,8 +24,8 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
     const [customer, setCustomer] = useState({
         customerName: 'Guest',
         customerId: null,
-        customerPhone: null,
-        smsConsent: false,
+        customerEmail: null,
+        emailConsent: false,
         customerStatus: 'idle'
     });
 
@@ -34,7 +34,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
 
         // Require the customer to explicitly choose guest or account checkout.
         if (customer.customerStatus === 'idle') {
-            setError('Please choose guest checkout or enter your phone number.');
+            setError('Please choose guest checkout or enter your email address.');
             return;
         }
 
@@ -45,7 +45,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
             let finalCustomerId = customer.customerId;
 
             // Create an account if the customer lookup found no existing account.
-            if (customer.customerStatus === 'new') {
+            if (customer.customerStatus === 'new' && (customer.customerEmail || customer.customerPhone)) {
                 const customerResponse = await fetch('/api/customer', {
                     method: 'POST',
                     headers: {
@@ -54,7 +54,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                     credentials: 'include',
                     body: JSON.stringify({
                         customerName: customer.customerName,
-                        phone: customer.customerPhone
+                        email: customer.customerEmail || customer.customerPhone
                     })
                 });
 
@@ -66,7 +66,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                     );
                 }
 
-                finalCustomerId = customerData.customer.customer_id;
+                finalCustomerId = customerData.customer?.customer_id || null;
             }
 
             // Build the order.
@@ -75,10 +75,8 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                 customerName: customer.customerName || 'Guest',
                 totalPrice: total,
                 customerId: finalCustomerId,
-                customerPhone: customer.customerPhone,
-                smsConsent: Boolean(
-                    customer.smsConsent && customer.customerPhone
-                ),
+                customerEmail: customer.customerEmail || customer.customerPhone || null,
+                emailConsent: customer.emailConsent !== false,
 
                 items: items.map((item) => ({
                     productName: item.productName,

@@ -8,7 +8,7 @@ const express = require('express');
 const pool = require('./db');
 const Model = require('./Model');
 const { askGemini } = require('./ai');
-const { sendSMS } = require('./twilio');
+const { sendOrderEmail } = require('./email');
 
 const session = require('express-session');
 const passport = require('passport');
@@ -91,14 +91,14 @@ passport.deserializeUser(async (employeeId, done) => {
 app.use(express.json());
 
  
-// Send SMS when an order is ready
+// Send email / SMS when an order is ready
 app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
     try {
         const { orderId } = req.params;
 
         // Retrieve the order and customer notification information
         const result = await pool.query(
-            `SELECT order_id, customer_phone, sms_consent
+            `SELECT order_id, customer_name, customer_email, email_consent, customer_phone, sms_consent
              FROM order_history
              WHERE order_id = $1`,
             [orderId]
@@ -111,39 +111,28 @@ app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
         }
 
         const order = result.rows[0];
-
-        if (!order.customer_phone) {
-            return res.status(400).json({
-                error: 'This order does not have a phone number.'
-            });
-        }
-
-        if (order.sms_consent !== true) {
-            return res.status(403).json({
-                error: 'Customer has not consented to SMS notifications.'
-            });
-        }
-
-        // Send formatted live SMS ready notification
         const readyMessage = `Troupe 04 Boba: Order #${order.order_id} is READY for pickup at the front counter! Enjoy! 🎉`;
-        const message = await sendSMS(
-            order.customer_phone,
-            readyMessage
-        );
+        let sent = false;
 
-        console.log(
-            `Ready notification sent for order ${order.order_id}. SID: ${message.sid}`
-        );
+        // Primary: Live email notification
+        if (order.customer_email && order.email_consent !== false) {
+            await sendOrderEmail({
+                to: order.customer_email,
+                customerName: order.customer_name,
+                orderId: order.order_id,
+                status: 'Ready',
+                message: readyMessage
+            });
+            sent = true;
+        }
 
         return res.status(200).json({
             success: true,
-            message: 'Ready notification sent successfully.',
-            sid: message.sid
+            message: 'Ready email notification dispatched successfully.'
         });
 
     } catch (error) {
         console.error('Failed to send ready notification:', error);
-
         return res.status(500).json({
             error: 'Failed to send ready notification.'
         });
@@ -739,14 +728,20 @@ app.post('/api/orders', async (req, res) => {
     }
 
     const orderId = typeof result === 'object' ? result.orderId : result;
-    if (req.body.customerPhone && req.body.smsConsent) {
-      try {
-        const initialMsg = `Troupe 04 Boba: Order #${orderId} confirmed! Est. pickup in ~15 mins. We'll text you when it's brewing!`;
-        await sendSMS(req.body.customerPhone, initialMsg);
-      } catch (smsErr) {
-        console.warn('Initial SMS dispatch notice:', smsErr.message);
-      }
+
+    // Send confirmation email
+    if (req.body.customerEmail && req.body.emailConsent !== false) {
+      sendOrderEmail({
+        to: req.body.customerEmail,
+        customerName: req.body.customerName || 'Boba Lover',
+        orderId,
+        status: 'In Queue',
+        message: 'Your order has been received and added to our queue! Est. pickup in ~15 mins. We\'ll update you as your drink is being brewed.'
+      }).catch((emailErr) => {
+        console.warn('Initial email dispatch notice:', emailErr.message);
+      });
     }
+
     res.status(201).json({ success: true, orderId });
 
   } catch (err) {
@@ -786,29 +781,39 @@ app.get('/api/customer/orders', async (req, res) => {
   }
 });
 
-// Look up an existing customer by phone number
+// Look up an existing customer by email or phone number
 app.post('/api/customer/lookup', async (req, res) => {
     try {
-        const { phone } = req.body;
+        const { email, phone, query } = req.body;
+        const candidate = email || query || phone;
 
-        if (!phone || typeof phone !== 'string') {
+        if (!candidate || typeof candidate !== 'string') {
             return res.status(400).json({
                 success: false,
-                error: 'A phone number is required.'
+                error: 'An email address or phone number is required.'
             });
         }
 
-        const normalizedPhone = phone.trim();
+        const trimmed = candidate.trim();
 
-        // Require E.164 format (example: +13252060738)
-        if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
-            return res.status(400).json({
-                success: false,
-                error: 'Please provide a valid phone number.'
+        // 1. Email lookup
+        if (trimmed.includes('@')) {
+            const customer = await Model.getCustomerByEmail(trimmed);
+            return res.json({
+                success: true,
+                customer
             });
         }
 
-        const customer = await Model.getCustomerByPhone(normalizedPhone);
+        // 2. Phone lookup (E.164 format)
+        if (!/^\+[1-9]\d{7,14}$/.test(trimmed)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Please provide a valid email or phone number.'
+            });
+        }
+
+        const customer = await Model.getCustomerByPhone(trimmed);
 
         return res.json({
             success: true,
@@ -825,26 +830,19 @@ app.post('/api/customer/lookup', async (req, res) => {
 });
 
 
-// Create a customer account or return the existing account
+// Create a customer account or return the existing account (email or phone)
 app.post('/api/customer', async (req, res) => {
     try {
-        const { customerName, phone } = req.body;
+        const { customerName, phone, email } = req.body;
 
-        if (
-            !customerName ||
-            typeof customerName !== 'string' ||
-            !phone ||
-            typeof phone !== 'string'
-        ) {
+        if (!customerName || typeof customerName !== 'string') {
             return res.status(400).json({
                 success: false,
-                error: 'Customer name and phone number are required.'
+                error: 'Customer name is required.'
             });
         }
 
         const normalizedName = customerName.trim();
-        const normalizedPhone = phone.trim();
-
         if (!normalizedName || normalizedName.length > 100) {
             return res.status(400).json({
                 success: false,
@@ -852,16 +850,19 @@ app.post('/api/customer', async (req, res) => {
             });
         }
 
-        if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+        if (!email && !phone) {
             return res.status(400).json({
                 success: false,
-                error: 'Please provide a valid phone number.'
+                error: 'An email address or phone number is required.'
             });
         }
 
+        const cleanEmail = email && typeof email === 'string' ? email.trim() : null;
+        const cleanPhone = phone && typeof phone === 'string' ? phone.trim() : null;
+
         const customer = await Model.createOrFindCustomer(
             normalizedName,
-            normalizedPhone
+            { email: cleanEmail, phone: cleanPhone }
         );
 
         return res.status(200).json({
@@ -948,14 +949,19 @@ app.put('/api/orders/:orderId/status', async (req, res) => {
     if (!updated) {
       return res.status(404).json({ error: 'Order not found' });
     }
-    // If notification recorded and customer consented, dispatch live SMS
-    if (updated.notification && updated.customer_phone && updated.sms_consent) {
-      try {
-        await sendSMS(updated.customer_phone, updated.notification.message);
-      } catch (smsErr) {
-        console.warn('Live SMS dispatch notice:', smsErr.message);
-      }
+    // If customer consented to email, dispatch live email notification
+    if (updated.customer_email && updated.email_consent !== false) {
+      sendOrderEmail({
+        to: updated.customer_email,
+        customerName: updated.customer_name || 'Boba Lover',
+        orderId,
+        status,
+        message: updated.notification?.message || `Order #${orderId} status updated to ${status}.`
+      }).catch((emailErr) => {
+        console.warn('Status email dispatch notice:', emailErr.message);
+      });
     }
+
     res.json({ success: true, ...updated });
   } catch (err) {
     console.error('Failed to update order status:', err);
