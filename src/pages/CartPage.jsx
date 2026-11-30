@@ -5,6 +5,7 @@ import { useCart } from '../components/Cashier/CartHandling';
 import CustomerCheckout from '../components/CustomerCheckout';
 
 import '../page-styles/CashierCart.css';
+import '../page-styles/Cashier.css';
 import '../styles.css';
 
 export default function CartPage() {
@@ -12,6 +13,7 @@ export default function CartPage() {
 
   const {
     items,
+    updateQuantity,
     removeItem,
     clearCart,
     subtotal,
@@ -121,6 +123,25 @@ export default function CartPage() {
       }
 
       // Build the order using the selected customer information.
+      // Expand items by quantity so database records each cup individually
+      const expandedItems = items.flatMap((item) => {
+        const singleItem = {
+          productName: item.productName,
+          selectAddOns: (item.addOns || []).map((name) => ({
+            itemName: name,
+            isAddition: true
+          })),
+          finalConstituentItems: [
+            ...(item.constituentItems || []).filter(
+              (name) => !(item.removed || []).includes(name)
+            ),
+            ...(item.addOns || [])
+          ]
+        };
+        const count = Math.max(1, parseInt(item.quantity, 10) || 1);
+        return Array.from({ length: count }, () => singleItem);
+      });
+
       const order = {
         employeeId,
         customerName: customer.customerName,
@@ -130,22 +151,7 @@ export default function CartPage() {
         smsConsent: Boolean(customer.smsConsent && customer.customerPhone),
         emailConsent: Boolean(customer.emailConsent && customer.customerEmail),
         totalPrice: total,
-
-        items: items.map((item) => ({
-          productName: item.productName,
-
-          selectAddOns: (item.addOns || []).map((name) => ({
-            itemName: name,
-            isAddition: true
-          })),
-
-          finalConstituentItems: [
-            ...(item.constituentItems || []).filter(
-              (name) => !(item.removed || []).includes(name)
-            ),
-            ...(item.addOns || [])
-          ]
-        }))
+        items: expandedItems
       };
 
       const response = await placeOrder(order);
@@ -178,89 +184,133 @@ export default function CartPage() {
 
       {/* Order Items */}
       <div className="summary__list">
-        {items.map((item, index) => (
-          <div key={index} className="summary__item">
-            <div>
-              <strong>{item.productName}</strong>
+        {items.map((item, index) => {
+          const qty = item.quantity || 1;
+          const unitPrice = item.unitPrice || ((item.itemTotal || 0) / qty);
+          const isLarge = item.size === 'Large';
+          const isHot = item.temperature === 'Hot' || (item.ice && item.ice.includes('Hot'));
 
-              {item.addOns?.length > 0 && (
-                <div className="summary__detail">
-                  Add-ins: {item.addOns.join(', ')}
+          return (
+            <div key={index} className="summary__item">
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <strong>{item.productName}</strong>
+                  <span className={`cashier__size-pill ${isLarge ? 'cashier__size-pill--large' : 'cashier__size-pill--regular'}`}>
+                    {isLarge ? 'Large (24oz)' : 'Regular (16oz)'}
+                  </span>
+                  {isHot && (
+                    <span className="cashier__temp-pill">🔥 Hot</span>
+                  )}
                 </div>
-              )}
 
-              {item.removed?.length > 0 && (
-                <div className="summary__detail">
-                  Removed: {item.removed.join(', ')}
-                </div>
-              )}
+                {item.addOns?.length > 0 && (
+                  <div className="summary__detail">
+                    Add-ins: {item.addOns.join(', ')}
+                  </div>
+                )}
 
-              {item.ice && (
-                <div className="summary__detail">
-                  {item.ice}
-                </div>
-              )}
+                {item.removed?.length > 0 && (
+                  <div className="summary__detail">
+                    Removed: {item.removed.join(', ')}
+                  </div>
+                )}
 
-              {item.sugar && (
-                <div className="summary__detail">
-                  {item.sugar}
-                </div>
-              )}
-            </div>
+                {item.ice && (
+                  <div className="summary__detail">
+                    {item.ice}
+                  </div>
+                )}
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              <span style={{ fontWeight: 600 }}>
-                ${item.itemTotal.toFixed(2)}
-              </span>
+                {item.sugar && (
+                  <div className="summary__detail">
+                    {item.sugar}
+                  </div>
+                )}
+              </div>
 
-              <button
-                type="button"
-                className="btn btn--outline"
+              <div
                 style={{
-                  padding: '4px 10px',
-                  fontSize: '0.82rem'
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px'
                 }}
-                onClick={() =>
-                  navigate('/cashier/customize', {
-                    state: {
-                      product: {
-                        name: item.productName,
-                        price:
-                          (item.itemTotal || 0) -
-                          (item.addOns?.length || 0) * 0.5,
-                        constituentItems: item.constituentItems || []
-                      },
-                      editIndex: index,
-                      existingItem: item
-                    }
-                  })
-                }
               >
-                Modify
-              </button>
+                {/* Quantity Stepper */}
+                <div className="cashier__qty-ctrl">
+                  <button
+                    type="button"
+                    className="cashier__qty-btn"
+                    onClick={() => updateQuantity(index, qty - 1)}
+                    title="Decrease quantity"
+                    aria-label={`Decrease quantity of ${item.productName}`}
+                  >
+                    −
+                  </button>
+                  <span className="cashier__qty-count">{qty}</span>
+                  <button
+                    type="button"
+                    className="cashier__qty-btn"
+                    onClick={() => updateQuantity(index, qty + 1)}
+                    title="Increase quantity"
+                    aria-label={`Increase quantity of ${item.productName}`}
+                  >
+                    +
+                  </button>
+                </div>
 
-              <button
-                type="button"
-                className="btn btn--outline"
-                style={{
-                  padding: '4px 8px',
-                  fontSize: '0.82rem',
-                  color: '#dc2626'
-                }}
-                onClick={() => removeItem(index)}
-                title="Remove item"
-              >
-                ✕
-              </button>
+                <div style={{ textAlign: 'right', minWidth: '70px' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--primary-color, #2E6F5E)' }}>
+                    ${(item.itemTotal || 0).toFixed(2)}
+                  </div>
+                  {qty > 1 && (
+                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                      ${unitPrice.toFixed(2)} ea
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  style={{
+                    padding: '4px 10px',
+                    fontSize: '0.82rem'
+                  }}
+                  onClick={() =>
+                    navigate('/cashier/customize', {
+                      state: {
+                        product: {
+                          name: item.productName,
+                          price: unitPrice,
+                          constituentItems: item.constituentItems || []
+                        },
+                        editIndex: index,
+                        existingItem: item
+                      }
+                    })
+                  }
+                >
+                  Modify
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  style={{
+                    padding: '4px 8px',
+                    fontSize: '0.82rem',
+                    color: '#dc2626'
+                  }}
+                  onClick={() => removeItem(index)}
+                  title="Remove item"
+                  aria-label={`Remove ${item.productName}`}
+                >
+                  ✕
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Order Totals */}

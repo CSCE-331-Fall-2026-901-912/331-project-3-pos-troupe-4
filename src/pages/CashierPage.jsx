@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getMenuItems } from '../api';
 import ProductSlot from '../components/Cashier/ProductSlot';
@@ -6,14 +6,23 @@ import { useCart } from '../components/Cashier/CartHandling';
 import '../page-styles/Cashier.css';
 import '../styles.css';
 
+const CATEGORIES = [
+  { id: 'all', label: 'All Drinks', icon: '🥤' },
+  { id: 'milk-tea', label: 'Milk Tea', icon: '🧋' },
+  { id: 'fruit-tea', label: 'Fruit Tea', icon: '🍓' },
+  { id: 'coffee', label: 'Coffee & Caffeine', icon: '☕' },
+  { id: 'seasonal', label: 'Seasonal Specials', icon: '❄️' },
+  { id: 'hot', label: 'Hot Drinks', icon: '🔥' },
+];
 
 export default function CashierPage() {
   const [menu, setMenu] = useState([]);
   const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
   const navigate = useNavigate();
   const location = useLocation();
   const [placedOrderId, setPlacedOrderId] = useState(location.state?.orderId || null);
-  const { items, removeItem, clearCart, customerName, setCustomerName, subtotal, tax, total } = useCart();
+  const { items, updateQuantity, removeItem, clearCart, subtotal, tax, total } = useCart();
 
   useEffect(() => {
     if (location.state?.orderId) {
@@ -26,7 +35,7 @@ export default function CashierPage() {
     async function loadMenu() {
       try {
         const data = await getMenuItems();
-        setMenu(data);
+        setMenu(data || []);
       } catch (error) {
         console.error('Error loading menu: ', error);
       }
@@ -34,20 +43,47 @@ export default function CashierPage() {
     loadMenu();
   }, []);
 
-  //search box
-  const shown = menu.filter((product) =>
-    product.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredProducts = useMemo(() => {
+    let list = menu.filter((p) => p.name.toLowerCase() !== 'test');
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter((p) => p.name.toLowerCase().includes(q));
+    }
+    if (activeCategory === 'milk-tea') {
+      list = list.filter((p) => /milk\s*tea|pearl/i.test(p.name));
+    } else if (activeCategory === 'fruit-tea') {
+      list = list.filter(
+        (p) =>
+          /green|peach|mango|burst|lychee|berry|lemonade|fruit/i.test(p.name) &&
+          !/milk\s*tea|pearl/i.test(p.name)
+      );
+    } else if (activeCategory === 'coffee') {
+      list = list.filter((p) => /coffee|creama|chai|thai|black|oolong/i.test(p.name));
+    } else if (activeCategory === 'seasonal') {
+      list = list.filter((p) => /toffee|lavender|hokkaido|caramel|burst/i.test(p.name));
+    } else if (activeCategory === 'hot') {
+      list = list.filter((p) =>
+        /chai|coffee|creama|honey chai|honey tea|honey oolong|black milk|brown sugar/i.test(p.name)
+      );
+    }
+    return list;
+  }, [menu, search, activeCategory]);
 
   function handleSelect(product) {
-    navigate('/cashier/customize', { state: { product: product } });
+    navigate('/cashier/customize', {
+      state: {
+        product: product,
+        defaultHot: activeCategory === 'hot'
+      }
+    });
   }
 
   function handleModify(item, index) {
     const matched = menu.find((p) => p.name.toLowerCase() === item.productName.toLowerCase());
+    const qty = item.quantity || 1;
     const product = matched || {
       name: item.productName,
-      price: (item.itemTotal || 0) - (item.addOns?.length || 0) * 0.5,
+      price: item.unitPrice || ((item.itemTotal || 0) / qty),
       constituentItems: item.constituentItems || [],
     };
     navigate('/cashier/customize', {
@@ -59,7 +95,6 @@ export default function CashierPage() {
     });
   }
 
-
   return (
     <div className="cashier">
       <section className="cashier__left">
@@ -69,89 +104,179 @@ export default function CashierPage() {
             <button type="button" onClick={() => setPlacedOrderId(null)}>✕</button>
           </div>
         )}
-        <input
-          className="cashier__search"
-          placeholder="Search menu items..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+
+        <div className="cashier__header-controls">
+          <input
+            className="cashier__search"
+            placeholder="🔍 Search drinks (e.g. Taro, Chai, Berry)..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <nav className="cashier__tabs" aria-label="Menu categories">
+            {CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`cashier__tab ${isActive ? 'cashier__tab--active' : ''}`}
+                  onClick={() => setActiveCategory(cat.id)}
+                >
+                  <span className="cashier__tab-icon">{cat.icon}</span>
+                  <span className="cashier__tab-label">{cat.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
         <div className="cashier__grid">
-          {shown.map((product) => (
-            <ProductSlot key={product.name} product={product} OnSelect={handleSelect} />
+          {filteredProducts.map((product) => (
+            <ProductSlot key={product.name} product={product} onSelect={handleSelect} />
           ))}
+          {filteredProducts.length === 0 && (
+            <div className="cashier__empty-grid">
+              <p>No drinks found matching &ldquo;{search}&rdquo; in this category.</p>
+            </div>
+          )}
         </div>
       </section>
 
       <aside className="cashier__order">
-        <h3>Current Order</h3>
-        
+        <div className="cashier__order-header">
+          <h3>Current Order</h3>
+          {items && items.length > 0 && (
+            <span className="cashier__order-count">
+              {items.reduce((s, it) => s + (it.quantity || 1), 0)} items
+            </span>
+          )}
+        </div>
 
         <div className="cashier__cart">
           {(!items || items.length === 0) ? (
-            <p className="none"> Cart is Empty. <br /> Click drinks to customize.</p>
+            <p className="none"> Cart is Empty. <br /> Select a drink to customize &amp; add.</p>
           ) : (
-            items.map((item, index) => (
-              <div key={index} className="cashier__cart-item">
-                <div className="cashier__cart-item-header">
-                  <span className="cashier__cart-item-name">{item.productName}</span>
-                  <span className="cashier__cart-item-price">${(item.itemTotal || 0).toFixed(2)}</span>
-                  <div className="cashier__cart-item-btns">
-                    <button
-                      type="button"
-                      className="cashier__cart-btn cashier__cart-btn--edit"
-                      onClick={() => handleModify(item, index)}
-                      title="Modify drink"
-                      aria-label={`Modify ${item.productName}`}
-                    >
-                      ✎
-                    </button>
-                    <button
-                      type="button"
-                      className="cashier__cart-btn cashier__cart-btn--remove"
-                      onClick={() => removeItem(index)}
-                      title="Remove item"
-                      aria-label={`Remove ${item.productName}`}
-                    >
-                      ✕
-                    </button>
+            items.map((item, index) => {
+              const qty = item.quantity || 1;
+              const unitPrice = item.unitPrice || ((item.itemTotal || 0) / qty);
+              const isLarge = item.size === 'Large';
+              const isHot = item.temperature === 'Hot' || (item.ice && item.ice.includes('Hot'));
+
+              return (
+                <div key={index} className="cashier__cart-item">
+                  <div className="cashier__cart-item-header">
+                    <div className="cashier__cart-item-info">
+                      <div className="cashier__cart-item-title-row">
+                        <span className="cashier__cart-item-name">{item.productName}</span>
+                        <span className={`cashier__size-pill ${isLarge ? 'cashier__size-pill--large' : 'cashier__size-pill--regular'}`}>
+                          {isLarge ? 'Large (24oz)' : 'Regular (16oz)'}
+                        </span>
+                        {isHot && (
+                          <span className="cashier__temp-pill">🔥 Hot</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <span className="cashier__cart-item-price">
+                      ${(item.itemTotal || 0).toFixed(2)}
+                    </span>
                   </div>
+
+                  {/* Quantity Stepper & Edit/Delete Controls */}
+                  <div className="cashier__cart-item-controls">
+                    <div className="cashier__qty-ctrl">
+                      <button
+                        type="button"
+                        className="cashier__qty-btn"
+                        onClick={() => updateQuantity(index, qty - 1)}
+                        title="Decrease quantity"
+                        aria-label={`Decrease quantity of ${item.productName}`}
+                      >
+                        −
+                      </button>
+                      <span className="cashier__qty-count">{qty}</span>
+                      <button
+                        type="button"
+                        className="cashier__qty-btn"
+                        onClick={() => updateQuantity(index, qty + 1)}
+                        title="Increase quantity"
+                        aria-label={`Increase quantity of ${item.productName}`}
+                      >
+                        +
+                      </button>
+                      {qty > 1 && (
+                        <span className="cashier__unit-price">
+                          (${unitPrice.toFixed(2)} ea)
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="cashier__cart-item-btns">
+                      <button
+                        type="button"
+                        className="cashier__cart-btn cashier__cart-btn--edit"
+                        onClick={() => handleModify(item, index)}
+                        title="Modify drink"
+                        aria-label={`Modify ${item.productName}`}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        className="cashier__cart-btn cashier__cart-btn--remove"
+                        onClick={() => removeItem(index)}
+                        title="Remove item"
+                        aria-label={`Remove ${item.productName}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+
+                  {((item.addOns && item.addOns.length > 0) || (item.removed && item.removed.length > 0) || item.ice || item.sugar) && (
+                    <div className="cashier__cart-item-customizations">
+                      {item.addOns && item.addOns.length > 0 && (
+                        <div className="cashier__cart-custom-line">+ {item.addOns.join(', ')}</div>
+                      )}
+                      {item.ice && <div className="cashier__cart-custom-line">{item.ice}</div>}
+                      {item.sugar && <div className="cashier__cart-custom-line">{item.sugar}</div>}
+                      {item.removed && item.removed.length > 0 && (
+                        <div className="cashier__cart-custom-line cashier__cart-custom-line--omitted">No {item.removed.join(', ')}</div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                {((item.addOns && item.addOns.length > 0) || (item.removed && item.removed.length > 0) || item.ice || item.sugar) && (
-                  <div className="cashier__cart-item-customizations">
-                    {item.addOns && item.addOns.length > 0 && (
-                      <div className="cashier__cart-custom-line">+ {item.addOns.join(', ')}</div>
-                    )}
-                    {item.ice && <div className="cashier__cart-custom-line">{item.ice}</div>}
-                    {item.sugar && <div className="cashier__cart-custom-line">{item.sugar}</div>}
-                    {item.removed && item.removed.length > 0 && (
-                      <div className="cashier__cart-custom-line cashier__cart-custom-line--omitted">No {item.removed.join(', ')}</div>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
         <div className="cashier__totals">
           <div><span>Subtotal:</span><span>${subtotal.toFixed(2)}</span></div>
           <div><span>Tax (8.25%):</span> <span> ${tax.toFixed(2)}</span></div>
-          <div className="cashier__grand"><span>Total:</span><span>${total.toFixed(2)}</span>
-
-          </div>
+          <div className="cashier__grand"><span>Total:</span><span>${total.toFixed(2)}</span></div>
         </div>
 
         <div className="cashier__actions">
-          <button className="btn btn--danger" onClick={clearCart}>Clear</button>
-          <button className="btn btn--green" onClick={() => navigate('/cashier/cart')}>
+          <button
+            type="button"
+            className="btn btn--danger"
+            onClick={clearCart}
+            disabled={!items || items.length === 0}
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            className="btn btn--green"
+            onClick={() => navigate('/cashier/cart')}
+            disabled={!items || items.length === 0}
+          >
             Review &amp; Checkout
           </button>
         </div>
-
       </aside>
-
     </div>
-
   );
 }
