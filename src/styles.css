@@ -22,6 +22,8 @@
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 10px rgba(46, 111, 94, 0.10);
   --shadow-lg: 0 8px 24px rgba(46, 111, 94, 0.14);
+  --success-text: #166534;
+  --danger-text: #b91c1c;
 }
 
 *, *::before, *::after {
@@ -261,8 +263,4 @@ html.simple-view .cashier__cart-btn,
 html.simple-view .cashier__card-remove-btn{
   min-width: 2.75rem;
   min-height: 2.75rem;
-}
-
-html.simple-view {
-  font-size: 130% !important;
 }

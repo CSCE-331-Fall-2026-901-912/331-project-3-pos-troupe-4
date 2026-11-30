@@ -541,7 +541,7 @@ export default function ManagerPage() {
               fontWeight: '600',
               fontSize: '0.92rem',
               backgroundColor: statusMessage.type === 'error' ? '#fee2e2' : '#dcfce7',
-              color: statusMessage.type === 'error' ? '#991b1b' : '#166534',
+              color: statusMessage.type === 'error' ? 'var(--danger-text)' : '#166534',
               border: statusMessage.type === 'error' ? '1px solid #f87171' : '1px solid #86efac'
             }}
           >
@@ -727,7 +727,7 @@ export default function ManagerPage() {
                 <tbody>
                   {usageData.length === 0 ? (
                     <tr>
-                      <td colSpan="3" style={{ textAlign: 'center', color: '#94a3b8' }}>
+                      <td colSpan="3" style={{ textAlign: 'center', color: 'var(--font-muted)' }}>
                         No inventory usage recorded for these dates.
                       </td>
                     </tr>
@@ -752,7 +752,7 @@ export default function ManagerPage() {
             <div className="card-title-row">
               <h2>Sales Report (Sales by Item)</h2>
             </div>
-            <p style={{ color: '#64748b', fontSize: '0.92rem', marginTop: 0 }}>
+            <p style={{ color: 'var(--font-muted)', fontSize: '0.92rem', marginTop: 0 }}>
               Calculates revenue and units sold per menu item from order history.
             </p>
 
@@ -853,7 +853,7 @@ export default function ManagerPage() {
                 <span className="badge-pill badge-low">{lowStock.length} Items Low</span>
               </div>
               {lowStock.length === 0 ? (
-                <p style={{ color: '#166534', fontWeight: 600 }}>Nothing needs restocking right now!</p>
+                <p style={{ color: 'var(--success-text)', fontWeight: 600 }}>Nothing needs restocking right now!</p>
               ) : (
                 <div className="manager-table-wrapper">
                   <table className="manager-table">
@@ -939,7 +939,7 @@ export default function ManagerPage() {
 
               {/* Update Stock Form (matches Project 2 bottom bar) */}
               <form onSubmit={handleUpdateStock} className="panel-form" style={{ marginTop: '1.25rem' }}>
-                <div style={{ fontWeight: 600, color: '#334155' }}>
+                <div style={{ fontWeight: 600, color: 'var(--font-color)' }}>
                   Update Stock Quantity for Selected Item:
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -949,7 +949,7 @@ export default function ManagerPage() {
                     placeholder="item_name"
                     value={selectedInvItem.item_name}
                     readOnly
-                    style={{ background: '#f1f5f9', fontWeight: 600, width: '220px' }}
+                    style={{ background: 'var(--card-bg)', fontWeight: 600, width: '220px' }}
                   />
                   <input
                     type="number"
@@ -966,7 +966,7 @@ export default function ManagerPage() {
               </form>
 
               {/* Add New Inventory Item Section */}
-              <form onSubmit={handleAddInventoryItem} className="panel-form" style={{ marginTop: '1rem', background: '#f0fdf4', borderColor: '#bbf7d0' }}>
+              <form onSubmit={handleAddInventoryItem} className="panel-form" style={{ marginTop: '1rem', background: 'var(--card-bg)', borderColor: 'var(--border)' }}>
                 <div style={{ fontWeight: 700, color: '#166534' }}>
                   + Add New Inventory Supply / Ingredient
                 </div>
@@ -1108,7 +1108,7 @@ export default function ManagerPage() {
               </form>
 
               {/* Add New Employee */}
-              <form onSubmit={handleAddEmployee} className="panel-form" style={{ marginTop: '1rem', background: '#f8fafc' }}>
+              <form onSubmit={handleAddEmployee} className="panel-form" style={{ marginTop: '1rem', background: 'var(--background-color)' }}>
                 <div style={{ fontWeight: 600, color: '#334155' }}>+ Add New Employee</div>
                 <input
                   type="text"
@@ -1205,14 +1205,14 @@ export default function ManagerPage() {
                 </div>
 
                 {/* Recipe Summary */}
-                <div style={{ fontSize: '0.85rem', color: '#475569', fontStyle: 'italic', padding: '0.25rem 0' }}>
+                <div style={{ fontSize: '0.85rem', color: 'var(--font-color)', fontStyle: 'italic', padding: '0.25rem 0' }}>
                   Recipe:{' '}
                   {selectedProd.constituentItems && selectedProd.constituentItems.length > 0 ? (
-                    <span style={{ color: '#047857', fontWeight: 600 }}>
+                    <span style={{ color: 'var(--success-text)', fontWeight: 600 }}>
                       {selectedProd.constituentItems.join(', ')}
                     </span>
                   ) : (
-                    <span style={{ color: '#dc2626' }}>
+                    <span style={{ color: 'var(--danger-text)' }}>
                       None linked yet - Click "Edit Associated Items" to link
                     </span>
                   )}
@@ -1267,7 +1267,7 @@ export default function ManagerPage() {
                   </button>
                 </form>
 
-                <div style={{ marginTop: '0.5rem', borderTop: '1px solid #e2e8f0', paddingTop: '0.75rem' }}>
+                <div style={{ marginTop: '0.5rem', borderTop: '1px solid var(--border)', paddingTop: '0.75rem' }}>
                   <button
                     type="button"
                     className="btn-primary"
@@ -1379,7 +1379,7 @@ export default function ManagerPage() {
 
                 <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>
                   Selected Ingredients ({modalSelectedItems.length}):{' '}
-                  <span style={{ color: modalSelectedItems.length > 0 ? '#059669' : '#dc2626' }}>
+                  <span style={{ color: modalSelectedItems.length > 0 ? 'var(--success-text)' : '#dc2626' }}>
                     {modalSelectedItems.length > 0 ? modalSelectedItems.join(', ') : 'None selected'}
                   </span>
                 </div>
