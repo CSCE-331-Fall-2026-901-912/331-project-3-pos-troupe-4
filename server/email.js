@@ -65,9 +65,6 @@ async function sendOrderEmail({ to, customerName, orderId, status, message, item
   if (!to) return null;
 
   try {
-    const transporter = await getTransporter();
-    if (!transporter) return null;
-
     const senderUser = (process.env.EMAIL_USER || 'altruisticleafjuice@gmail.com').trim();
     const fromAddress = process.env.EMAIL_FROM || `"Troupe 04 Boba" <${senderUser}>`;
     const isOrderPlaced = status === 'In Queue' || status === 'Confirmed' || status === 'Placed';
@@ -123,13 +120,79 @@ async function sendOrderEmail({ to, customerName, orderId, status, message, item
       </div>
     `;
 
-    const info = await transporter.sendMail({
-      from: fromAddress,
-      to,
-      subject,
-      text: `${message}\n\nOrder #${orderId} status: ${status}`,
-      html: htmlContent
-    });
+    // 1. If RESEND_API_KEY is configured, send over HTTPS Port 443 (100% bypasses Render SMTP firewall)
+    const resendApiKey = process.env.RESEND_API_KEY;
+    if (resendApiKey) {
+      try {
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${resendApiKey.trim()}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: process.env.RESEND_FROM || 'Troupe 04 Boba <onboarding@resend.dev>',
+            to: [to],
+            subject,
+            html: htmlContent
+          })
+        });
+        const data = await response.json();
+        if (response.ok && data?.id) {
+          console.log(`[Email Service - Resend HTTPS] Instant email sent to ${to}! ID: ${data.id}`);
+          return { success: true, messageId: data.id, provider: 'resend' };
+        }
+        console.warn('[Email Service - Resend Warning]', data);
+      } catch (resendErr) {
+        console.warn('[Email Service - Resend Failed, falling back to SMTP]', resendErr.message);
+      }
+    }
+
+    // 2. If BREVO_API_KEY is configured, send over HTTPS Port 443
+    const brevoApiKey = process.env.BREVO_API_KEY;
+    if (brevoApiKey) {
+      try {
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'api-key': brevoApiKey.trim(),
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            sender: { name: 'Troupe 04 Boba', email: senderUser },
+            to: [{ email: to, name: customerName || 'Boba Lover' }],
+            subject,
+            htmlContent
+          })
+        });
+        const data = await response.json();
+        if (response.ok && data?.messageId) {
+          console.log(`[Email Service - Brevo HTTPS] Instant email sent to ${to}! ID: ${data.messageId}`);
+          return { success: true, messageId: data.messageId, provider: 'brevo' };
+        }
+      } catch (brevoErr) {
+        console.warn('[Email Service - Brevo Failed]', brevoErr.message);
+      }
+    }
+
+    // 3. Fallback to direct SMTP (with 5s timeout in case host firewall drops SMTP ports)
+    const transporter = await getTransporter();
+    if (!transporter) return null;
+
+    const smtpTimeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('SMTP connection timed out (Render free tier firewall drops SMTP ports 465/587)')), 5000)
+    );
+
+    const info = await Promise.race([
+      transporter.sendMail({
+        from: fromAddress,
+        to,
+        subject,
+        text: `${message}\n\nOrder #${orderId} status: ${status}`,
+        html: htmlContent
+      }),
+      smtpTimeout
+    ]);
 
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl) {
