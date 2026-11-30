@@ -1,17 +1,35 @@
 import { useState } from 'react';
-import { handleCustomerLookup } from '../api';
+import { handlePhoneLookup, handleCustomerLookup } from '../api';
 import './CustomerCheckout.css';
 
-function validateEmail(val) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val).trim());
+function normalizePhoneNumber(phone) {
+    if (!phone) return null;
+    const cleaned = phone.trim().replace(/[^\d+]/g, '');
+
+    if (/^\+[1-9]\d{7,14}$/.test(cleaned)) {
+        return cleaned;
+    }
+
+    const digits = cleaned.replace(/\D/g, '');
+
+    if (digits.length === 10) {
+        return `+1${digits}`;
+    }
+
+    if (digits.length === 11 && digits.startsWith('1')) {
+        return `+${digits}`;
+    }
+    return null;
 }
 
 export default function CustomerCheckout({ onCustomerChange }) {
     const [step, setStep] = useState('choice');
+    const [phone, setPhone] = useState('');
     const [email, setEmail] = useState('');
     const [name, setName] = useState('');
     const [customerId, setCustomerId] = useState(null);
     const [status, setStatus] = useState('idle');
+    const [smsConsent, setSmsConsent] = useState(true);
     const [emailConsent, setEmailConsent] = useState(true);
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
@@ -23,8 +41,10 @@ export default function CustomerCheckout({ onCustomerChange }) {
     function continueAsGuest() {
         setStatus('guest');
         setName('');
+        setPhone('');
         setEmail('');
         setCustomerId(null);
+        setSmsConsent(false);
         setEmailConsent(false);
         setMessage('');
         setStep('complete');
@@ -32,19 +52,20 @@ export default function CustomerCheckout({ onCustomerChange }) {
         updateParent({
             customerName: 'Guest',
             customerId: null,
-            customerEmail: null,
             customerPhone: null,
-            emailConsent: false,
+            customerEmail: null,
             smsConsent: false,
+            emailConsent: false,
             customerStatus: 'guest'
         });
     }
 
     async function lookupCustomer() {
-        const cleanEmail = email.trim().toLowerCase();
+        const normalizedPhone = normalizePhoneNumber(phone);
+        const cleanEmail = email.trim();
 
-        if (!cleanEmail || !validateEmail(cleanEmail)) {
-            setMessage('Please enter a valid email address.');
+        if (!normalizedPhone && !cleanEmail) {
+            setMessage('Please enter a phone number or email address.');
             return;
         }
 
@@ -52,28 +73,33 @@ export default function CustomerCheckout({ onCustomerChange }) {
         setMessage('');
 
         try {
-            const data = await handleCustomerLookup(cleanEmail);
-            setEmail(cleanEmail);
+            let data = null;
+            if (normalizedPhone) {
+                data = await handlePhoneLookup(normalizedPhone);
+                setPhone(normalizedPhone);
+            } else if (cleanEmail) {
+                data = await handleCustomerLookup(cleanEmail);
+            }
 
             if (data?.customer) {
                 const customer = data.customer;
                 setName(customer.customer_name);
                 setCustomerId(customer.customer_id);
+                if (customer.email && !email) setEmail(customer.email);
+                if (customer.phone_number && !phone) setPhone(customer.phone_number);
                 setStatus('existing');
                 setMessage(`Welcome back, ${customer.customer_name}!`);
 
                 updateParent({
                     customerName: customer.customer_name,
                     customerId: customer.customer_id,
-                    customerEmail: cleanEmail,
-                    customerPhone: cleanEmail,
-                    emailConsent: true,
-                    smsConsent: false,
+                    customerPhone: normalizedPhone || customer.phone_number || null,
+                    customerEmail: cleanEmail || customer.email || null,
+                    smsConsent,
+                    emailConsent,
                     customerStatus: 'existing'
                 });
             } else {
-                setName('');
-                setCustomerId(null);
                 setStatus('new');
                 setMessage('Welcome! What should we call you?');
             }
@@ -85,13 +111,16 @@ export default function CustomerCheckout({ onCustomerChange }) {
     }
 
     function continueWithAccount() {
-        if (status !== 'existing' && status !== 'new') {
-            setMessage('Please look up your email first.');
-            return;
-        }
+        const normalizedPhone = normalizePhoneNumber(phone);
+        const cleanEmail = email.trim();
 
         if (status === 'new' && !name.trim()) {
             setMessage('Please enter your name.');
+            return;
+        }
+
+        if (!normalizedPhone && !cleanEmail) {
+            setMessage('Please enter at least a phone number or email address.');
             return;
         }
 
@@ -100,25 +129,11 @@ export default function CustomerCheckout({ onCustomerChange }) {
         updateParent({
             customerName: name.trim() || 'Guest',
             customerId,
-            customerEmail: email.trim(),
-            customerPhone: email.trim(),
-            emailConsent,
-            smsConsent: false,
-            customerStatus: status
-        });
-    }
-
-    function updateConsent(checked) {
-        setEmailConsent(checked);
-
-        updateParent({
-            customerName: name.trim() || 'Guest',
-            customerId,
-            customerEmail: email.trim(),
-            customerPhone: email.trim(),
-            emailConsent: checked,
-            smsConsent: false,
-            customerStatus: status
+            customerPhone: normalizedPhone || (phone ? phone.trim() : null),
+            customerEmail: cleanEmail || null,
+            smsConsent: Boolean(smsConsent && normalizedPhone),
+            emailConsent: Boolean(emailConsent && cleanEmail),
+            customerStatus: status === 'idle' ? 'new' : status
         });
     }
 
@@ -127,16 +142,16 @@ export default function CustomerCheckout({ onCustomerChange }) {
             {step === 'choice' && (
                 <>
                     <h2>Welcome!</h2>
-                    <p>How would you like to receive your receipt & updates?</p>
+                    <p>How would you like to receive your receipt & order updates?</p>
 
                     <div className="customer-entry__choices">
                         <button
                             type="button"
                             className="customer-entry__button customer-entry__button--primary"
-                            onClick={() => setStep('email')}
+                            onClick={() => setStep('contact')}
                         >
-                            <strong>Enter email address</strong>
-                            <small>Live updates & receipts</small>
+                            <strong>Enter phone / email</strong>
+                            <small>Text updates, email receipts</small>
                         </button>
 
                         <button
@@ -145,28 +160,37 @@ export default function CustomerCheckout({ onCustomerChange }) {
                             onClick={continueAsGuest}
                         >
                             <strong>Continue as guest</strong>
-                            <small>No email required</small>
+                            <small>No account required</small>
                         </button>
                     </div>
                 </>
             )}
 
-            {step === 'email' && (
+            {step === 'contact' && (
                 <>
-                    <h2>Enter your email</h2>
-                    <p>We will email your receipt and live order updates.</p>
+                    <h2>Account & Notification Details</h2>
+                    <p>Enter phone for text updates, email for receipt, or both.</p>
+
+                    <input
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => {
+                            setPhone(e.target.value);
+                            setStatus('idle');
+                            setMessage('');
+                        }}
+                        placeholder="Phone: (123) 456-7890"
+                    />
+
                     <input
                         type="email"
                         value={email}
                         onChange={(e) => {
                             setEmail(e.target.value);
                             setStatus('idle');
-                            setCustomerId(null);
-                            setName('');
                             setMessage('');
                         }}
-                        placeholder="you@example.com"
-                        autoComplete="email"
+                        placeholder="Email: you@example.com"
                     />
 
                     <button
@@ -175,12 +199,12 @@ export default function CustomerCheckout({ onCustomerChange }) {
                         onClick={lookupCustomer}
                         disabled={loading}
                     >
-                        {loading ? 'Looking up...' : 'Continue'}
+                        {loading ? 'Looking up...' : 'Find / Verify Account'}
                     </button>
 
                     {message && <p>{message}</p>}
 
-                    {status === 'new' && (
+                    {(status === 'new' || status === 'idle') && (
                         <input
                             type="text"
                             value={name}
@@ -196,27 +220,34 @@ export default function CustomerCheckout({ onCustomerChange }) {
                         </p>
                     )}
 
-                    {(status === 'existing' ||
-                        (status === 'new' && name.trim())) && (
-                        <>
-                            <label className="customer-sms-consent customer-email-consent">
-                                <input
-                                    type="checkbox"
-                                    checked={emailConsent}
-                                    onChange={(e) => updateConsent(e.target.checked)}
-                                />
-                                Email me live order status updates & receipt
-                            </label>
+                    <div style={{ marginTop: '10px', textAlign: 'left' }}>
+                        <label className="customer-sms-consent" style={{ margin: '6px 0' }}>
+                            <input
+                                type="checkbox"
+                                checked={smsConsent}
+                                onChange={(e) => setSmsConsent(e.target.checked)}
+                            />
+                            I agree to receive SMS text notifications
+                        </label>
 
-                            <button
-                                type="button"
-                                className="customer-entry__button customer-entry__button--primary"
-                                onClick={continueWithAccount}
-                            >
-                                Continue to checkout
-                            </button>
-                        </>
-                    )}
+                        <label className="customer-email-consent" style={{ margin: '6px 0' }}>
+                            <input
+                                type="checkbox"
+                                checked={emailConsent}
+                                onChange={(e) => setEmailConsent(e.target.checked)}
+                            />
+                            Email me live order updates & digital receipts
+                        </label>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="customer-entry__button customer-entry__button--primary"
+                        style={{ marginTop: '12px' }}
+                        onClick={continueWithAccount}
+                    >
+                        Continue to checkout
+                    </button>
 
                     <button
                         type="button"
@@ -237,8 +268,13 @@ export default function CustomerCheckout({ onCustomerChange }) {
                     <h3>
                         {status === 'guest'
                             ? 'Continuing as guest'
-                            : `Updates sending to: ${email}`}
+                            : `Welcome, ${name || 'Friend'}!`}
                     </h3>
+                    <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 10px' }}>
+                        {status === 'guest'
+                            ? 'No phone or email saved'
+                            : `Updates: ${[phone ? '📱 Texts' : null, email ? '✉️ Email' : null].filter(Boolean).join(' & ') || 'In-app tracker'}`}
+                    </p>
                     <button
                         type="button"
                         className="customer-entry__back"

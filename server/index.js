@@ -8,6 +8,7 @@ const express = require('express');
 const pool = require('./db');
 const Model = require('./Model');
 const { askGemini } = require('./ai');
+const { sendSMS } = require('./twilio');
 const { sendOrderEmail } = require('./email');
 
 const session = require('express-session');
@@ -91,7 +92,7 @@ passport.deserializeUser(async (employeeId, done) => {
 app.use(express.json());
 
  
-// Send email / SMS when an order is ready
+// Send email / SMS when an order is ready (Audrey's text notifications + Email)
 app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
     try {
         const { orderId } = req.params;
@@ -111,24 +112,50 @@ app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
         }
 
         const order = result.rows[0];
-        const readyMessage = `Troupe 04 Boba: Order #${order.order_id} is READY for pickup at the front counter! Enjoy! 🎉`;
-        let sent = false;
+        let smsSent = false;
+        let emailSent = false;
+        let smsSid = null;
 
-        // Primary: Live email notification
+        // 1. Audrey's Twilio SMS Notification
+        if (order.customer_phone && order.sms_consent === true) {
+            try {
+                const message = await sendSMS(
+                    order.customer_phone,
+                    'sms_order_confirmation'
+                );
+                smsSid = message?.sid;
+                smsSent = true;
+                console.log(
+                    `Ready notification sent for order ${order.order_id}. SID: ${smsSid}`
+                );
+            } catch (smsErr) {
+                console.error('Failed to send ready SMS notification:', smsErr.message);
+            }
+        }
+
+        // 2. Branded HTML Email Notification
         if (order.customer_email && order.email_consent !== false) {
-            await sendOrderEmail({
-                to: order.customer_email,
-                customerName: order.customer_name,
-                orderId: order.order_id,
-                status: 'Ready',
-                message: readyMessage
-            });
-            sent = true;
+            const readyMessage = `Troupe 04 Boba: Order #${order.order_id} is READY for pickup at the front counter! Enjoy! 🎉`;
+            try {
+                await sendOrderEmail({
+                    to: order.customer_email,
+                    customerName: order.customer_name,
+                    orderId: order.order_id,
+                    status: 'Ready',
+                    message: readyMessage
+                });
+                emailSent = true;
+            } catch (emailErr) {
+                console.error('Failed to send ready email notification:', emailErr.message);
+            }
         }
 
         return res.status(200).json({
             success: true,
-            message: 'Ready email notification dispatched successfully.'
+            message: 'Ready notification processed successfully.',
+            smsSent,
+            emailSent,
+            sid: smsSid
         });
 
     } catch (error) {
@@ -959,6 +986,16 @@ app.put('/api/orders/:orderId/status', async (req, res) => {
         message: updated.notification?.message || `Order #${orderId} status updated to ${status}.`
       }).catch((emailErr) => {
         console.warn('Status email dispatch notice:', emailErr.message);
+      });
+    }
+
+    // Also dispatch SMS if customer provided phone and consented
+    if (updated.customer_phone && updated.sms_consent === true && (status === 'Ready' || status === 'Brewing')) {
+      sendSMS(
+        updated.customer_phone,
+        status === 'Ready' ? 'sms_order_confirmation' : (updated.notification?.message || `Order #${orderId} is now ${status}`)
+      ).catch((smsErr) => {
+        console.warn('Status SMS dispatch notice:', smsErr.message);
       });
     }
 

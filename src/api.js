@@ -240,7 +240,18 @@ export async function removeItem(itemName) {
 }
 
 
-// CUSTOMER LOOKUP (BY EMAIL OR QUERY)
+// CUSTOMER LOOKUP (BY PHONE OR EMAIL)
+
+export async function handlePhoneLookup(phone) {
+    return apiFetch('/customer/lookup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ phone, query: phone })
+    });
+}
 
 export async function handleCustomerLookup(query) {
     return apiFetch('/customer/lookup', {
@@ -249,11 +260,9 @@ export async function handleCustomerLookup(query) {
             'Content-Type': 'application/json'
         },
         credentials: 'include',
-        body: JSON.stringify({ email: query, query })
+        body: JSON.stringify({ email: query, phone: query, query })
     });
 }
-
-export const handlePhoneLookup = handleCustomerLookup;
 
 
 // ORDERS

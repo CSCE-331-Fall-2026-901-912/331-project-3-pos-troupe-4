@@ -54,7 +54,8 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                     credentials: 'include',
                     body: JSON.stringify({
                         customerName: customer.customerName,
-                        email: customer.customerEmail || customer.customerPhone
+                        phone: customer.customerPhone,
+                        email: customer.customerEmail
                     })
                 });
 
@@ -75,8 +76,10 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                 customerName: customer.customerName || 'Guest',
                 totalPrice: total,
                 customerId: finalCustomerId,
-                customerEmail: customer.customerEmail || customer.customerPhone || null,
-                emailConsent: customer.emailConsent !== false,
+                customerPhone: customer.customerPhone || null,
+                customerEmail: customer.customerEmail || null,
+                smsConsent: Boolean(customer.smsConsent && customer.customerPhone),
+                emailConsent: Boolean(customer.emailConsent && customer.customerEmail),
 
                 items: items.map((item) => ({
                     productName: item.productName,

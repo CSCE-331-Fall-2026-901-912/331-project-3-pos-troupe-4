@@ -171,6 +171,18 @@ export default function CustomerProfileModal({ isOpen, onClose, onSelectDrink, i
               </div>
 
               <div className="profile-field-group">
+                <label htmlFor="acc-phone">Mobile Phone</label>
+                <input
+                  id="acc-phone"
+                  type="tel"
+                  placeholder="(555) 123-4567"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="profile-input"
+                />
+              </div>
+
+              <div className="profile-field-group">
                 <label htmlFor="acc-email">Email Address</label>
                 <input
                   id="acc-email"

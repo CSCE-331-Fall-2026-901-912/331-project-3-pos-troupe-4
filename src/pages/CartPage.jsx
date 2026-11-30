@@ -104,7 +104,8 @@ export default function CartPage() {
           credentials: 'include',
           body: JSON.stringify({
             customerName: customer.customerName,
-            email: customer.customerEmail || customer.customerPhone
+            phone: customer.customerPhone,
+            email: customer.customerEmail
           })
         });
 
@@ -124,8 +125,10 @@ export default function CartPage() {
         employeeId,
         customerName: customer.customerName,
         customerId: finalCustomerId,
-        customerEmail: customer.customerEmail || customer.customerPhone || null,
-        emailConsent: customer.emailConsent !== false,
+        customerPhone: customer.customerPhone || null,
+        customerEmail: customer.customerEmail || null,
+        smsConsent: Boolean(customer.smsConsent && customer.customerPhone),
+        emailConsent: Boolean(customer.emailConsent && customer.customerEmail),
         totalPrice: total,
 
         items: items.map((item) => ({

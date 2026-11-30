@@ -41,7 +41,9 @@ function playChimeSound() {
 
 export default function OrderNotificationSystem({
   orderId,
+  customerPhone,
   customerEmail,
+  smsConsent = true,
   emailConsent = true,
   currentStatus = 'In Queue',
   onStatusChange,
@@ -94,6 +96,9 @@ export default function OrderNotificationSystem({
     };
   }, [orderId, onStatusChange]);
 
+  const hasPhone = Boolean(customerPhone && smsConsent);
+  const hasEmail = Boolean(customerEmail && emailConsent);
+
   return (
     <div className="order-notification-system-root">
       {/* Status Update Toast Banner */}
@@ -121,14 +126,18 @@ export default function OrderNotificationSystem({
         </aside>
       )}
 
-      {/* Live Email Notification Indicator */}
+      {/* Live Notification Indicator Card (SMS & Email) */}
       <div className="order-email-indicator-card">
-        <span className="order-email-icon">✉️</span>
+        <span className="order-email-icon">{hasPhone && hasEmail ? '📲' : hasPhone ? '📱' : '✉️'}</span>
         <div className="order-email-text-wrap">
           <strong className="order-email-title">Live Updates & Receipt Dispatched</strong>
           <span className="order-email-desc">
-            {customerEmail && emailConsent
-              ? `Real-time brewing and pickup updates sent to ${customerEmail}`
+            {hasPhone && hasEmail
+              ? `📱 SMS texts sent to ${customerPhone} · ✉️ Email updates to ${customerEmail}`
+              : hasPhone
+              ? `📱 Real-time SMS text updates sent to ${customerPhone}`
+              : hasEmail
+              ? `✉️ Real-time brewing and pickup updates sent to ${customerEmail}`
               : 'Order confirmed! Status will update live above as drinks are prepared.'}
           </span>
         </div>

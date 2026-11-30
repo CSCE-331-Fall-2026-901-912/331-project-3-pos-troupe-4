@@ -32,7 +32,9 @@ export default function CustomerCartDrawer({
   const [customer, setCustomer] = useState({
     customerName: profile.name || 'Guest',
     customerId: null,
+    customerPhone: profile.phone || null,
     customerEmail: profile.email || null,
+    smsConsent: true,
     emailConsent: true,
     customerStatus: 'guest'
   });
@@ -61,7 +63,9 @@ export default function CustomerCartDrawer({
     setCheckoutError('');
 
     const finalName = customer.customerName?.trim() || 'Online Guest';
+    const finalPhone = customer.customerPhone ? customer.customerPhone.trim() : null;
     const finalEmail = customer.customerEmail ? customer.customerEmail.trim() : null;
+    const finalSmsConsent = Boolean(customer.smsConsent && finalPhone);
     const finalEmailConsent = Boolean(customer.emailConsent && finalEmail);
 
     setIsSubmitting(true);
@@ -70,7 +74,7 @@ export default function CustomerCartDrawer({
       let finalCustomerId = customer.customerId;
 
       // Create an account only for a new customer.
-      if (customer.customerStatus === 'new' && finalEmail) {
+      if (customer.customerStatus === 'new' && (finalPhone || finalEmail)) {
         const response = await fetch('/api/customer', {
           method: 'POST',
           headers: {
@@ -79,6 +83,7 @@ export default function CustomerCartDrawer({
           credentials: 'include',
           body: JSON.stringify({
             customerName: finalName,
+            phone: finalPhone,
             email: finalEmail
           })
         });
@@ -97,7 +102,9 @@ export default function CustomerCartDrawer({
         customerName: finalName,
         totalPrice: total,
         customerId: finalCustomerId,
+        customerPhone: finalPhone,
         customerEmail: finalEmail,
+        smsConsent: finalSmsConsent,
         emailConsent: finalEmailConsent,
         orderStatus: 'In Queue',
         items: items.map((item) => ({
@@ -127,6 +134,7 @@ export default function CustomerCartDrawer({
       addRecentOrder({
         orderId,
         customerName: finalName,
+        phone: finalPhone || '',
         email: finalEmail || '',
         totalPrice: total,
         itemsSummary: items.map((item) => item.productName).join(', '),
@@ -134,11 +142,12 @@ export default function CustomerCartDrawer({
         items: placedItems
       });
 
-      // Save account details to the profile for account customers or when email is entered
-      if (customer.customerStatus === 'existing' || customer.customerStatus === 'new' || finalEmail) {
+      // Save account details to the profile for account customers or when details entered
+      if (customer.customerStatus === 'existing' || customer.customerStatus === 'new' || finalPhone || finalEmail) {
         updateProfile({
           name: finalName,
-          email: finalEmail || ''
+          phone: finalPhone || profile.phone || '',
+          email: finalEmail || profile.email || ''
         });
       }
 
@@ -148,7 +157,9 @@ export default function CustomerCartDrawer({
       onOrderSuccess({
         orderId,
         customerName: finalName,
+        customerPhone: finalPhone,
         customerEmail: finalEmail,
+        smsConsent: finalSmsConsent,
         emailConsent: finalEmailConsent,
         total,
         pickupTime: estimatedTime,
