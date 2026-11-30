@@ -314,7 +314,12 @@ export default function CustomerCartDrawer({
                 </div>
               </div>
 
-              <CustomerCheckout onCustomerChange={setCustomer} />
+              <CustomerCheckout
+                onCustomerChange={setCustomer}
+                initialEmail={profile.email || ''}
+                initialPhone={profile.phone || ''}
+                initialName={profile.name || ''}
+              />
 
               {/* Payment Methods */}
               <div className="checkout-section">
