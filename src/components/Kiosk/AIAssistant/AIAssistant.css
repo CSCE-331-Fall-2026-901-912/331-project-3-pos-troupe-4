@@ -2,7 +2,7 @@
 /* Main floating container */
 .ai-assistant-container {
     position: fixed;
-    bottom: 25px;
+    bottom: 6rem;
     right: 25px;
     z-index: 9999;
     font-family: Arial, sans-serif;
