@@ -756,14 +756,16 @@ app.post('/api/orders', async (req, res) => {
 
     const orderId = typeof result === 'object' ? result.orderId : result;
 
-    // Send confirmation email
+    // Send confirmation email & digital receipt
     if (req.body.customerEmail && req.body.emailConsent !== false) {
       sendOrderEmail({
         to: req.body.customerEmail,
         customerName: req.body.customerName || 'Boba Lover',
         orderId,
         status: 'In Queue',
-        message: 'Your order has been received and added to our queue! Est. pickup in ~15 mins. We\'ll update you as your drink is being brewed.'
+        message: 'Your order has been placed and confirmed! Est. pickup in ~15 mins at our front counter. We\'ll update you as your drink is prepared.',
+        items: req.body.items,
+        totalPrice: req.body.totalPrice
       }).catch((emailErr) => {
         console.warn('Initial email dispatch notice:', emailErr.message);
       });
