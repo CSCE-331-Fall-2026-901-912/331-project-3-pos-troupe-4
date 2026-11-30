@@ -78,8 +78,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                                 {onModify && (
                                     <button
                                         type="button"
-                                        className="btn btn--outline"
-                                        style={{ padding: '6px 14px', fontSize: '0.85rem', minHeight: 'auto' }}
+                                        className="btn btn--outline checkout-modify"
                                         onClick={() => onModify(item, index)}
                                     >
                                         Modify

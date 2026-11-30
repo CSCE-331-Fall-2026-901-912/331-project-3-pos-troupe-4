@@ -197,6 +197,8 @@ html.high-contrast {
   --primary-hover: #33ffff;
   --secondary-color: #ffff00;
   --accent-color: #1a365d;
+  --success-text: #7cfc9a;
+  --danger-text: #ff6b6b;
 }
 
 html.high-contrast body {
@@ -264,3 +266,35 @@ html.simple-view .cashier__card-remove-btn{
   min-width: 2.75rem;
   min-height: 2.75rem;
 }
+
+html.simple-view .checkout-remove{
+  min-height: 3.5rem;
+  min-width: 5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1.15rem;
+  border: 2px solid #f87171;
+  border-radius: 8px;
+}
+
+html.simple-view .checkout-item{
+  gap: 1.5rem;
+}
+
+html.simple-view .checkout-button{
+  min-height: 3.5rem;
+  font-size: 1.2rem;
+}
+
+
+html.simple-view .checkout-modify{
+   min-height: 3.5rem;
+  min-width: 5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1.15rem;
+  border: 2px solid var(--background-color);
+  border-radius: 8px;
+}
+
+
+
+
