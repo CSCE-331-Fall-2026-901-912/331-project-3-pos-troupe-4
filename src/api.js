@@ -239,6 +239,21 @@ export async function removeItem(itemName) {
   });
 }
 
+
+// PHONE LOOKUP
+
+export async function handlePhoneLookup(phone) {
+    return apiFetch('/customer/lookup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ phone })
+    });
+}
+
+
 // ORDERS
 
 export async function placeOrder(order) {
@@ -267,4 +282,10 @@ export async function sendAIMessage(message) {
       message
     })
   });
+}
+
+export async function sendReadyNotification(orderId) {
+    return apiFetch(`/orders/${orderId}/ready-notification`, {
+        method: 'POST'
+    });
 }

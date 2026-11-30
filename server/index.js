@@ -2,13 +2,13 @@ const path = require('path');
 const fs = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
-
 const { requireAuth, requireManager } = require('./middleware/auth');
 
 const express = require('express');
 const pool = require('./db');
 const Model = require('./Model');
 const { askGemini } = require('./ai');
+const { sendSMS } = require('./twilio');
 
 const session = require('express-session');
 const passport = require('passport');
@@ -90,6 +90,64 @@ passport.deserializeUser(async (employeeId, done) => {
 
 app.use(express.json());
 
+ 
+// Send SMS when an order is ready
+app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
+    try {
+        const { orderId } = req.params;
+
+        // Retrieve the order and customer notification information
+        const result = await pool.query(
+            `SELECT order_id, customer_phone, sms_consent
+             FROM order_history
+             WHERE order_id = $1`,
+            [orderId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: 'Order not found.'
+            });
+        }
+
+        const order = result.rows[0];
+
+        if (!order.customer_phone) {
+            return res.status(400).json({
+                error: 'This order does not have a phone number.'
+            });
+        }
+
+        if (order.sms_consent !== true) {
+            return res.status(403).json({
+                error: 'Customer has not consented to SMS notifications.'
+            });
+        }
+
+        // Send using your approved Twilio template
+        const message = await sendSMS(
+            order.customer_phone,
+            'sms_order_confirmation'
+        );
+
+        console.log(
+            `Ready notification sent for order ${order.order_id}. SID: ${message.sid}`
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Ready notification sent successfully.',
+            sid: message.sid
+        });
+
+    } catch (error) {
+        console.error('Failed to send ready notification:', error);
+
+        return res.status(500).json({
+            error: 'Failed to send ready notification.'
+        });
+    }
+});
 
 // Demo login for TA testing
 app.post('/api/auth/demo', async (req, res, next) => {
@@ -718,6 +776,100 @@ app.get('/api/customer/orders', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch customer orders' });
   }
 });
+
+
+// Look up an existing customer by phone number
+app.post('/api/customer/lookup', async (req, res) => {
+    try {
+        const { phone } = req.body;
+
+        if (!phone || typeof phone !== 'string') {
+            return res.status(400).json({
+                success: false,
+                error: 'A phone number is required.'
+            });
+        }
+
+        const normalizedPhone = phone.trim();
+
+        // Require E.164 format (example: +13252060738)
+        if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Please provide a valid phone number.'
+            });
+        }
+
+        const customer = await Model.getCustomerByPhone(normalizedPhone);
+
+        return res.json({
+            success: true,
+            customer
+        });
+
+    } catch (err) {
+        console.error('Customer lookup error:', err);
+        return res.status(500).json({
+            success: false,
+            error: 'Unable to look up customer.'
+        });
+    }
+});
+
+
+// Create a customer account or return the existing account
+app.post('/api/customer', async (req, res) => {
+    try {
+        const { customerName, phone } = req.body;
+
+        if (
+            !customerName ||
+            typeof customerName !== 'string' ||
+            !phone ||
+            typeof phone !== 'string'
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: 'Customer name and phone number are required.'
+            });
+        }
+
+        const normalizedName = customerName.trim();
+        const normalizedPhone = phone.trim();
+
+        if (!normalizedName || normalizedName.length > 100) {
+            return res.status(400).json({
+                success: false,
+                error: 'Customer name must be between 1 and 100 characters.'
+            });
+        }
+
+        if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Please provide a valid phone number.'
+            });
+        }
+
+        const customer = await Model.createOrFindCustomer(
+            normalizedName,
+            normalizedPhone
+        );
+
+        return res.status(200).json({
+            success: true,
+            customer
+        });
+
+    } catch (err) {
+        console.error('Customer creation error:', err);
+        return res.status(500).json({
+            success: false,
+            error: 'Unable to create customer account.'
+        });
+    }
+});
+
 
 // AI Personal Assistant
 app.post('/api/chat', async (req, res) => {

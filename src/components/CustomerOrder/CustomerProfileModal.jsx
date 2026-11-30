@@ -182,18 +182,6 @@ export default function CustomerProfileModal({ isOpen, onClose, onSelectDrink, i
                 />
               </div>
 
-              <div className="profile-field-group">
-                <label htmlFor="acc-email">Email Address</label>
-                <input
-                  id="acc-email"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="profile-input"
-                />
-              </div>
-
               <button type="submit" className="save-profile-btn">
                 Save Account Information
               </button>

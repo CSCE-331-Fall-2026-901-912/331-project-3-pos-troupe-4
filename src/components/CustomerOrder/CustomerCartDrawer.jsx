@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { useCustomerCart, CUSTOMER_ADDON_PRICE } from './CustomerCartContext';
+import { useCustomerCart } from './CustomerCartContext';
 import { placeOrder } from '../../api';
 import DrinkIcon from '../Kiosk/DrinkIcon';
+import CustomerCheckout from '../CustomerCheckout';
+
 
 export default function CustomerCartDrawer({
   isOpen,
@@ -24,89 +26,151 @@ export default function CustomerCartDrawer({
   } = useCustomerCart();
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [customerName, setCustomerName] = useState(profile.name || '');
-  const [customerPhone, setCustomerPhone] = useState(profile.phone || '');
+
   const [paymentMethod, setPaymentMethod] = useState('apple-pay');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+  const [customer, setCustomer] = useState({
+    customerName: 'Guest',
+    customerId: null,
+    customerPhone: null,
+    smsConsent: false,
+    customerStatus: 'guest'
+  });
 
   if (!isOpen) return null;
 
-  // Calculate estimated pickup time (~15 mins from now)
+  // Calculate estimated pickup time (~15 mins from now).
   const estimatedTime = (() => {
     const d = new Date();
     d.setMinutes(d.getMinutes() + 15);
+
     let hours = d.getHours();
     const minutes = d.getMinutes().toString().padStart(2, '0');
     const ampm = hours >= 12 ? 'PM' : 'AM';
+
     hours = hours % 12 || 12;
+
     return `${hours}:${minutes} ${ampm}`;
   })();
 
-  async function handlePlaceOrder(e) {
+
+  
+async function handlePlaceOrder(e) {
     e.preventDefault();
+
     if (items.length === 0 || isSubmitting) return;
 
-    const finalName = customerName.trim() || 'Online Guest';
-
-    // Build order object adhering to placeOrder schema
-    const orderPayload = {
-      employeeId: 0,
-      customerName: finalName,
-      totalPrice: total,
-      items: items.map((item) => ({
-        productName: item.productName,
-        selectAddOns: (item.addOns || []).map((name) => ({ itemName: name, isAddition: true })),
-        finalConstituentItems: [
-          ...(item.constituentItems || []).filter((name) => !(item.removed || []).includes(name)),
-          ...(item.addOns || [])
-        ]
-      }))
-    };
-
-    setIsSubmitting(true);
     setCheckoutError('');
 
-    try {
-      const response = await placeOrder(orderPayload);
-      const orderId = response?.orderId || Math.floor(1000 + Math.random() * 9000);
+    const finalName = customer.customerName;
+    const finalPhone = customer.customerPhone;
 
-      // Save to customer account history
+    setIsSubmitting(true);
+
+    try {
+      let finalCustomerId = customer.customerId;
+
+      // Create an account only for a new customer.
+      if (customer.customerStatus === 'new') {
+        const response = await fetch('/api/customer', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            customerName: finalName,
+            phone: finalPhone
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Could not create customer account.');
+        }
+
+        finalCustomerId = data.customer.customer_id;
+      }
+
+      const orderPayload = {
+        employeeId: 0,
+        customerName: finalName,
+        totalPrice: total,
+        customerId: finalCustomerId,
+        customerPhone: finalPhone,
+        smsConsent: Boolean(customer.smsConsent && finalPhone),
+        items: items.map((item) => ({
+          productName: item.productName,
+          selectAddOns: (item.addOns || []).map((name) => ({
+            itemName: name,
+            isAddition: true
+          })),
+          finalConstituentItems: [
+            ...(item.constituentItems || []).filter(
+              (name) => !(item.removed || []).includes(name)
+            ),
+            ...(item.addOns || [])
+          ]
+        }))
+      };
+
+      const response = await placeOrder(orderPayload);
+
+      if (!response?.orderId) {
+        throw new Error('The order was submitted, but no order ID was returned.');
+      }
+
+      const orderId = response.orderId;
+
       addRecentOrder({
         orderId,
         customerName: finalName,
-        phone: customerPhone.trim(),
+        phone: finalPhone || '',
         totalPrice: total,
-        itemsSummary: items.map((i) => i.productName).join(', '),
+        itemsSummary: items.map((item) => item.productName).join(', '),
         dateTime: new Date().toISOString(),
         items: [...items]
       });
 
-      // Update customer profile name & phone if not already saved
-      updateProfile({
-        name: finalName,
-        phone: customerPhone.trim()
-      });
+      // Only save account details to the profile for account customers.
+      if (customer.customerStatus === 'existing' ||
+          customer.customerStatus === 'new') {
+        updateProfile({
+          name: finalName,
+          phone: finalPhone
+        });
+      }
+
+      const placedItems = [...items];
 
       clearCart();
       setIsCheckingOut(false);
+
       onOrderSuccess({
         orderId,
         customerName: finalName,
         total,
         pickupTime: estimatedTime,
-        itemsPlaced: [...items]
+        itemsPlaced: placedItems
       });
+
     } catch (err) {
       console.error('Checkout error:', err);
-      setCheckoutError('Could not process mobile order. Please try again or visit our counter.');
+      setCheckoutError(
+        err.message || 'Could not process your order. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <div className={`customer-cart-backdrop ${isMobile ? 'is-mobile-cart-backdrop' : ''} ${isSimulated ? 'is-simulated-backdrop' : ''}`} onClick={onClose}>
+    <div
+      className={`customer-cart-backdrop ${isMobile ? 'is-mobile-cart-backdrop' : ''} ${isSimulated ? 'is-simulated-backdrop' : ''}`}
+      onClick={onClose}
+    >
       <aside
         className={`customer-cart-panel ${isMobile ? 'is-mobile-cart-panel' : ''}`}
         onClick={(e) => e.stopPropagation()}
@@ -118,18 +182,26 @@ export default function CustomerCartDrawer({
             <span className="cart-header-icon">🛍️</span>
             <h2>{isCheckingOut ? 'Express Checkout' : 'Your Bag'}</h2>
           </div>
-          <button className="cart-close-btn" onClick={onClose} aria-label="Close cart">✕</button>
+
+          <button
+            className="cart-close-btn"
+            onClick={onClose}
+            aria-label="Close cart"
+          >
+            ✕
+          </button>
         </div>
 
         {/* Content Area */}
         <div className="cart-panel-body">
           {!isCheckingOut ? (
-            /* Items List View */
             items.length === 0 ? (
               <div className="cart-empty-view">
                 <span className="empty-cart-emoji">🧋</span>
                 <h3>Your bag is empty</h3>
-                <p>Browse our handcrafted drinks and build your perfect order.</p>
+                <p>
+                  Browse our handcrafted drinks and build your perfect order.
+                </p>
                 <button className="start-browsing-btn" onClick={onClose}>
                   Browse Menu
                 </button>
@@ -141,20 +213,35 @@ export default function CustomerCartDrawer({
                     <div className="cart-item-thumb">
                       <DrinkIcon name={item.productName} size={44} />
                     </div>
+
                     <div className="cart-item-info">
                       <div className="cart-item-top">
-                        <span className="cart-item-name">{item.productName}</span>
-                        <span className="cart-item-price">${Number(item.itemTotal || 0).toFixed(2)}</span>
+                        <span className="cart-item-name">
+                          {item.productName}
+                        </span>
+                        <span className="cart-item-price">
+                          ${Number(item.itemTotal || 0).toFixed(2)}
+                        </span>
                       </div>
 
                       <div className="cart-item-specs">
-                        {item.sugar && <span className="spec-tag">{item.sugar}</span>}
-                        {item.ice && <span className="spec-tag">{item.ice}</span>}
-                        {item.removed && item.removed.length > 0 && (
-                          item.removed.map((r) => (
-                            <span key={r} className="spec-tag spec-tag--removed">No {r}</span>
-                          ))
+                        {item.sugar && (
+                          <span className="spec-tag">{item.sugar}</span>
                         )}
+
+                        {item.ice && (
+                          <span className="spec-tag">{item.ice}</span>
+                        )}
+
+                        {item.removed && item.removed.length > 0 &&
+                          item.removed.map((removedItem) => (
+                            <span
+                              key={removedItem}
+                              className="spec-tag spec-tag--removed"
+                            >
+                              No {removedItem}
+                            </span>
+                          ))}
                       </div>
 
                       {item.addOns && item.addOns.length > 0 && (
@@ -180,7 +267,9 @@ export default function CustomerCartDrawer({
                         >
                           Modify
                         </button>
+
                         <span className="cart-action-sep">•</span>
+
                         <button
                           type="button"
                           className="cart-action-link text-danger"
@@ -195,15 +284,18 @@ export default function CustomerCartDrawer({
               </div>
             )
           ) : (
-            /* Checkout Step Form */
-            <form id="checkout-form" className="checkout-step-form" onSubmit={handlePlaceOrder}>
+            <form
+              id="checkout-form"
+              className="checkout-step-form"
+              onSubmit={handlePlaceOrder}
+            >
               {checkoutError && (
                 <div className="checkout-error-banner" role="alert">
                   ⚠️ {checkoutError}
                 </div>
               )}
 
-              {/* Pickup Time Estimate Notice */}
+              {/* Pickup Time Estimate */}
               <div className="pickup-banner">
                 <span className="pickup-icon">⏱️</span>
                 <div>
@@ -212,42 +304,18 @@ export default function CustomerCartDrawer({
                 </div>
               </div>
 
-              {/* Customer Contact Information */}
-              <div className="checkout-section">
-                <label className="checkout-label" htmlFor="checkout-customer-name">
-                  Name for Order <span className="required">*</span>
-                </label>
-                <input
-                  id="checkout-customer-name"
-                  type="text"
-                  required
-                  placeholder="E.g., Alex Smith"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="checkout-input"
-                  maxLength={50}
-                />
-              </div>
-
-              <div className="checkout-section">
-                <label className="checkout-label" htmlFor="checkout-customer-phone">
-                  Mobile Number (for Ready SMS)
-                </label>
-                <input
-                  id="checkout-customer-phone"
-                  type="tel"
-                  placeholder="(555) 000-0000"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="checkout-input"
-                />
-              </div>
+              <CustomerCheckout onCustomerChange={setCustomer} />
 
               {/* Payment Methods */}
               <div className="checkout-section">
-                <label className="checkout-label">Select Payment</label>
+                <label className="checkout-label">
+                  Select Payment
+                </label>
+
                 <div className="payment-options">
-                  <label className={`payment-pill ${paymentMethod === 'apple-pay' ? 'active' : ''}`}>
+                  <label
+                    className={`payment-pill ${paymentMethod === 'apple-pay' ? 'active' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="paymentMethod"
@@ -255,10 +323,14 @@ export default function CustomerCartDrawer({
                       checked={paymentMethod === 'apple-pay'}
                       onChange={() => setPaymentMethod('apple-pay')}
                     />
-                    <span className="payment-text">🍎 Apple Pay / Google Pay</span>
+                    <span className="payment-text">
+                      🍎 Apple Pay / Google Pay
+                    </span>
                   </label>
 
-                  <label className={`payment-pill ${paymentMethod === 'card' ? 'active' : ''}`}>
+                  <label
+                    className={`payment-pill ${paymentMethod === 'card' ? 'active' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="paymentMethod"
@@ -266,10 +338,14 @@ export default function CustomerCartDrawer({
                       checked={paymentMethod === 'card'}
                       onChange={() => setPaymentMethod('card')}
                     />
-                    <span className="payment-text">💳 Credit / Debit Card</span>
+                    <span className="payment-text">
+                      💳 Credit / Debit Card
+                    </span>
                   </label>
 
-                  <label className={`payment-pill ${paymentMethod === 'counter' ? 'active' : ''}`}>
+                  <label
+                    className={`payment-pill ${paymentMethod === 'counter' ? 'active' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="paymentMethod"
@@ -277,18 +353,43 @@ export default function CustomerCartDrawer({
                       checked={paymentMethod === 'counter'}
                       onChange={() => setPaymentMethod('counter')}
                     />
-                    <span className="payment-text">🏪 Pay at Store Pickup</span>
+                    <span className="payment-text">
+                      🏪 Pay at Store Pickup
+                    </span>
                   </label>
                 </div>
 
                 {paymentMethod === 'card' && (
                   <div className="mock-card-box">
-                    <input type="text" placeholder="Card number: •••• •••• •••• 4242" disabled value="•••• •••• •••• 4242" className="mock-card-input" />
+                    <input
+                      type="text"
+                      placeholder="Card number: •••• •••• •••• 4242"
+                      disabled
+                      value="•••• •••• •••• 4242"
+                      className="mock-card-input"
+                    />
+
                     <div className="mock-card-row">
-                      <input type="text" placeholder="MM/YY" disabled value="12/28" className="mock-card-input" />
-                      <input type="text" placeholder="CVC" disabled value="888" className="mock-card-input" />
+                      <input
+                        type="text"
+                        placeholder="MM/YY"
+                        disabled
+                        value="12/28"
+                        className="mock-card-input"
+                      />
+
+                      <input
+                        type="text"
+                        placeholder="CVC"
+                        disabled
+                        value="888"
+                        className="mock-card-input"
+                      />
                     </div>
-                    <span className="mock-badge">Mock Secure Checkout Sandbox</span>
+
+                    <span className="mock-badge">
+                      Mock Secure Checkout Sandbox
+                    </span>
                   </div>
                 )}
               </div>
@@ -304,13 +405,17 @@ export default function CustomerCartDrawer({
                 <span>Subtotal</span>
                 <span>${subtotal.toFixed(2)}</span>
               </div>
+
               <div className="totals-row">
                 <span>Estimated Tax (8.25%)</span>
                 <span>${tax.toFixed(2)}</span>
               </div>
+
               <div className="totals-row grand-total">
                 <strong>Total Due</strong>
-                <strong className="grand-price">${total.toFixed(2)}</strong>
+                <strong className="grand-price">
+                  ${total.toFixed(2)}
+                </strong>
               </div>
             </div>
 
@@ -332,13 +437,16 @@ export default function CustomerCartDrawer({
                 >
                   ← Back to Bag
                 </button>
+
                 <button
                   type="submit"
                   form="checkout-form"
                   className="submit-order-btn"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Placing Order...' : `Pay $${total.toFixed(2)}`}
+                  {isSubmitting
+                    ? 'Placing Order...'
+                    : `Pay $${total.toFixed(2)}`}
                 </button>
               </div>
             )}
