@@ -367,7 +367,12 @@ export default function ManagerPage() {
     try {
       await addEmployee(newEmpForm.name, newEmpForm.isManager, newEmpForm.password, newEmpForm.githubUsername);
       showMessage(`Added employee: ${newEmpForm.name}`);
-      setNewEmpForm({ name: '', isManager: false, password: '' });
+      setNewEmpForm({
+        name: '',
+        githubUsername: '',
+        isManager: false,
+        password: ''
+      });
       const freshEmp = await getEmployees();
       setEmployees(freshEmp);
     } catch (err) {

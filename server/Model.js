@@ -192,29 +192,43 @@ async function getSalesReport(startDate, endDate) {
 //note: manager is BOOL
 async function addEmployee(employeeName, manager, password, userid) {
   try {
-    const isMgr = manager === true || manager === 'true' || manager === 't' || manager === 1;
-    const result = await pool.query(
-      `INSERT INTO employees (employee_name, is_manager, password, userid)
-            VALUES ($1, $2, $3, $4)`,
+    const isMgr =
+      manager === true ||
+      manager === 'true' ||
+      manager === 't' ||
+      manager === 1;
+
+    await pool.query(
+      `INSERT INTO employees (
+        employee_name,
+        is_manager,
+        password,
+        github_id
+      )
+      VALUES ($1, $2, $3, $4)`,
       [employeeName, isMgr, password, userid]
     );
+
     return true;
   } catch (err) {
-    console.error('Error adding employee: ', err);
+    console.error('Error adding employee:', err);
     throw err;
   }
 }
 
 async function removeEmployee(employeeID) {
-  console.log(`${employeeID}`)
   try {
     const result = await pool.query(
-      `DELETE FROM employees
-            WHERE employee_id = $1`,
+      `UPDATE employees
+       SET is_active = FALSE
+       WHERE employee_id = $1
+       AND is_active = TRUE`,
       [employeeID]
     );
+
+    return result.rowCount > 0;
   } catch (err) {
-    console.error('Error removing employee: ', err);
+    console.error('Error removing employee:', err);
     throw err;
   }
 }
@@ -723,6 +737,7 @@ async function getEmployees() {
     const result = await pool.query(
       `SELECT employee_id, employee_name, is_manager 
              FROM employees 
+             WHERE is_active = TRUE
              ORDER BY employee_id ASC`
     );
     return result.rows;
@@ -738,7 +753,8 @@ async function getEmployeeByGithubId(githubId) {
     const result = await pool.query(
       `SELECT employee_id, employee_name, is_manager, github_id
              FROM employees
-             WHERE github_id = $1`,
+             WHERE github_id = $1
+             AND is_active = TRUE`,
       [githubId]
     );
 

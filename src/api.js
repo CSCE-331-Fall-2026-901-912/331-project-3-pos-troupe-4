@@ -295,11 +295,13 @@ export async function sendAIMessage(message) {
   });
 }
 
+/*
 export async function sendReadyNotification(orderId) {
-  return apiFetch(`/orders/${orderId}/ready-notification`, {
-    method: 'POST'
-  });
+    return apiFetch(`/orders/${orderId}/ready-notification`, {
+        method: 'POST'
+    });
 }
+    */
 
 // Beyond Feature 1: Order Status & SMS Notifications (PB-15)
 export async function getOrderStatus(orderId) {

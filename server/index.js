@@ -91,7 +91,7 @@ passport.deserializeUser(async (employeeId, done) => {
 
 app.use(express.json());
 
- 
+ /*
 // Send email / SMS when an order is ready (Audrey's text notifications + Email)
 app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
     try {
@@ -99,7 +99,7 @@ app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
 
         // Retrieve the order and customer notification information
         const result = await pool.query(
-            `SELECT order_id, customer_name, customer_email, email_consent, customer_phone, sms_consent
+            `SELECT order_id, customer_phone, sms_consent
              FROM order_history
              WHERE order_id = $1`,
             [orderId]
@@ -112,67 +112,44 @@ app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
         }
 
         const order = result.rows[0];
-        let smsSent = false;
-        let emailSent = false;
-        let smsSid = null;
 
-        const tasks = [];
-
-        // 1. Audrey's Twilio SMS Notification
-        if (order.customer_phone && order.sms_consent === true) {
-            tasks.push(
-                sendSMS(order.customer_phone, 'sms_order_confirmation')
-                    .then((message) => {
-                        if (message?.sid && message.status !== 'failed' && message.status !== 'skipped') {
-                            smsSid = message.sid;
-                            smsSent = true;
-                            console.log(`Ready SMS notification sent for order ${order.order_id}. SID: ${smsSid}`);
-                        }
-                    })
-                    .catch((smsErr) => {
-                        console.error('Failed to send ready SMS notification:', smsErr.message);
-                    })
-            );
+        if (!order.customer_phone) {
+            return res.status(400).json({
+                error: 'This order does not have a phone number.'
+            });
         }
 
-        // 2. Branded HTML Email Notification
-        if (order.customer_email && order.email_consent !== false) {
-            const readyMessage = `Troupe 04 Boba: Order #${order.order_id} is READY for pickup at the front counter! Enjoy! 🎉`;
-            tasks.push(
-                sendOrderEmail({
-                    to: order.customer_email,
-                    customerName: order.customer_name,
-                    orderId: order.order_id,
-                    status: 'Ready',
-                    message: readyMessage
-                })
-                    .then((res) => {
-                        if (res?.success) emailSent = true;
-                    })
-                    .catch((emailErr) => {
-                        console.error('Failed to send ready email notification:', emailErr.message);
-                    })
-            );
+        if (order.sms_consent !== true) {
+            return res.status(403).json({
+                error: 'Customer has not consented to SMS notifications.'
+            });
         }
 
-        // Run both concurrently so SMS delay never blocks email delivery
-        await Promise.allSettled(tasks);
+        // Send using approved Twilio template
+        const message = await sendSMS(
+            order.customer_phone,
+            'sms_order_confirmation'
+        );
+
+        console.log(
+            `Ready notification sent for order ${order.order_id}. SID: ${message.sid}`
+        );
 
         return res.status(200).json({
             success: true,
-            message: 'Ready notification processed successfully.',
-            smsSent,
-            emailSent,
-            sid: smsSid
+            message: 'Ready notification sent successfully.',
+            sid: message.sid
         });
 
     } catch (error) {
         console.error('Failed to send ready notification:', error);
+
         return res.status(500).json({
             error: 'Failed to send ready notification.'
         });
     }
 });
+*/
 
 // Demo login for TA testing
 app.post('/api/auth/demo', async (req, res, next) => {
@@ -498,7 +475,7 @@ app.put('/api/employees/:employeeId', requireManager, async (req, res) => {
     }
 });
 
-// GET all items TODO- should this be auth protected?
+// GET all items
 app.get('/api/items', requireManager, async (req, res) => {
     try {
         const data = await Model.getItems();
@@ -976,6 +953,8 @@ app.get('/api/orders/:orderId/status', async (req, res) => {
   }
 });
 
+//TODO
+
 // PUT update order status and trigger SMS notifications (PB-15)
 app.put('/api/orders/:orderId/status', async (req, res) => {
   try {
@@ -991,7 +970,11 @@ app.put('/api/orders/:orderId/status', async (req, res) => {
     // Dispatch live status notifications in parallel
     const statusTasks = [];
 
-    if (updated.customer_email && updated.email_consent !== false) {
+    if (
+        status === 'Ready' &&
+        updated.customer_email &&
+        updated.email_consent !== false
+    ) {
       statusTasks.push(
         sendOrderEmail({
           to: updated.customer_email,

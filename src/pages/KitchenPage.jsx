@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getOrderHistory, getOrderProducts, getOrderAddIns, sendReadyNotification, updateOrderStatus } from '../api.js';
+import { getOrderHistory, getOrderProducts, getOrderAddIns, updateOrderStatus } from '../api.js';
 import KitchenCard from '../components/KitchenCard.jsx';
 import EmptyCard from '../components/EmptyCard.jsx';
 import '../page-styles/kitchen-styles.css';
@@ -42,6 +42,7 @@ export default function KitchenPage() {
     }
 
     // Send notification only when the order becomes Ready (Audrey's implementation)
+    /*
     if (next === 'Ready') {
       try {
         await sendReadyNotification(orderId);
@@ -49,7 +50,7 @@ export default function KitchenPage() {
       } catch (error) {
         console.error('Failed to send ready notification:', error);
       }
-    }
+    }*/
   }
 
   async function revertStatus(orderId) {
