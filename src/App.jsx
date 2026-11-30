@@ -81,20 +81,12 @@ export default function App() {
 
             <Route
                 path="/order"
-                element={
-                    <KioskWithAssistant>
-                        <CustomerOrderPage />
-                    </KioskWithAssistant>
-                }
+                element={<CustomerOrderPage />}
             />
 
             <Route
                 path="/customer"
-                element={
-                    <KioskWithAssistant>
-                        <CustomerOrderPage />
-                    </KioskWithAssistant>
-                }
+                element={<CustomerOrderPage />}
             />
 
             <Route

@@ -9,6 +9,7 @@ import CustomerProfileModal from './CustomerProfileModal';
 import OrderNotificationSystem from './OrderNotificationSystem';
 import DrinkRecommendationModal from '../Recommendation/DrinkRecommendationModal';
 import RecommendationFeedbackCard from '../Recommendation/RecommendationFeedbackCard';
+import AIAssistant from '../Kiosk/AIAssistant/AIAssistant';
 import './CustomerOrderView.css';
 
 export default function CustomerOrderView({ isMobile = false, isSimulated = false }) {
@@ -293,35 +294,12 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
           </section>
         ) : (
           <>
-            {/* Promo Banner with Recommendation Engine Trigger */}
+            {/* Promo Banner */}
             <section className="customer-promo-banner">
               <div className="promo-text-wrap">
                 <span className="promo-pill">⚡ Order Ahead Online</span>
                 <h2>Skip the Line &amp; Pick Up Fast</h2>
                 <p>Customize sweetness, ice, and premium toppings with instant counter pickup.</p>
-                <button
-                  type="button"
-                  className="promo-find-drink-btn"
-                  onClick={() => setIsRecommendationModalOpen(true)}
-                  style={{
-                    marginTop: '12px',
-                    background: '#2e6f5e',
-                    color: '#ffffff',
-                    border: '1.5px solid #a7c957',
-                    borderRadius: '12px',
-                    padding: '8px 16px',
-                    fontSize: '0.88rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    boxShadow: '0 3px 10px rgba(46, 111, 94, 0.2)'
-                  }}
-                >
-                  <span>✨ Find Me a Drink Assistant</span>
-                  <span style={{ fontSize: '0.72rem', background: '#d9f0e1', color: '#2e6f5e', padding: '2px 7px', borderRadius: '999px', fontWeight: 800 }}>AI Match</span>
-                </button>
               </div>
             </section>
 
@@ -545,6 +523,13 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
         menuItems={menuItems}
         onSelectRecommendedDrink={handleSelectRecommendedDrink}
         onDirectAddToCart={handleDirectAddToCart}
+      />
+
+      {/* AI Assistant Chat Bot */}
+      <AIAssistant
+        isSimulated={isSimulated}
+        isMobile={isMobile}
+        hasCartBar={isMobile && totalItemCount > 0 && !lastOrderPlaced}
       />
     </div>
   );
