@@ -154,43 +154,29 @@ export default function CustomizePanel({
         {/* Quantity */}
         <section className="customize-panel__section">
           <h4>Quantity</h4>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div className="customize-panel__qty-stepper">
-              <button
-                type="button"
-                className="btn btn--outline"
-                style={{ width: '34px', height: '34px', padding: 0, fontWeight: 700, fontSize: '1.1rem' }}
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                disabled={quantity <= 1}
-              >
-                −
-              </button>
-              <span className="customize-panel__qty-val">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                className="btn btn--outline"
-                style={{ width: '34px', height: '34px', padding: 0, fontWeight: 700, fontSize: '1.1rem' }}
-                onClick={() => setQuantity((q) => q + 1)}
-              >
-                +
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: '6px' }}>
-              {[1, 2, 3, 5].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  className={`chip ${quantity === preset ? 'chip--selected' : ''}`}
-                  style={{ minHeight: '34px', padding: '0.35rem 0.75rem' }}
-                  onClick={() => setQuantity(preset)}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
+          <div className="customize-panel__qty-stepper">
+            <button
+              type="button"
+              className="btn btn--outline"
+              style={{ width: '38px', height: '38px', padding: 0, fontWeight: 700, fontSize: '1.25rem' }}
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1}
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <span className="customize-panel__qty-val">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              className="btn btn--outline"
+              style={{ width: '38px', height: '38px', padding: 0, fontWeight: 700, fontSize: '1.25rem' }}
+              onClick={() => setQuantity((q) => q + 1)}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
           </div>
         </section>
 
@@ -265,16 +251,17 @@ export default function CustomizePanel({
         <section className="customize-panel__section">
           <h4>Add-ins (+${ADDON_PRICE.toFixed(2)} each)</h4>
           <div className="customize-panel__grid">
-            {addable.map((item) => {
-              const selected = addOns.includes(item.name);
+            {addable.map((item, idx) => {
+              const itemName = typeof item === 'string' ? item : item?.name || `Add-in ${idx + 1}`;
+              const selected = addOns.includes(itemName);
               return (
                 <button
-                  key={item.name}
+                  key={itemName}
                   type="button"
                   className={`chip ${selected ? 'chip--on' : ''}`}
-                  onClick={() => toggle(addOns, setAddOns, item.name)}
+                  onClick={() => toggle(addOns, setAddOns, itemName)}
                 >
-                  {selected ? `✓ ${item.name}` : `+ ${item.name}`}
+                  {selected ? `✓ ${itemName}` : `+ ${itemName}`}
                 </button>
               );
             })}

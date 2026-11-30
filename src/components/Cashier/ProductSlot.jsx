@@ -46,13 +46,12 @@ export default function ProductSlot({ product, onSelect, OnSelect }) {
 						</div>
 					)}
 					<div className="product-slot__icon-wrap">
-						<DrinkIcon name={product.name} size={46} />
+						<DrinkIcon name={product.name} size={58} />
 					</div>
 					<div className="product-slot__info">
 						<div className={`product-slot__name ${nameClass}`}>{product.name}</div>
 						<span className="product-slot__price">${Number(product.price).toFixed(2)}</span>
 					</div>
-					<span className="product-slot__action-hint">+ Customize</span>
 				</>
 			)}
 		</button>
