@@ -5,10 +5,10 @@ const client = twilio(
     process.env.TWILIO_AUTH_TOKEN
 );
 
-async function sendSMS(to, templateName = 'sms_order_confirmation') {
+async function sendSMS(to, message) {
     try {
         const result = await client.messages.create({
-            body: templateName,
+            body: message,
             from: process.env.TWILIO_PHONE_NUMBER,
             to: to
         });

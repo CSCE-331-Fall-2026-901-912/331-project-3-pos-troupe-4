@@ -21,7 +21,7 @@ export default function KitchenPage() {
     }
   });
 
-  function advanceStatus(orderId) {
+  async function advanceStatus(orderId) {
     const current = orderStatuses[orderId] || 'In Queue';
     let next = 'Preparing';
     if (current === 'In Queue') next = 'Preparing';
@@ -38,7 +38,7 @@ export default function KitchenPage() {
     // Send SMS only when the order becomes Ready
     if (next === 'Ready') {
         try {
-            //await sendReadyNotification(orderId);
+            await sendReadyNotification(orderId);
             console.log(`Ready notification sent for order ${orderId}`);
         } catch (error) {
             console.error('Failed to send ready notification:', error);

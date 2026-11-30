@@ -2,7 +2,6 @@ const path = require('path');
 const fs = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
-
 const { requireAuth, requireManager } = require('./middleware/auth');
 
 const express = require('express');
@@ -91,34 +90,61 @@ passport.deserializeUser(async (employeeId, done) => {
 
 app.use(express.json());
 
-// TEMPORARY: Test Twilio SMS integration
-app.post('/api/test-sms', async (req, res) => {
+ 
+// Send SMS when an order is ready
+app.post('/api/orders/:orderId/ready-notification', async (req, res) => {
     try {
-        const { phone } = req.body;
+        const { orderId } = req.params;
 
-        if (!phone) {
-            return res.status(400).json({
-                error: 'Phone number is required.'
+        // Retrieve the order and customer notification information
+        const result = await pool.query(
+            `SELECT order_id, customer_phone, sms_consent
+             FROM order_history
+             WHERE order_id = $1`,
+            [orderId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: 'Order not found.'
             });
         }
 
-        const result = await sendSMS(
-            phone,
+        const order = result.rows[0];
+
+        if (!order.customer_phone) {
+            return res.status(400).json({
+                error: 'This order does not have a phone number.'
+            });
+        }
+
+        if (order.sms_consent !== true) {
+            return res.status(403).json({
+                error: 'Customer has not consented to SMS notifications.'
+            });
+        }
+
+        // Send using your approved Twilio template
+        const message = await sendSMS(
+            order.customer_phone,
             'sms_order_confirmation'
         );
 
-        res.json({
+        console.log(
+            `Ready notification sent for order ${order.order_id}. SID: ${message.sid}`
+        );
+
+        return res.status(200).json({
             success: true,
-            message: 'SMS sent successfully!',
-            sid: result.sid
+            message: 'Ready notification sent successfully.',
+            sid: message.sid
         });
 
     } catch (error) {
-        console.error('Test SMS failed:', error);
+        console.error('Failed to send ready notification:', error);
 
-        res.status(500).json({
-            error: 'Failed to send SMS.',
-            details: error.message
+        return res.status(500).json({
+            error: 'Failed to send ready notification.'
         });
     }
 });

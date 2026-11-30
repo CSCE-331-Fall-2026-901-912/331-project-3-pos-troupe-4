@@ -85,14 +85,7 @@ export default function CashierPage() {
 
       <aside className="cashier__order">
         <h3>Current Order</h3>
-        <label>
-          Customer:{' '}
-          <input
-            value={customerName}
-            placeholder="Guest"
-            onChange={(e) => setCustomerName(e.target.value)}
-          />
-        </label>
+        
 
         <div className="cashier__cart">
           {(!items || items.length === 0) ? (
