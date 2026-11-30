@@ -7,7 +7,7 @@ export function getDrinkBadges(name = '') {
 		badges.push({ label: '❄️ Seasonal', type: 'seasonal' });
 	}
 	if (/chai|coffee|creama|honey chai|honey tea|oolong|black milk/i.test(name)) {
-		badges.push({ label: '🔥 Hot Avail.', type: 'hot' });
+		badges.push({ label: '🔥 Hot', type: 'hot' });
 	}
 	if (/coffee|creama|chai/i.test(name)) {
 		badges.push({ label: '☕ Coffee', type: 'caffeine' });
@@ -24,6 +24,8 @@ export default function ProductSlot({ product, onSelect, OnSelect }) {
 	}
 
 	const badges = !isBlank ? getDrinkBadges(product.name) : [];
+	const nameLen = product?.name?.length || 0;
+	const nameClass = nameLen > 24 ? 'product-slot__name--xs' : nameLen > 18 ? 'product-slot__name--sm' : '';
 
 	return (
 		<button
@@ -44,10 +46,10 @@ export default function ProductSlot({ product, onSelect, OnSelect }) {
 						</div>
 					)}
 					<div className="product-slot__icon-wrap">
-						<DrinkIcon name={product.name} size={54} />
+						<DrinkIcon name={product.name} size={46} />
 					</div>
 					<div className="product-slot__info">
-						<span className="product-slot__name">{product.name}</span>
+						<div className={`product-slot__name ${nameClass}`}>{product.name}</div>
 						<span className="product-slot__price">${Number(product.price).toFixed(2)}</span>
 					</div>
 					<span className="product-slot__action-hint">+ Customize</span>

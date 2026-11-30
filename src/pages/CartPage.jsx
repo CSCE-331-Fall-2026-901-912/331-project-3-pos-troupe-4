@@ -277,9 +277,9 @@ export default function CartPage() {
                     fontSize: '0.82rem'
                   }}
                   onClick={() =>
-                    navigate('/cashier/customize', {
+                    navigate('/cashier', {
                       state: {
-                        product: {
+                        modifyProduct: {
                           name: item.productName,
                           price: unitPrice,
                           constituentItems: item.constituentItems || []
@@ -322,6 +322,7 @@ export default function CartPage() {
 
       {/* Reusable Customer Selection */}
       <CustomerCheckout
+        isCashier={true}
         onCustomerChange={(values) => {
           setCustomer(values);
           setError('');

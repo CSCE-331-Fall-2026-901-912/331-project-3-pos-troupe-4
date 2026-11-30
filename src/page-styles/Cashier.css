@@ -495,29 +495,132 @@
   gap: 0.75rem;
 }
 
-.chip {
-  min-height: 44px;
-  padding: 0.6rem 1rem;
+/* Customize Panel (left division in Cashier view) */
+.customize-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #ffffff;
   border: 1px solid var(--border, #E5ECE6);
-  border-radius: 8px;
-  background: var(--card-bg);
-  color: var(--font-color);
-  font-family: var(--font-family);
+  border-radius: 12px;
+  padding: 1.25rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.customize-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border, #E5ECE6);
+  flex-wrap: wrap;
+}
+
+.customize-panel__title-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.customize-panel__name {
+  margin: 0;
+  color: var(--primary-color, #2E6F5E);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.customize-panel__subprice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 0.85rem;
+  color: var(--font-muted, #64748b);
+}
+
+.customize-panel__unit-cost {
+  color: var(--primary-color, #2E6F5E);
+  font-weight: 700;
+}
+
+.customize-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.customize-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.customize-panel__section h4 {
+  margin: 0;
+  color: var(--font-color, #1e293b);
   font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.customize-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.customize-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.6rem;
+}
+
+.customize-panel__qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 3px 6px;
+}
+
+.customize-panel__qty-val {
+  font-size: 1.1rem;
+  font-weight: 800;
+  min-width: 28px;
+  text-align: center;
+  color: #1e293b;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: var(--font-family);
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   transition: all 0.15s ease-in-out;
   text-align: center;
 }
 
 .chip:hover {
   border-color: var(--primary-color, #2E6F5E);
-  background: var(--card-bg);
+  background: #f4f8f5;
+  color: #1e293b;
 }
 
 .chip--big {
-  min-height: 58px;
+  min-height: 52px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -525,23 +628,41 @@
 }
 
 .chip--on {
-  background: var(--accent-color, #D9F0E1);
-  border-color: var(--primary-color, #2E6F5E);
-  color: var(--primary-color, #2E6F5E);
+  background: var(--accent-color, #D9F0E1) !important;
+  border-color: var(--primary-color, #2E6F5E) !important;
+  color: var(--primary-color, #2E6F5E) !important;
+}
+
+.chip--on:hover {
+  background: #c3e8d0 !important;
+  border-color: #245749 !important;
+  color: #1b4338 !important;
 }
 
 .chip--off {
-  background: var(--error, #F4B6B6);
-  border-color: #f87171;
-  color: #7f1d1d;
+  background: #fee2e2 !important;
+  border-color: #f87171 !important;
+  color: #991b1b !important;
   text-decoration: line-through;
 }
 
+.chip--off:hover {
+  background: #fca5a5 !important;
+  border-color: #ef4444 !important;
+  color: #7f1d1d !important;
+}
+
 .chip--selected {
-  background: var(--secondary-color, #A7C957);
-  border-color: var(--primary-color, #2E6F5E);
-  color: #1F1F1F;
+  background: var(--secondary-color, #A7C957) !important;
+  border-color: #8dae41 !important;
+  color: #1F1F1F !important;
   box-shadow: 0 2px 6px rgba(46, 111, 94, 0.15);
+}
+
+.chip--selected:hover {
+  background: #95b84a !important;
+  border-color: #7a9c33 !important;
+  color: #1F1F1F !important;
 }
 
 .summary {

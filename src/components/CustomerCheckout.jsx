@@ -26,7 +26,8 @@ export default function CustomerCheckout({
     onCustomerChange,
     initialEmail = '',
     initialPhone = '',
-    initialName = ''
+    initialName = '',
+    isCashier = false
 }) {
     const hasInitialContact = Boolean(initialEmail || initialPhone);
     const [step, setStep] = useState(hasInitialContact ? 'contact' : 'choice');
@@ -165,8 +166,12 @@ export default function CustomerCheckout({
         <section className="customer-entry">
             {step === 'choice' && (
                 <>
-                    <h2>Welcome!</h2>
-                    <p>How would you like to receive your receipt & order updates?</p>
+                    <h2>{isCashier ? 'Customer Notifications' : 'Welcome!'}</h2>
+                    <p>
+                        {isCashier
+                            ? 'How would the customer like to receive their receipt & order updates?'
+                            : 'How would you like to receive your receipt & order updates?'}
+                    </p>
 
                     <div className="customer-entry__choices">
                         <button
@@ -174,8 +179,8 @@ export default function CustomerCheckout({
                             className="customer-entry__button customer-entry__button--primary"
                             onClick={() => setStep('contact')}
                         >
-                            <strong>Enter phone / email</strong>
-                            <small>Text updates, email receipts</small>
+                            <strong>{isCashier ? 'Enter customer phone / email' : 'Enter phone / email'}</strong>
+                            <small>{isCashier ? 'Text updates & email receipts' : 'Text updates, email receipts'}</small>
                         </button>
 
                         <button
@@ -184,7 +189,7 @@ export default function CustomerCheckout({
                             onClick={continueAsGuest}
                         >
                             <strong>Continue as guest</strong>
-                            <small>No account required</small>
+                            <small>{isCashier ? 'No contact recorded' : 'No account required'}</small>
                         </button>
                     </div>
                 </>
@@ -192,8 +197,12 @@ export default function CustomerCheckout({
 
             {step === 'contact' && (
                 <>
-                    <h2>Account & Notification Details</h2>
-                    <p>Enter phone for text updates, email for receipt, or both.</p>
+                    <h2>{isCashier ? 'Customer Notification Details' : 'Account & Notification Details'}</h2>
+                    <p>
+                        {isCashier
+                            ? 'Enter customer phone for text updates, email for digital receipt, or both.'
+                            : 'Enter phone for text updates, email for receipt, or both.'}
+                    </p>
 
                     <input
                         type="tel"
@@ -214,7 +223,7 @@ export default function CustomerCheckout({
                             setStatus('idle');
                             setMessage('');
                         }}
-                        placeholder="Email: you@example.com"
+                        placeholder="Email: customer@example.com"
                     />
 
                     <button
@@ -233,14 +242,14 @@ export default function CustomerCheckout({
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Your name"
+                            placeholder={isCashier ? 'Customer name' : 'Your name'}
                             maxLength={100}
                         />
                     )}
 
                     {status === 'existing' && (
                         <p className="customer-entry__welcome">
-                            Welcome back, {name}!
+                            {isCashier ? `Customer found: ${name}!` : `Welcome back, ${name}!`}
                         </p>
                     )}
 
@@ -251,7 +260,9 @@ export default function CustomerCheckout({
                                 checked={smsConsent}
                                 onChange={(e) => setSmsConsent(e.target.checked)}
                             />
-                            I agree to receive SMS text notifications
+                            {isCashier
+                                ? 'Customer agrees to receive SMS text notifications'
+                                : 'I agree to receive SMS text notifications'}
                         </label>
 
                         <label className="customer-email-consent" style={{ margin: '6px 0' }}>
@@ -260,7 +271,9 @@ export default function CustomerCheckout({
                                 checked={emailConsent}
                                 onChange={(e) => setEmailConsent(e.target.checked)}
                             />
-                            Email me live order updates & digital receipts
+                            {isCashier
+                                ? 'Email customer live order updates & digital receipts'
+                                : 'Email me live order updates & digital receipts'}
                         </label>
                     </div>
 
@@ -270,7 +283,7 @@ export default function CustomerCheckout({
                         style={{ marginTop: '12px' }}
                         onClick={continueWithAccount}
                     >
-                        Continue to checkout
+                        {isCashier ? 'Confirm customer details' : 'Continue to checkout'}
                     </button>
 
                     <button
@@ -291,12 +304,12 @@ export default function CustomerCheckout({
                 <div>
                     <h3>
                         {status === 'guest'
-                            ? 'Continuing as guest'
-                            : `Welcome, ${name || 'Friend'}!`}
+                            ? (isCashier ? 'Customer: Guest' : 'Continuing as guest')
+                            : (isCashier ? `Customer: ${name || 'Saved Customer'}` : `Welcome, ${name || 'Friend'}!`)}
                     </h3>
                     <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 10px' }}>
                         {status === 'guest'
-                            ? 'No phone or email saved'
+                            ? (isCashier ? 'No customer contact saved' : 'No phone or email saved')
                             : `Updates: ${[phone ? '📱 Texts' : null, email ? '✉️ Email' : null].filter(Boolean).join(' & ') || 'In-app tracker'}`}
                     </p>
                     <button

@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getMenuItems } from '../api';
 import ProductSlot from '../components/Cashier/ProductSlot';
+import CustomizePanel from '../components/Cashier/CustomizePanel';
 import { useCart } from '../components/Cashier/CartHandling';
 import '../page-styles/Cashier.css';
 import '../styles.css';
@@ -15,18 +16,42 @@ const CATEGORIES = [
   { id: 'hot', label: 'Hot Drinks', icon: '🔥' },
 ];
 
-export default function CashierPage() {
+export default function CashierPage({ initialCustomizing = null }) {
   const [menu, setMenu] = useState([]);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const navigate = useNavigate();
   const location = useLocation();
   const [placedOrderId, setPlacedOrderId] = useState(location.state?.orderId || null);
+
+  const [customizing, setCustomizing] = useState(() => {
+    if (initialCustomizing) return initialCustomizing;
+    if (location.state?.modifyProduct) {
+      return {
+        product: location.state.modifyProduct,
+        editIndex: location.state.editIndex,
+        existingItem: location.state.existingItem,
+      };
+    }
+    if (location.state?.product) {
+      return {
+        product: location.state.product,
+        editIndex: location.state.editIndex,
+        existingItem: location.state.existingItem,
+        defaultHot: location.state.defaultHot,
+      };
+    }
+    return null;
+  });
+
   const { items, updateQuantity, removeItem, clearCart, subtotal, tax, total } = useCart();
 
   useEffect(() => {
     if (location.state?.orderId) {
       setPlacedOrderId(location.state.orderId);
+      window.history.replaceState({}, document.title);
+    }
+    if (location.state?.modifyProduct || location.state?.product) {
       window.history.replaceState({}, document.title);
     }
   }, [location.state]);
@@ -70,11 +95,11 @@ export default function CashierPage() {
   }, [menu, search, activeCategory]);
 
   function handleSelect(product) {
-    navigate('/cashier/customize', {
-      state: {
-        product: product,
-        defaultHot: activeCategory === 'hot'
-      }
+    setCustomizing({
+      product,
+      defaultHot: activeCategory === 'hot',
+      editIndex: null,
+      existingItem: null,
     });
   }
 
@@ -86,12 +111,11 @@ export default function CashierPage() {
       price: item.unitPrice || ((item.itemTotal || 0) / qty),
       constituentItems: item.constituentItems || [],
     };
-    navigate('/cashier/customize', {
-      state: {
-        product: product,
-        editIndex: index,
-        existingItem: item,
-      },
+    setCustomizing({
+      product,
+      editIndex: index,
+      existingItem: item,
+      defaultHot: item.temperature === 'Hot' || (item.ice && item.ice.includes('Hot')),
     });
   }
 
@@ -105,42 +129,54 @@ export default function CashierPage() {
           </div>
         )}
 
-        <div className="cashier__header-controls">
-          <input
-            className="cashier__search"
-            placeholder="🔍 Search drinks (e.g. Taro, Chai, Berry)..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+        {customizing ? (
+          <CustomizePanel
+            product={customizing.product}
+            editIndex={customizing.editIndex}
+            existingItem={customizing.existingItem}
+            defaultHot={customizing.defaultHot}
+            onDone={() => setCustomizing(null)}
           />
+        ) : (
+          <>
+            <div className="cashier__header-controls">
+              <input
+                className="cashier__search"
+                placeholder="🔍 Search drinks (e.g. Taro, Chai, Berry)..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
 
-          <nav className="cashier__tabs" aria-label="Menu categories">
-            {CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`cashier__tab ${isActive ? 'cashier__tab--active' : ''}`}
-                  onClick={() => setActiveCategory(cat.id)}
-                >
-                  <span className="cashier__tab-icon">{cat.icon}</span>
-                  <span className="cashier__tab-label">{cat.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="cashier__grid">
-          {filteredProducts.map((product) => (
-            <ProductSlot key={product.name} product={product} onSelect={handleSelect} />
-          ))}
-          {filteredProducts.length === 0 && (
-            <div className="cashier__empty-grid">
-              <p>No drinks found matching &ldquo;{search}&rdquo; in this category.</p>
+              <nav className="cashier__tabs" aria-label="Menu categories">
+                {CATEGORIES.map((cat) => {
+                  const isActive = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`cashier__tab ${isActive ? 'cashier__tab--active' : ''}`}
+                      onClick={() => setActiveCategory(cat.id)}
+                    >
+                      <span className="cashier__tab-icon">{cat.icon}</span>
+                      <span className="cashier__tab-label">{cat.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
-          )}
-        </div>
+
+            <div className="cashier__grid">
+              {filteredProducts.map((product) => (
+                <ProductSlot key={product.name} product={product} onSelect={handleSelect} />
+              ))}
+              {filteredProducts.length === 0 && (
+                <div className="cashier__empty-grid">
+                  <p>No drinks found matching &ldquo;{search}&rdquo; in this category.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </section>
 
       <aside className="cashier__order">
