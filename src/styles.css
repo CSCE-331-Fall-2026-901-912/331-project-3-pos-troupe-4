@@ -228,3 +228,37 @@ html.high-contrast .btn--green {
 #main:focus{
   outline: none;
 }
+
+/*Simple View*/
+html.simple-view .kiosk-search-wrap,
+html.simple-view .kiosk-sort-wrap,
+html.simple-view .kiosk-card-action{
+  display: none;
+}
+
+html.simple-view .menu-grid{
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+html.simple-view .option-grid,
+html.simple-view .custom__row,
+html.simple-view .custom__grid{
+  gap: 1.25rem;
+}
+
+html.simple-view .btn,
+html.simple-view .kiosk-button,
+html.simple-view .option-button,
+html.simple-view .chip,
+html.simple-view .checkout-button,
+html.simple-view .kisok-tab{
+  min-height: 3.5rem;
+  font-size: 1.1rem;
+}
+
+html.simple-view .cashier__cart-btn,
+html.simple-view .cashier__card-remove-btn{
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}

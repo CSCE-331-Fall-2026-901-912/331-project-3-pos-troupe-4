@@ -235,8 +235,6 @@ html.high-contrast .app-header__view-btn.active {
   border: 2px solid var(--primary-color);
 }
 /*Google translate button*/
-
-
 body{
   top: 0 !important;
 }
@@ -253,6 +251,19 @@ body{
   border: 1px solid var(--border);
   border-radius: 6px;
   cursor: pointer;
+}
+
+/* Simple view */
+
+html.simple-view .app-header__translate select{
+  min-height: 3.5rem;
+  padding: 0.6rem 1rem;
+  font-size: 1.4rem;
+  border-width: 3px;
+}
+
+html.simple-view .app-header__translate select option{
+  font-size: 1.4rem;
 }
 
 @media (max-width: 720px) {

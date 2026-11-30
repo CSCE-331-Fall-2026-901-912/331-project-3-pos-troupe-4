@@ -62,6 +62,21 @@ export default function AppHeader() {
     setIsHighContrastOn((prev) => !prev);
   }
 
+
+  const [isSimpleViewOn, setIsSimpleViewOn] = useState(
+    () => localStorage.getItem('simpleView') == 'true'
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('simple-view', isSimpleViewOn);
+    if(isSimpleViewOn)
+      setTextSizePercent((prev) => Math.max(prev, 130));
+    try{
+      localStorage.setItem('simpleView', isSimpleViewOn);
+      }
+    catch{}
+  }),[isSimpleViewOn];
+
   const pathname = location.pathname;
   const isPortal = pathname === '/';
 
@@ -195,6 +210,16 @@ export default function AppHeader() {
           >
             <span aria-hidden="true">🌓</span>
             <span>High Contrast</span>
+          </button>
+
+          <button
+            type = "button"
+            className = {`app-header__btn app-header__btn--contrast ${isSimpleViewOn ? 'app-header_btn--active' : ''}`}
+            onClick={() => setIsSimpleViewOn((prev) => !prev)}
+            aria-pressed = {isSimpleViewOn}
+            title="Toggle Simple View"
+          >
+            <span>Simple View</span>
           </button>
 
         <div id = "google_translate_element" className="app-header__translate"></div>
