@@ -27,7 +27,7 @@
 
 /* Header & Nav */
 .manager-header {
-  background: white;
+  background: var(--card-bg);
   border-radius: 10px;
   padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
@@ -61,7 +61,7 @@
 
 .manager-nav {
   display: flex;
-  background: white;
+  background: var(--card-bg);
   border-radius: 10px;
   border: 1px solid var(--border, #E5ECE6);
   margin-bottom: 1.25rem;
@@ -78,7 +78,7 @@
   border-radius: 6px;
   font-size: 0.92rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--font-color);
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease-in-out;
@@ -91,7 +91,7 @@
 
 .nav-tab-btn.active {
   background: var(--primary-color, #2E6F5E);
-  color: white;
+  color: var(--background-color);
   box-shadow: 0 2px 4px rgba(46, 111, 94, 0.2);
 }
 
@@ -104,17 +104,17 @@
 
 .nav-tab-btn.hub-link:hover {
   background: var(--primary-color, #2E6F5E);
-  color: white;
+  color: var(--background-color);
 }
 
 /* Card Containers */
 .manager-card {
-  background: white;
+  background: var(--card-bg);
   border-radius: 8px;
   padding: 1.5rem;
   margin-bottom: 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
 }
 
 .card-title-row {
@@ -124,12 +124,12 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.75rem;
 }
 
 .card-title-row h2 {
-  color: #1e293b;
+  color: var(--font-color);
   font-size: 1.25rem;
   margin: 0;
   font-weight: 700;
@@ -141,7 +141,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
-  background: #f8fafc;
+  background: var(--background-color);
   padding: 0.75rem 1rem;
   border-radius: 6px;
   border: 1px solid #e2e8f0;
@@ -151,16 +151,16 @@
 .controls-bar label {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--font-color);
 }
 
 .form-input, .date-input, .select-input {
   padding: 0.45rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   border-radius: 5px;
   font-size: 0.9rem;
-  background: white;
-  color: #1e293b;
+  background: var(--card-bg);
+  color: var(--font-color);
   outline: none;
   transition: border-color 0.15s;
 }
@@ -172,7 +172,7 @@
 
 .btn-primary {
   background: var(--primary-color, #2E6F5E);
-  color: white;
+  color: var(--background-color);
   border: none;
   padding: 0.48rem 1rem;
   border-radius: 6px;
@@ -187,9 +187,9 @@
 }
 
 .btn-secondary {
-  background: #e2e8f0;
-  color: #334155;
-  border: 1px solid #cbd5e1;
+  background: var(--card-bg);
+  color: var(--font-color);
+  border: 1px solid var(--border-strong);
   padding: 0.48rem 0.9rem;
   border-radius: 5px;
   font-size: 0.9rem;
@@ -199,7 +199,7 @@
 }
 
 .btn-secondary:hover {
-  background: #cbd5e1;
+  background: var(--accent-color);
 }
 
 .btn-accent {
@@ -256,7 +256,7 @@
 }
 
 .kpi-card {
-  background: #fbfdfc;
+  background: var(--card-bg);
   border: 1px solid var(--border, #E5ECE6);
   border-radius: 8px;
   padding: 1.25rem;
@@ -278,7 +278,7 @@
 .kpi-title {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--font-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 0.4rem;
@@ -287,13 +287,13 @@
 .kpi-value {
   font-size: 1.8rem;
   font-weight: 800;
-  color: #1e293b;
+  color: var(--font-color);
 }
 
 /* Charts */
 .chart-container {
-  background: #fafafa;
-  border: 1px solid #e2e8f0;
+  background: var(--background-color);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
@@ -302,7 +302,7 @@
 .chart-header {
   font-weight: 700;
   font-size: 1.05rem;
-  color: #334155;
+  color: var(--font-color);
   margin-bottom: 0.75rem;
 }
 
@@ -315,7 +315,7 @@
 .manager-table-wrapper {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -328,7 +328,7 @@
 .manager-table td {
   text-align: left;
   padding: 0.65rem 0.85rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   font-size: 0.92rem;
 }
 
@@ -346,12 +346,12 @@
 }
 
 .manager-table tbody tr:hover {
-  background-color: #f8fafc;
+  background-color: var(--accent-color);
 }
 
 .manager-table tbody tr.selected-row {
-  background-color: #eff6ff !important;
-  outline: 2px solid #3b82f6;
+  background-color: var(--accent-color) !important;
+  outline: 2px solid var(--primary-color);
   outline-offset: -2px;
 }
 
@@ -369,8 +369,8 @@
 }
 
 .panel-form {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--background-color);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 1rem;
   margin-top: 1rem;
@@ -431,7 +431,7 @@
 }
 
 .modal-dialog {
-  background: white;
+  background: var(--card-bg);
   border-radius: 10px;
   width: 100%;
   max-width: 650px;
@@ -444,7 +444,7 @@
 
 .modal-header {
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -453,7 +453,7 @@
 .modal-header h3 {
   margin: 0;
   font-size: 1.2rem;
-  color: #1e293b;
+  color: var(--font-color);
 }
 
 .modal-body {
@@ -465,8 +465,8 @@
 
 .modal-footer {
   padding: 1rem 1.5rem;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid var(--border);
+  background: var(--background-color);
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
@@ -479,8 +479,8 @@
   max-height: 220px;
   overflow-y: auto;
   padding: 0.5rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--background-color);
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -488,9 +488,9 @@
   padding: 0.4rem 0.8rem;
   border-radius: 6px;
   font-size: 0.88rem;
-  border: 1px solid #cbd5e1;
-  background: white;
-  color: #334155;
+  border: 1px solid var(--border-strong);
+  background: var(--card-bg);
+  color: var(--font-color);
   cursor: pointer;
   transition: all 0.12s;
 }
@@ -507,17 +507,32 @@
   border: none;
   font-size: 1.5rem;
   line-height: 1;
-  color: #94a3b8;
+  color: var(--font-muted);
   cursor: pointer;
 }
 
 .close-btn:hover {
-  color: #1e293b;
+  color: var(--font-color);
 }
 
 .manager-footer {
   text-align: center;
-  color: #94a3b8;
+  color: var(--font-muted);
   font-size: 0.85rem;
   margin-top: 1.5rem;
+}
+
+html.high-contrast .kpi-card.purple,
+html.high-contrast .kpi-card.blue,
+html.high-contrast .kpi-card.green {
+  background: var(--card-bg);
+  border-color: var(--border);
+}
+
+html.high-contrast .btn-success,
+html.high-contrast .btn-accent,
+html.high-contrast .chip-btn.selected {
+  background: #00ffff;
+  color: #000000;
+  border: 2px solid #ffffff;
 }
