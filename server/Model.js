@@ -484,18 +484,41 @@ async function placeOrder(order) {
   try {
     await client.query('BEGIN');
 
+        
     // Default invalid/guest employee IDs to 0
     const employeeId = order.employeeId < 0 ? 0 : order.employeeId;
     const customerName = order.customerName || 'Guest';
 
+    // Optional customer information
+    const customerId =
+      order.customerId == null || order.customerId === ''
+        ? null
+        : Number(order.customerId);
+
+    if (customerId !== null && (!Number.isInteger(customerId) || customerId <= 0)) {
+      throw new Error('Invalid customer ID.');
+    }
+
+    const customerPhone = order.customerPhone || null;
+    const smsConsent = order.smsConsent === true && !!customerPhone;
+
     // A. Insert order history record
     const orderResult = await client.query(
       `INSERT INTO order_history
-                (employee_id, total_price, customer_name, date_time)
-             VALUES ($1, $2, $3, CURRENT_TIMESTAMP)
-             RETURNING order_id`,
-      [employeeId, order.totalPrice, customerName]
+          (employee_id, total_price, customer_name, date_time,
+          customer_id, customer_phone, sms_consent)
+      VALUES ($1, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6)
+      RETURNING order_id`,
+      [
+        employeeId,
+        order.totalPrice,
+        customerName,
+        customerId,
+        customerPhone,
+        smsConsent
+      ]
     );
+
 
     const orderId = orderResult.rows[0].order_id;
 
@@ -771,6 +794,66 @@ async function getOrderHistory(startDate, endDate, limit = 50) {
     }
 }
 
+
+/* CUSTOMER FUNCTIONS */
+
+// Find a customer using their phone number
+async function getCustomerByPhone(phone) {
+  if (!phone || typeof phone !== 'string') {
+    return null;
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT customer_id, customer_name, phone_number
+       FROM customers
+       WHERE phone_number = $1`,
+      [phone]
+    );
+
+    return result.rows[0] || null;
+
+  } catch (err) {
+    console.error('Error fetching customer by phone:', err);
+    throw err;
+  }
+}
+
+// Find an existing customer or create a new one
+async function createOrFindCustomer(customerName, phone) {
+  if (
+    !customerName || typeof customerName !== 'string' ||
+    !phone || typeof phone !== 'string'
+  ) {
+    throw new Error('Customer name and phone number are required.');
+  }
+
+  const name = customerName.trim();
+  const normalizedPhone = phone.trim();
+
+  if (!name || !normalizedPhone) {
+    throw new Error('Customer name and phone number cannot be empty.');
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO customers (customer_name, phone_number)
+       VALUES ($1, $2)
+       ON CONFLICT (phone_number)
+       DO UPDATE SET phone_number = EXCLUDED.phone_number
+       RETURNING customer_id, customer_name, phone_number`,
+      [name, normalizedPhone]
+    );
+
+    return result.rows[0];
+
+  } catch (err) {
+    console.error('Error creating or finding customer:', err);
+    throw err;
+  }
+}
+
+
 //BY FUNCTION
 
 async function getManagerData() {
@@ -803,28 +886,30 @@ module.exports = {
   getOrderHistory,
   getOrderProducts,
   getOrderAddIns,
-    getEmployees,
-    getEmployeeByGithubId,
-    getEmployeeById,
-    getItems,
-    getXReport,
-    getInventoryUsage,
-    getOrderHistory,
+  getEmployees,
+  getEmployeeByGithubId,
+  getEmployeeById,
+  getItems,
+  getXReport,
+  getInventoryUsage,
+  getOrderHistory,
+  getCustomerByPhone,
+  createOrFindCustomer,
 
-    // Setters
-    addEmployee,
-    updateEmployee,
-    removeEmployee,
-    addProduct,
-    updateProductPrice,
-    removeProduct,
-    addItem,
-    removeItem,
-    addInventoryItem,
-    updateInventoryStock,
-    addProductWithItems,
-    setProductConstituentItems,
-    placeOrder,
+  // Setters
+  addEmployee,
+  updateEmployee,
+  removeEmployee,
+  addProduct,
+  updateProductPrice,
+  removeProduct,
+  addItem,
+  removeItem,
+  addInventoryItem,
+  updateInventoryStock,
+  addProductWithItems,
+  setProductConstituentItems,
+  placeOrder,
 
   // Screen-level data
   getManagerData

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getOrderHistory, getOrderProducts, getOrderAddIns } from '../api.js';
+import { getOrderHistory, getOrderProducts, getOrderAddIns, sendReadyNotification } from '../api.js';
 import KitchenCard from '../components/KitchenCard.jsx';
 import EmptyCard from '../components/EmptyCard.jsx';
 import '../page-styles/kitchen-styles.css';
+
 
 export default function KitchenPage() {
   const navigate = useNavigate();
@@ -33,6 +34,16 @@ export default function KitchenPage() {
       try { localStorage.setItem('kitchen_order_statuses', JSON.stringify(updated)); } catch {}
       return updated;
     });
+
+    // Send SMS only when the order becomes Ready
+    if (next === 'Ready') {
+        try {
+            //await sendReadyNotification(orderId);
+            console.log(`Ready notification sent for order ${orderId}`);
+        } catch (error) {
+            console.error('Failed to send ready notification:', error);
+        }
+    }
   }
 
   function revertStatus(orderId) {

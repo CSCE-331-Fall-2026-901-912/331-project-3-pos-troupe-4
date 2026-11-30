@@ -268,3 +268,13 @@ export async function sendAIMessage(message) {
     })
   });
 }
+
+export async function sendReadyNotification(orderId) {
+    return apiFetch(`/orders/${orderId}/ready-notification`, {
+        method: 'POST'
+    });
+}
+
+export async function name(params) {
+  
+}

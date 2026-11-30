@@ -9,6 +9,7 @@ const express = require('express');
 const pool = require('./db');
 const Model = require('./Model');
 const { askGemini } = require('./ai');
+const { sendSMS } = require('./twilio');
 
 const session = require('express-session');
 const passport = require('passport');
@@ -90,6 +91,37 @@ passport.deserializeUser(async (employeeId, done) => {
 
 app.use(express.json());
 
+// TEMPORARY: Test Twilio SMS integration
+app.post('/api/test-sms', async (req, res) => {
+    try {
+        const { phone } = req.body;
+
+        if (!phone) {
+            return res.status(400).json({
+                error: 'Phone number is required.'
+            });
+        }
+
+        const result = await sendSMS(
+            phone,
+            'sms_order_confirmation'
+        );
+
+        res.json({
+            success: true,
+            message: 'SMS sent successfully!',
+            sid: result.sid
+        });
+
+    } catch (error) {
+        console.error('Test SMS failed:', error);
+
+        res.status(500).json({
+            error: 'Failed to send SMS.',
+            details: error.message
+        });
+    }
+});
 
 // Demo login for TA testing
 app.post('/api/auth/demo', async (req, res, next) => {
@@ -718,6 +750,100 @@ app.get('/api/customer/orders', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch customer orders' });
   }
 });
+
+
+// Look up an existing customer by phone number
+app.post('/api/customer/lookup', async (req, res) => {
+    try {
+        const { phone } = req.body;
+
+        if (!phone || typeof phone !== 'string') {
+            return res.status(400).json({
+                success: false,
+                error: 'A phone number is required.'
+            });
+        }
+
+        const normalizedPhone = phone.trim();
+
+        // Require E.164 format (example: +13252060738)
+        if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Please provide a valid phone number.'
+            });
+        }
+
+        const customer = await Model.getCustomerByPhone(normalizedPhone);
+
+        return res.json({
+            success: true,
+            customer
+        });
+
+    } catch (err) {
+        console.error('Customer lookup error:', err);
+        return res.status(500).json({
+            success: false,
+            error: 'Unable to look up customer.'
+        });
+    }
+});
+
+
+// Create a customer account or return the existing account
+app.post('/api/customer', async (req, res) => {
+    try {
+        const { customerName, phone } = req.body;
+
+        if (
+            !customerName ||
+            typeof customerName !== 'string' ||
+            !phone ||
+            typeof phone !== 'string'
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: 'Customer name and phone number are required.'
+            });
+        }
+
+        const normalizedName = customerName.trim();
+        const normalizedPhone = phone.trim();
+
+        if (!normalizedName || normalizedName.length > 100) {
+            return res.status(400).json({
+                success: false,
+                error: 'Customer name must be between 1 and 100 characters.'
+            });
+        }
+
+        if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Please provide a valid phone number.'
+            });
+        }
+
+        const customer = await Model.createOrFindCustomer(
+            normalizedName,
+            normalizedPhone
+        );
+
+        return res.status(200).json({
+            success: true,
+            customer
+        });
+
+    } catch (err) {
+        console.error('Customer creation error:', err);
+        return res.status(500).json({
+            success: false,
+            error: 'Unable to create customer account.'
+        });
+    }
+});
+
 
 // AI Personal Assistant
 app.post('/api/chat', async (req, res) => {
