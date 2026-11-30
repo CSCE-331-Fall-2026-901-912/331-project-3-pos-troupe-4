@@ -488,9 +488,6 @@ async function placeOrder(order) {
     // Default invalid/guest employee IDs to 0
     const employeeId = order.employeeId < 0 ? 0 : order.employeeId;
     const customerName = order.customerName || 'Guest';
-    const customerPhone = order.customerPhone ? String(order.customerPhone).trim() : null;
-    const smsConsent = order.smsConsent !== undefined ? Boolean(order.smsConsent) : (customerPhone ? true : false);
-    const orderStatus = order.orderStatus || 'In Queue';
 
     // Optional customer information
     const customerId =
@@ -502,7 +499,7 @@ async function placeOrder(order) {
       throw new Error('Invalid customer ID.');
     }
 
-    const customerPhone = order.customerPhone || null;
+    const customerPhone = order.customerPhone ? String(order.customerPhone).trim() : null;
     const smsConsent = order.smsConsent === true && !!customerPhone;
     const orderStatus = order.orderStatus || 'In Queue';
 
