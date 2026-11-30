@@ -989,11 +989,11 @@ app.put('/api/orders/:orderId/status', async (req, res) => {
       });
     }
 
-    // Also dispatch SMS if customer provided phone and consented
-    if (updated.customer_phone && updated.sms_consent === true && (status === 'Ready' || status === 'Brewing')) {
+    // Dispatch SMS when order is Ready (Audrey's approved Twilio template)
+    if (updated.customer_phone && updated.sms_consent === true && status === 'Ready') {
       sendSMS(
         updated.customer_phone,
-        status === 'Ready' ? 'sms_order_confirmation' : (updated.notification?.message || `Order #${orderId} is now ${status}`)
+        'sms_order_confirmation'
       ).catch((smsErr) => {
         console.warn('Status SMS dispatch notice:', smsErr.message);
       });

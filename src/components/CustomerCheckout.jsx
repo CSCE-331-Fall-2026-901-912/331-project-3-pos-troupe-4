@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { handlePhoneLookup, handleCustomerLookup } from '../api';
 import './CustomerCheckout.css';
 
@@ -22,13 +22,19 @@ function normalizePhoneNumber(phone) {
     return null;
 }
 
-export default function CustomerCheckout({ onCustomerChange }) {
-    const [step, setStep] = useState('choice');
-    const [phone, setPhone] = useState('');
-    const [email, setEmail] = useState('');
-    const [name, setName] = useState('');
+export default function CustomerCheckout({
+    onCustomerChange,
+    initialEmail = '',
+    initialPhone = '',
+    initialName = ''
+}) {
+    const hasInitialContact = Boolean(initialEmail || initialPhone);
+    const [step, setStep] = useState(hasInitialContact ? 'contact' : 'choice');
+    const [phone, setPhone] = useState(initialPhone || '');
+    const [email, setEmail] = useState(initialEmail || '');
+    const [name, setName] = useState(initialName || '');
     const [customerId, setCustomerId] = useState(null);
-    const [status, setStatus] = useState('idle');
+    const [status, setStatus] = useState(hasInitialContact ? 'existing' : 'idle');
     const [smsConsent, setSmsConsent] = useState(true);
     const [emailConsent, setEmailConsent] = useState(true);
     const [message, setMessage] = useState('');
@@ -37,6 +43,24 @@ export default function CustomerCheckout({ onCustomerChange }) {
     function updateParent(values) {
         onCustomerChange?.(values);
     }
+
+    // Automatically sync contact info to parent whenever user modifies fields
+    useEffect(() => {
+        if (step === 'contact') {
+            const normalizedPhone = normalizePhoneNumber(phone);
+            const cleanEmail = email.trim();
+            const cleanName = name.trim();
+            updateParent({
+                customerName: cleanName || 'Guest',
+                customerId,
+                customerPhone: normalizedPhone || (phone.trim() ? phone.trim() : null),
+                customerEmail: cleanEmail || null,
+                smsConsent: Boolean(smsConsent && (normalizedPhone || phone.trim())),
+                emailConsent: Boolean(emailConsent && cleanEmail),
+                customerStatus: status === 'idle' ? 'new' : status
+            });
+        }
+    }, [step, phone, email, name, customerId, status, smsConsent, emailConsent]);
 
     function continueAsGuest() {
         setStatus('guest');

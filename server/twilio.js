@@ -23,12 +23,9 @@ async function sendSMS(to, message) {
             return { sid: 'twilio-no-from-number', status: 'skipped' };
         }
 
-        const bodyContent = message === 'sms_order_confirmation'
-            ? 'Troupe 04 Boba: Your order is READY for pickup at the front counter! Enjoy! 🎉'
-            : (message || 'Troupe 04 Boba: Order status updated.');
-
+        // Send exact approved template message (e.g. 'sms_order_confirmation')
         const result = await client.messages.create({
-            body: bodyContent,
+            body: message,
             from: fromNumber,
             to: to
         });

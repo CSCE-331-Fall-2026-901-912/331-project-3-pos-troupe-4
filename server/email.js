@@ -6,8 +6,10 @@ let testAccount = null;
 async function getTransporter() {
   if (cachedTransporter) return cachedTransporter;
 
-  const emailUser = process.env.EMAIL_USER || process.env.GMAIL_USER || process.env.SMTP_USER;
-  const emailPass = process.env.EMAIL_PASS || process.env.GMAIL_PASS || process.env.SMTP_PASS;
+  const rawEmailUser = process.env.EMAIL_USER || process.env.GMAIL_USER || process.env.SMTP_USER || 'altruisticleafjuice@gmail.com';
+  const emailUser = rawEmailUser ? rawEmailUser.trim() : '';
+  const rawEmailPass = process.env.EMAIL_PASS || process.env.GMAIL_PASS || process.env.SMTP_PASS || 'ojjj nhzt bxkz rika';
+  const emailPass = rawEmailPass ? rawEmailPass.replace(/\s+/g, '') : '';
   const smtpHost = process.env.SMTP_HOST;
   const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587;
 
@@ -58,7 +60,8 @@ async function sendOrderEmail({ to, customerName, orderId, status, message }) {
     const transporter = await getTransporter();
     if (!transporter) return null;
 
-    const fromAddress = process.env.EMAIL_FROM || process.env.EMAIL_USER || '"Troupe 04 Boba" <orders@troupe04boba.com>';
+    const senderUser = (process.env.EMAIL_USER || 'altruisticleafjuice@gmail.com').trim();
+    const fromAddress = process.env.EMAIL_FROM || `"Troupe 04 Boba" <${senderUser}>`;
     const subject = `Troupe 04 Boba: Order #${orderId} — ${status || 'Update'}`;
 
     const htmlContent = `
