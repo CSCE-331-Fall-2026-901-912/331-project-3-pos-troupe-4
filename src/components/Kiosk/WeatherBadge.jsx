@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getWeather } from '../../api';
-import { WeatherIcon} from './WeatherIcon';
+import WeatherIcon from './WeatherIcon';
 
 const REFRESH_MS = 60 * 60 * 1000;
 

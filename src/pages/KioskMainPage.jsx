@@ -8,6 +8,7 @@ import CheckoutScreen from '../components/Kiosk/KioskCheckout';
 import DrinkIcon from '../components/Kiosk/DrinkIcon';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import RecommendationQuiz from '../components/Kiosk/RecommendationQuiz';
+import WeatherIcon from '../components/Kiosk/WeatherIcon';
 
 export default function KioskPage() {
   const navigate = useNavigate();
