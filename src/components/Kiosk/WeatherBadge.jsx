@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getWeather } from '../../api';
+import { WeatherIcon} from './WeatherIcon';
 
 const REFRESH_MS = 60 * 60 * 1000;
 
@@ -30,6 +31,7 @@ export default function WeatherBadge() {
 
     return (
         <div className="kiosk-weather">
+            <WeatherIcon code={weather.weatherCode} size={24} className="kiosk-weather-icon"/>
             <span className="kiosk-weather-condition">{weather.condition}</span>
             <span className="kiosk-weather-temps">
                 H {Math.round(weather.high)}° · L {Math.round(weather.low)}°
