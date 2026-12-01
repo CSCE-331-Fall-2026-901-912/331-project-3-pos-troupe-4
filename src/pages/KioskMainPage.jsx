@@ -7,6 +7,7 @@ import CustomizationScreen from '../components/Kiosk/KioskCustomization';
 import CheckoutScreen from '../components/Kiosk/KioskCheckout';
 import DrinkIcon from '../components/Kiosk/DrinkIcon';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
+import RecommendationQuiz from '../components/Kiosk/RecommendationQuiz';
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ export default function KioskPage() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState(null);
+  const [showQuiz, setShowQuiz] = useState(false);
 
   // Sorting & Filtering state
   const [category, setCategory] = useState('all');
@@ -147,6 +149,20 @@ export default function KioskPage() {
     );
   }
 
+  if (showQuiz) {
+    return (
+      <RecommendationQuiz
+        menuItems={menuItems}
+        onCancel={() => setShowQuiz(false)}
+        onSelect={(item, customization) => {
+          setSelectedItem(item);
+          setInitialCustomization(customization);
+          setShowQuiz(false);
+        }}
+      />
+    );
+  }
+
   if (showCheckout) {
     return (
       <CheckoutScreen
@@ -180,6 +196,10 @@ export default function KioskPage() {
         </div>
 
         <WeatherBadge />
+
+        <button className='kiosk-quiz-btn' onClick={() => setShowQuiz(true)}>
+            Not sure what to get? Take the drink quiz
+        </button>
 
         {/* Search & Sort / Filter Bar */}
         <div className="kiosk-controls">
