@@ -195,11 +195,6 @@ export default function KioskPage() {
           <h1>Build your drink.</h1>
           <p>Choose an item to get started.</p>
         </div>
-        <div style={{ display: 'flex', gap: 16 }}>
-          {[0, 2, 3, 45, 53, 63, 73, 95].map((code) => (
-              <WeatherIcon key={code} code={code} size={48} />
-          ))}
-        </div>
         <WeatherBadge />
 
         <button className='kiosk-quiz-btn' onClick={() => setShowQuiz(true)}>

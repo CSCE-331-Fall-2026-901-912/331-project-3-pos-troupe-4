@@ -46,6 +46,7 @@ async function fetchFromProvider() {
         high: daily.temperature_2m_max[0],
         low: daily.temperature_2m_min[0],
         rainChance: daily.precipitation_probability_max[0],
+        weatherCode: daily.weather_code[0],
         condition: describeWeatherCode(daily.weather_code[0]),
     };
 }
