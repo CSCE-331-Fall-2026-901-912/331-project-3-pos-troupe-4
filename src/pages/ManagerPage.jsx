@@ -167,7 +167,7 @@ function SvgBarChart({
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="600"
-                    fill="#334155"
+                    fill="var(--font-color)"
                   >
                     {val}
                   </text>
@@ -179,7 +179,7 @@ function SvgBarChart({
                   textAnchor={slantLabels ? 'end' : 'middle'}
                   fontSize="11"
                   fontWeight="500"
-                  fill="#475569"
+                  fill="var(--font-color)"
                 >
                   <title>{labelRaw}</title>
                   {labelDisplay}
@@ -546,7 +546,7 @@ export default function ManagerPage() {
               fontWeight: '600',
               fontSize: '0.92rem',
               backgroundColor: statusMessage.type === 'error' ? '#fee2e2' : '#dcfce7',
-              color: statusMessage.type === 'error' ? 'var(--danger-text)' : '#166534',
+              color: statusMessage.type === 'error' ? 'var(--danger-text)' : 'var(--success-text)',
               border: statusMessage.type === 'error' ? '1px solid #f87171' : '1px solid #86efac'
             }}
           >
@@ -972,7 +972,7 @@ export default function ManagerPage() {
 
               {/* Add New Inventory Item Section */}
               <form onSubmit={handleAddInventoryItem} className="panel-form" style={{ marginTop: '1rem', background: 'var(--card-bg)', borderColor: 'var(--border)' }}>
-                <div style={{ fontWeight: 700, color: '#166534' }}>
+                <div style={{ fontWeight: 700, color: 'var(--success-text)' }}>
                   + Add New Inventory Supply / Ingredient
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -1001,7 +1001,7 @@ export default function ManagerPage() {
                     onChange={(e) => setNewInvForm({ ...newInvForm, cost: e.target.value })}
                     style={{ width: '110px' }}
                   />
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.88rem', color: '#334155' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.88rem', color: 'var(--font-color)' }}>
                     <input
                       type="checkbox"
                       checked={newInvForm.isAddable}
@@ -1066,7 +1066,7 @@ export default function ManagerPage() {
 
               {/* Edit Selected Employee Form */}
               <form onSubmit={handleUpdateEmployee} className="panel-form">
-                <div style={{ fontWeight: 600, color: '#334155' }}>
+                <div style={{ fontWeight: 600, color: 'var(--font-color)' }}>
                   Edit Selected Employee: {selectedEmp.id ? `#${selectedEmp.id}` : '(Click row above)'}
                 </div>
                 <input
@@ -1114,7 +1114,7 @@ export default function ManagerPage() {
 
               {/* Add New Employee */}
               <form onSubmit={handleAddEmployee} className="panel-form" style={{ marginTop: '1rem', background: 'var(--background-color)' }}>
-                <div style={{ fontWeight: 600, color: '#334155' }}>+ Add New Employee</div>
+                <div style={{ fontWeight: 600, color: 'var(--font-color)' }}>+ Add New Employee</div>
                 <input
                   type="text"
                   placeholder="New employee name"
@@ -1185,7 +1185,7 @@ export default function ManagerPage() {
 
               {/* Edit Selected Product Form */}
               <form onSubmit={handleUpdateProductPrice} className="panel-form">
-                <div style={{ fontWeight: 600, color: '#334155' }}>
+                <div style={{ fontWeight: 600, color: 'var(--font-color)' }}>
                   Selected Product: {selectedProd.name || '(Click drink above)'}
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
@@ -1195,7 +1195,7 @@ export default function ManagerPage() {
                     value={selectedProd.name}
                     readOnly
                     placeholder="product_name"
-                    style={{ background: '#f1f5f9', fontWeight: 600, flex: 1 }}
+                    style={{ background: 'var(--card-bg)', fontWeight: 600, flex: 1 }}
                   />
                   <input
                     type="number"
@@ -1247,8 +1247,8 @@ export default function ManagerPage() {
               </form>
 
               {/* Add New Product & Add Seasonal Item Section */}
-              <div className="panel-form" style={{ marginTop: '1rem', background: '#f8fafc' }}>
-                <div style={{ fontWeight: 600, color: '#334155' }}>+ Add New Product</div>
+              <div className="panel-form" style={{ marginTop: '1rem', background: 'var(--background-color)' }}>
+                <div style={{ fontWeight: 600, color: 'var(--font-color)' }}>+ Add New Product</div>
                 <form onSubmit={handleAddProduct} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   <input
                     type="text"
@@ -1384,7 +1384,7 @@ export default function ManagerPage() {
 
                 <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>
                   Selected Ingredients ({modalSelectedItems.length}):{' '}
-                  <span style={{ color: modalSelectedItems.length > 0 ? 'var(--success-text)' : '#dc2626' }}>
+                  <span style={{ color: modalSelectedItems.length > 0 ? 'var(--success-text)' : 'var(--danger-text)' }}>
                     {modalSelectedItems.length > 0 ? modalSelectedItems.join(', ') : 'None selected'}
                   </span>
                 </div>
@@ -1470,7 +1470,7 @@ export default function ManagerPage() {
 
                 <div style={{ fontSize: '0.88rem', fontWeight: 600 }}>
                   Selected Ingredients ({seasonalItems.length}):{' '}
-                  <span style={{ color: seasonalItems.length > 0 ? '#059669' : '#dc2626' }}>
+                  <span style={{ color: seasonalItems.length > 0 ? '#059669' : 'var(--danger-text)' }}>
                     {seasonalItems.length > 0 ? seasonalItems.join(', ') : 'None selected'}
                   </span>
                 </div>
