@@ -206,15 +206,14 @@ html.high-contrast .phone-home-pill {
 }
 
 html.high-contrast .custom-modal-drink-info h2,
-.custom-section-sub,
-.custom-modal-base-price,
-.footer-price-label,
-.cart-header-title-wrap h2,
-.totals-row,
-.profile-subtitle,
-.profile-field-group label {
-
-  color: #ffff00 !important;
+html.high-contrast .custom-section-sub,
+html.high-contrast .custom-modal-base-price,
+html.high-contrast .footer-price-label,
+html.high-contrast .cart-header-title-wrap h2,
+html.high-contrast .totals-row,
+html.high-contrast .profile-subtitle,
+html.high-contrast .profile-field-group label {
+    color: #ffff00 !important;
 }
 
 
