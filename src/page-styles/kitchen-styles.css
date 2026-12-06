@@ -36,7 +36,7 @@ body {
 
 /* Regular card */
 .component {
-  background-color: #ffffff;
+  background-color:var(--card-bg);
 }
 
 .component:hover {
@@ -235,7 +235,7 @@ body {
 .kitchen-card-addins {
   margin-top: 8px;
   padding: 6px 10px;
-  background: #f5f9f6;
+  background: var(--card-bg);
   border: 1px dashed var(--secondary-color, #A7C957);
   border-radius: 6px;
 }
@@ -257,14 +257,14 @@ body {
 .addin-item {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #1b5e20;
+  color: var(--primary-color);
   padding: 2px 0;
 }
 
 .btn-kitchen-undo {
-  background: #ffffff !important;
-  color: #1e293b !important;
-  border: 1px solid #cbd5e1 !important;
+  background:var(--card-bg) !important;
+  color: var(--font-color) !important;
+  border: 1px solid var(--border-strong) !important;
   padding: 6px 14px;
   border-radius: 6px;
   cursor: pointer;
@@ -274,9 +274,9 @@ body {
 }
 
 .btn-kitchen-undo:hover:not(:disabled) {
-  background: #f1f5f9 !important;
-  color: #000000 !important;
-  border-color: #94a3b8 !important;
+  background: var(--accent-color) !important;
+  color: var(--font-color) !important;
+  border-color: var(--primary-color) !important;
 }
 
 .btn-kitchen-undo:disabled {
