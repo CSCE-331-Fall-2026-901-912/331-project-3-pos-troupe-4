@@ -12,7 +12,9 @@ const LANGUAGES = [
 
 export default function AppHeader() {
   const location = useLocation();
+  const isKiosk = location.pathname.startsWith('/kiosk');
   const navigate = useNavigate();
+
   const [textSizePercent, setTextSizePercent] = useState(
     () => (localStorage.getItem('simpleView') == 'true' ? 130 : 100)
   );
@@ -63,12 +65,12 @@ export default function AppHeader() {
   });
 
   useEffect(() => {
-    document.documentElement.classList.toggle('simple-view', isSimpleViewOn);
+    document.documentElement.classList.toggle('simple-view', isSimpleViewOn && isKiosk);
     try{
       localStorage.setItem('simpleView', isSimpleViewOn);
       }
     catch{}
-  }),[isSimpleViewOn];
+  }),[isSimpleViewOn, isKiosk];
 
   function makeTextBigger() {
     if (textSizePercent < 175) {
@@ -240,10 +242,12 @@ export default function AppHeader() {
             <span>High Contrast</span>
           </button>
 
+          {isKiosk && (
           <button
             type = "button"
-            className = {`app-header__btn app-header__btn--contrast ${isSimpleViewOn ? 'app-header_btn--active' : ''}`}
+            className = {`app-header__btn app-header__btn--contrast ${isSimpleViewOn ? 'app-header__btn--active' : ''}`}
             onClick={() => {
+
               setTextSizePercent(isSimpleViewOn ? 100 : Math.max(textSizePercent, 130));
               setIsSimpleViewOn((prev) => !prev);
           
@@ -253,8 +257,8 @@ export default function AppHeader() {
           >
             <span>Simple View</span>
           </button>
-
-          {isSimpleViewOn &&(
+          )}
+          {isKiosk && isSimpleViewOn && (
             <div className = "app-header__lang-group" role = "group" aria-label = "Choose language" translate = "no">
               {LANGUAGES.map(({code,label}) => (
                 <button
@@ -271,7 +275,7 @@ export default function AppHeader() {
           )}
 
         <div id = "google_translate_element" className="app-header__translate"
-              style = {{ display: isSimpleViewOn ? 'none' : undefined}}
+              style = {{ display: isKiosk && isSimpleViewOn ? 'none' : undefined}}
         ></div>
 
         </div>
