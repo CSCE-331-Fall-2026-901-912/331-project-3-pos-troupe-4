@@ -204,3 +204,14 @@ html.high-contrast .phone-home-pill {
   background: #ffff00 !important;
   opacity: 1 !important;
 }
+
+html.high-contrast .custom-modal-drink-info h2,
+.custom-section-sub,
+.custom-modal-base-price,
+.footer-price-label,
+.cart-header-title-wrap h2,
+.totals-row{
+  color: #ffff00 !important;
+}
+
+
