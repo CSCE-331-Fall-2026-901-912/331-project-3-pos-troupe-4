@@ -210,7 +210,10 @@ html.high-contrast .custom-modal-drink-info h2,
 .custom-modal-base-price,
 .footer-price-label,
 .cart-header-title-wrap h2,
-.totals-row{
+.totals-row,
+.profile-subtitle,
+.profile-field-group label {
+
   color: #ffff00 !important;
 }
 
