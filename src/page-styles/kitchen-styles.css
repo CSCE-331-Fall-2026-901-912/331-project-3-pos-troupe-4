@@ -194,7 +194,7 @@ body {
 /* Kitchen Add-ins & Status Badges */
 .kitchen-customer-name {
   font-size: 0.85rem;
-  color: #556658;
+  color: var(--font-muted);
   display: block;
   margin-top: 2px;
 }
