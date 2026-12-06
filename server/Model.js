@@ -17,7 +17,7 @@ async function getMenuItems() {
   try {
     //get menu items
     const productResult = await pool.query(
-      'SELECT Product_Name, Price FROM Products ORDER BY Product_Name ASC'
+      'SELECT Product_Name, Price FROM Products WHERE is_active = TRUE ORDER BY Product_Name ASC'
     );
 
     const products = productResult.rows.map(rows => ({
@@ -247,22 +247,20 @@ async function addProduct(productName, price) {
   }
 }
 
+
 async function removeProduct(productName) {
   try {
-    await pool.query(
-      `DELETE FROM products_items
-            WHERE product_name = $1`,
+    const result = await pool.query(
+      `UPDATE products
+       SET is_active = FALSE
+       WHERE product_name = $1
+       AND is_active = TRUE`,
       [productName]
     );
 
-    const result = await pool.query(
-      `DELETE FROM products
-            WHERE product_name = $1`,
-      [productName]
-    );
     return result.rowCount > 0;
   } catch (err) {
-    console.error('Error removing product: ', err);
+    console.error('Error removing product:', err);
     throw err;
   }
 }
