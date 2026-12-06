@@ -296,6 +296,10 @@ html.simple-view .checkout-modify{
   border-radius: 8px;
 }
 
+::placeholder{
+  color: var(--font-muted);
+  opacity: 1;
+}
 
 
 

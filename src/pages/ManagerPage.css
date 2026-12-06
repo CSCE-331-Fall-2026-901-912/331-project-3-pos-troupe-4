@@ -535,3 +535,13 @@ html.high-contrast .chip-btn.selected {
   color: #000000;
   border: 2px solid #ffffff;
 }
+
+html.high-contrast .btn-danger{
+  background: var(--card-bg);
+  color: var(--danger-text);
+  border: 2px solid var(--danger-text);
+}
+
+html.high-contrast input[type = "checkbox"]{
+  accent-color: var(--primary-color);
+}
