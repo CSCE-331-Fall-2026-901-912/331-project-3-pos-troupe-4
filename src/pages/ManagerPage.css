@@ -140,7 +140,6 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
   background: var(--background-color);
   padding: 0.75rem 1rem;
   border-radius: 6px;
@@ -219,7 +218,7 @@
 
 .btn-danger {
   background: #fee2e2;
-  color: #991b1b;
+  color: var(--danger-text);
   border: 1px solid #fca5a5;
   padding: 0.48rem 0.9rem;
   border-radius: 5px;
@@ -244,7 +243,7 @@
 }
 
 .btn-success:hover {
-  background: #059669;
+  background: var(--success-text);
 }
 
 /* Summary Cards (KPIs) */
@@ -397,12 +396,12 @@
 
 .badge-low {
   background: #fee2e2;
-  color: #991b1b;
+  color: var(--danger-text);
 }
 
 .badge-ok {
   background: #dcfce7;
-  color: #166534;
+  color: var(--success-text);
 }
 
 .badge-manager {
@@ -411,8 +410,8 @@
 }
 
 .badge-employee {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--card-bg);
+  color: var(--font-color);
 }
 
 /* Modal Overlay */
@@ -498,7 +497,7 @@
 .chip-btn.selected {
   background: #10b981;
   color: white;
-  border-color: #059669;
+  border-color: var(--success-text);
   font-weight: 600;
 }
 
