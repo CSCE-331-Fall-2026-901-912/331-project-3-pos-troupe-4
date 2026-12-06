@@ -25,7 +25,7 @@
 
 .product-slot:hover {
 	border-color: var(--primary-color, #2E6F5E);
-	background-color: #fafdfb;
+	background-color: var(--card-bg);
 	box-shadow: 0 6px 16px rgba(46, 111, 94, 0.14);
 	transform: translateY(-2px);
 }
@@ -114,7 +114,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: #1e293b;
+	color: var(--font-color);
 	overflow: hidden;
 	word-break: break-word;
 	padding: 0 0.15rem;
