@@ -2,7 +2,7 @@
     max-width: 100%;
     margin: 1rem 0 1.25rem;
     padding: 1.25rem;
-    background: #ffffff;
+    background: var(--card-bg);
     border: 1px solid var(--border, #E5ECE6);
     border-radius: var(--radius-lg, 12px);
     text-align: left;
@@ -44,10 +44,10 @@
     gap: 3px;
     min-height: 58px;
     padding: 0.75rem 1rem;
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
+    background: var(--card-bg);
+    border: 1.5px solid var(--font-muted);
     border-radius: 9px;
-    color: #1e293b;
+    color: var(--font-color);
     cursor: pointer;
     transition: all 0.15s ease-in-out;
     text-align: left;
@@ -58,7 +58,7 @@
 
 .customer-choice-card:hover {
     border-color: var(--primary-color, #2E6F5E);
-    background: #f8fafc;
+    background: var(--card-bg);
 }
 
 .customer-choice-card--active {
@@ -70,7 +70,7 @@
 .customer-choice-card__title {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--font-color);
     line-height: 1.2;
 }
 
@@ -103,8 +103,8 @@
     flex-direction: column;
     gap: 0.85rem;
     padding: 1rem 1.1rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
     border-radius: 10px;
     animation: fadeInForm 0.2s ease-in-out;
 }
@@ -129,7 +129,7 @@
 .checkout-field__label {
     font-size: 0.82rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--font-color);
 }
 
 .checkout-field__row {
@@ -142,12 +142,12 @@
     width: 100%;
     box-sizing: border-box;
     padding: 0.6rem 0.8rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--font-muted);
     border-radius: 7px;
     font-size: 0.9rem;
     font-family: inherit;
-    color: #1e293b;
-    background: #ffffff;
+    color: var(--font-muted);
+    background: var(--card-bg);
     transition: all 0.15s ease;
 }
 
@@ -196,7 +196,7 @@
     align-items: center;
     gap: 9px;
     font-size: 0.82rem;
-    color: #334155;
+    color: var(--font-color);
     cursor: pointer;
     user-select: none;
     text-align: left;
