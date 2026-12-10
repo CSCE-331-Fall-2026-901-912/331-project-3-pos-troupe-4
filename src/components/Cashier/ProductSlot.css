@@ -83,6 +83,18 @@
 	border: 1px solid #fed7aa;
 }
 
+.product-slot__badge--food {
+	background: #fef3c7;
+	color: #92400e;
+	border: 1px solid #fde68a;
+}
+
+.product-slot__badge--water {
+	background: #e0f2fe;
+	color: #0369a1;
+	border: 1px solid #bae6fd;
+}
+
 .product-slot__icon-wrap {
 	display: flex;
 	align-items: center;

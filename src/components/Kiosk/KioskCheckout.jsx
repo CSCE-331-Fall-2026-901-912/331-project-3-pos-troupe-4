@@ -2,7 +2,7 @@ import { useState } from "react";
 import { placeOrder } from "../../api";
 import { useKioskCart } from "./KioskCartHandling";
 import CustomerCheckout from "../CustomerCheckout";
-import { expandCartItemsForOrder } from "../../utils/drinkCategories";
+import { expandCartItemsForOrder, isNonCustomizable } from "../../utils/drinkCategories";
 import "../../page-styles/KioskMainPage.css";
 
 const KIOSK_EMPLOYEE_ID = 0;
@@ -108,7 +108,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
 
     return (
         <main className="checkout-container">
-            <h2>Your order</h2>
+            <h2>Review Your Order Before Paying</h2>
 
             
 
@@ -119,6 +119,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                     {items.map((item, index) => {
                         const qty = item.quantity || 1;
                         const unitPrice = Number(item.unitPrice) || ((Number(item.itemTotal) || 0) / qty);
+                        const nonCust = item.nonCustomizable || isNonCustomizable(item.productName);
                         return (
                         <li key={index} className="checkout-item">
                             <div className="checkout-item-detail">
@@ -126,9 +127,11 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                                     {qty > 1 ? `${qty}x ` : ''}{item.productName}
                                 </span>
 
-                                <span className="checkout-mod">
-                                    {item.size || 'Regular'}{item.temperature ? ` • ${item.temperature}` : ''}
-                                </span>
+                                {!nonCust && (
+                                    <span className="checkout-mod">
+                                        {item.size || 'Regular'}{item.temperature ? ` • ${item.temperature}` : ''}
+                                    </span>
+                                )}
 
                                 {(item.removed || []).map((name) => (
                                     <span
@@ -201,7 +204,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                                     </button>
                                 </div>
 
-                                {onModify && (
+                                {!nonCust && onModify && (
                                     <button
                                         type="button"
                                         className="btn btn--outline checkout-modify"

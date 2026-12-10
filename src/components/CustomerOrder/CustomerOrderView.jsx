@@ -14,8 +14,9 @@ import {
   matchesDrinkCategory,
   MENU_CATEGORIES,
   getDrinkBadges,
-  ADDON_PRICE,
   LARGE_SIZE_SURCHARGE,
+  isNonCustomizable,
+  buildNonCustomizableCartItem,
 } from '../../utils/drinkCategories';
 import './CustomerOrderView.css';
 
@@ -48,6 +49,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isRecommendationModalOpen, setIsRecommendationModalOpen] = useState(false);
   const [lastQuizTraits, setLastQuizTraits] = useState(null);
+  const [quickToast, setQuickToast] = useState('');
 
   // Order Confirmed State (persisted across page switches/kitchen view)
   const [lastOrderPlaced, setLastOrderPlaced] = useState(() => {
@@ -133,6 +135,12 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
   }, [menuItems, activeCategory, searchQuery, sortBy, profile.favorites]);
 
   function handleStartCustomize(drinkItem) {
+    if (isNonCustomizable(drinkItem?.name)) {
+      addItem(buildNonCustomizableCartItem(drinkItem));
+      setQuickToast(`Added ${drinkItem.name} to your bag`);
+      setTimeout(() => setQuickToast(''), 2500);
+      return;
+    }
     setCustomizingItem(drinkItem);
     setInitialCustomData(null);
     setEditingCartIndex(null);
@@ -426,6 +434,33 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
               </div>
             </div>
 
+            {/* Live Ordered Already Banner (Desktop & Mobile) */}
+            {items.length > 0 && (
+              <div className="customer-ordered-already-bar" role="region" aria-label="Items already in your order">
+                <div className="ordered-already-info">
+                  <strong>Your Order So Far ({totalItemCount} {totalItemCount === 1 ? 'item' : 'items'} · ${subtotal.toFixed(2)}):</strong>{' '}
+                  <span className="ordered-already-items">
+                    {items
+                      .map((it) => `${(it.quantity || 1) > 1 ? `${it.quantity}x ` : ''}${it.productName}`)
+                      .join(' • ')}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="ordered-already-btn"
+                  onClick={() => setIsCartOpen(true)}
+                >
+                  Review &amp; Pay →
+                </button>
+              </div>
+            )}
+
+            {quickToast && (
+              <div className="customer-quick-toast" role="status">
+                ✓ {quickToast}
+              </div>
+            )}
+
             {/* Menu Grid */}
             {loading ? (
               <div className="customer-loading-grid">
@@ -440,6 +475,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
                 {filteredMenu.map((drink) => {
                   const isFav = profile.favorites?.includes(drink.name);
                   const badges = getDrinkBadges(drink.name);
+                  const nonCust = isNonCustomizable(drink.name);
                   return (
                     <article key={drink.id || drink.name} className="drink-card">
                       {badges.length > 0 && (
@@ -478,7 +514,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
                         className="drink-card-add-btn"
                         onClick={() => handleStartCustomize(drink)}
                       >
-                        Customize &amp; Add
+                        {nonCust ? 'Add to Bag' : 'Customize & Add'}
                       </button>
                     </article>
                   );

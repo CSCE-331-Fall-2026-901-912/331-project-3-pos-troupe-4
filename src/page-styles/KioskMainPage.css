@@ -948,3 +948,53 @@
     border-top: 1px solid #e5e7eb;
     line-height: 1.4;
 }
+
+.kiosk-card-badge--food {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.kiosk-card-badge--water {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+.option-button--disabled,
+.option-button:disabled {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #94a3b8 !important;
+    text-decoration: line-through;
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.kiosk-quick-toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1200;
+    background: var(--primary-color, #2E6F5E);
+    color: #ffffff;
+    padding: 0.65rem 1.25rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.order-bar__items-preview {
+    font-size: 0.88rem;
+    color: var(--font-color, #1e293b);
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 0.35rem 0.75rem;
+    max-width: 520px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

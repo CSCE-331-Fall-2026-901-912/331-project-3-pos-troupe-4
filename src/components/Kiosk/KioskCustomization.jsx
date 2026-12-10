@@ -35,7 +35,13 @@ export default function CustomizationScreen({
   const [temperature, setTemperature] = useState(isSlushy ? 'Cold' : initialTemp);
   const [removed, setRemoved] = useState(initialCustomization?.removed || []);
   const [addIns, setAddIns] = useState((initialCustomization?.addOns || []).map(labelOf));
-  const [ice, setIce] = useState(normalizeIce(initialCustomization?.ice, 'Regular Ice'));
+  const [ice, setIce] = useState(() => {
+    const norm = normalizeIce(initialCustomization?.ice, 'Regular Ice');
+    if (isSlushy && (norm === 'No Ice' || norm === 'Less Ice' || norm === 'Hot (No Ice)')) {
+      return 'Regular Ice';
+    }
+    return norm;
+  });
   const [sugar, setSugar] = useState(normalizeSugar(initialCustomization?.sugar, 'Regular Sugar'));
 
   useEffect(() => {
@@ -182,15 +188,28 @@ export default function CustomizationScreen({
       <section>
         <h3>Temperature</h3>
         {isSlushy ? (
-          <div className="option-grid">
-            <button
-              type="button"
-              className="option-button selected"
-              onClick={() => setTemperature('Cold')}
-            >
-              Icy / Blended
-            </button>
-          </div>
+          <>
+            <div className="option-grid">
+              <button
+                type="button"
+                className="option-button selected"
+                onClick={() => setTemperature('Cold')}
+              >
+                Icy / Blended
+              </button>
+              <button
+                type="button"
+                className="option-button option-button--disabled"
+                disabled
+                title="Slushy drinks cannot be made hot"
+              >
+                Hot (Unavailable)
+              </button>
+            </div>
+            <p className="muted" style={{ margin: '0.35rem 0 0', fontSize: '0.9rem' }}>
+              Slushy and blended drinks cannot be prepared hot.
+            </p>
+          </>
         ) : (
           <div className="option-grid">
             <button
@@ -208,7 +227,7 @@ export default function CustomizationScreen({
               className={`option-button ${temperature === 'Hot' ? 'selected' : ''}`}
               onClick={() => {
                 setTemperature('Hot');
-                setIce('No Ice');
+                setIce('Hot (No Ice)');
               }}
             >
               Hot
@@ -220,23 +239,41 @@ export default function CustomizationScreen({
       {/* Ice Level */}
       <section>
         <h3>Ice Level</h3>
-        {temperature === 'Hot' ? (
-          <p className="muted" style={{ margin: '0.25rem 0', fontSize: '0.95rem' }}>
-            Hot drinks are prepared without ice.
-          </p>
-        ) : (
-          <div className="option-grid">
-            {ICE_OPTIONS.map((option) => (
+        <div className="option-grid">
+          {ICE_OPTIONS.map((option) => {
+            const disabledForHot = temperature === 'Hot';
+            const disabledForSlushy = isSlushy && (option === 'No Ice' || option === 'Less Ice');
+            const isDisabled = disabledForHot || disabledForSlushy;
+            const isSelected = !isDisabled && ice === option;
+            return (
               <button
                 key={option}
                 type="button"
-                className={`option-button ${ice === option ? 'selected' : ''}`}
-                onClick={() => setIce(option)}
+                className={`option-button ${isSelected ? 'selected' : ''} ${isDisabled ? 'option-button--disabled' : ''}`}
+                disabled={isDisabled}
+                onClick={() => !isDisabled && setIce(option)}
+                title={
+                  disabledForHot
+                    ? 'Hot drinks cannot have ice'
+                    : disabledForSlushy
+                      ? 'Slushy drinks require full crushed ice'
+                      : option
+                }
               >
                 {option}
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
+        {temperature === 'Hot' && (
+          <p className="muted" style={{ margin: '0.35rem 0 0', fontSize: '0.9rem' }}>
+            Hot drinks are prepared without ice.
+          </p>
+        )}
+        {isSlushy && (
+          <p className="muted" style={{ margin: '0.35rem 0 0', fontSize: '0.9rem' }}>
+            Blended slushy drinks cannot be made with No Ice or Less Ice.
+          </p>
         )}
       </section>
 

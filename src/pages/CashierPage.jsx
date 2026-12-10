@@ -5,7 +5,12 @@ import ProductSlot from '../components/Cashier/ProductSlot';
 import CustomizePanel from '../components/Cashier/CustomizePanel';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import { useCart } from '../components/Cashier/CartHandling';
-import { matchesDrinkCategory, MENU_CATEGORIES } from '../utils/drinkCategories';
+import {
+  matchesDrinkCategory,
+  MENU_CATEGORIES,
+  isNonCustomizable,
+  buildNonCustomizableCartItem,
+} from '../utils/drinkCategories';
 import '../page-styles/Cashier.css';
 import '../styles.css';
 
@@ -39,7 +44,7 @@ export default function CashierPage({ initialCustomizing = null }) {
     return null;
   });
 
-  const { items, updateQuantity, removeItem, clearCart, subtotal, tax, total } = useCart();
+  const { items, addItem, updateQuantity, removeItem, clearCart, subtotal, tax, total } = useCart();
 
   useEffect(() => {
     if (location.state?.orderId) {
@@ -76,6 +81,10 @@ export default function CashierPage({ initialCustomizing = null }) {
   }, [menu, search, activeCategory]);
 
   function handleSelect(product) {
+    if (isNonCustomizable(product?.name)) {
+      addItem(buildNonCustomizableCartItem(product));
+      return;
+    }
     setCustomizing({
       product,
       defaultHot: activeCategory === 'hot',
@@ -182,6 +191,7 @@ export default function CashierPage({ initialCustomizing = null }) {
               const unitPrice = item.unitPrice || ((item.itemTotal || 0) / qty);
               const isLarge = item.size === 'Large';
               const isHot = item.temperature === 'Hot' || (item.ice && item.ice.includes('Hot'));
+              const nonCust = item.nonCustomizable || isNonCustomizable(item.productName);
 
               return (
                 <div key={index} className="cashier__cart-item">
@@ -189,10 +199,12 @@ export default function CashierPage({ initialCustomizing = null }) {
                     <div className="cashier__cart-item-info">
                       <div className="cashier__cart-item-title-row">
                         <span className="cashier__cart-item-name">{item.productName}</span>
-                        <span className={`cashier__size-pill ${isLarge ? 'cashier__size-pill--large' : 'cashier__size-pill--regular'}`}>
-                          {isLarge ? 'Large (24oz)' : 'Regular (16oz)'}
-                        </span>
-                        {isHot && (
+                        {!nonCust && (
+                          <span className={`cashier__size-pill ${isLarge ? 'cashier__size-pill--large' : 'cashier__size-pill--regular'}`}>
+                            {isLarge ? 'Large (24oz)' : 'Regular (16oz)'}
+                          </span>
+                        )}
+                        {isHot && !nonCust && (
                           <span className="cashier__temp-pill">🔥 Hot</span>
                         )}
                       </div>
@@ -233,15 +245,17 @@ export default function CashierPage({ initialCustomizing = null }) {
                     </div>
 
                     <div className="cashier__cart-item-btns">
-                      <button
-                        type="button"
-                        className="cashier__cart-btn cashier__cart-btn--edit"
-                        onClick={() => handleModify(item, index)}
-                        title="Modify drink"
-                        aria-label={`Modify ${item.productName}`}
-                      >
-                        ✎
-                      </button>
+                      {!nonCust && (
+                        <button
+                          type="button"
+                          className="cashier__cart-btn cashier__cart-btn--edit"
+                          onClick={() => handleModify(item, index)}
+                          title="Modify drink"
+                          aria-label={`Modify ${item.productName}`}
+                        >
+                          ✎
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="cashier__cart-btn cashier__cart-btn--remove"

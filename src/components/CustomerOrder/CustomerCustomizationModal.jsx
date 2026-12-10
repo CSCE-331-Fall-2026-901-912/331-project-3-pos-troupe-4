@@ -35,7 +35,13 @@ export default function CustomerCustomizationModal({
   const [temperature, setTemperature] = useState(isSlushy ? 'Cold' : initialTemp);
   const [removed, setRemoved] = useState(initialData?.removed || []);
   const [selectedAddons, setSelectedAddons] = useState(initialData?.addOns || []);
-  const [ice, setIce] = useState(normalizeIce(initialData?.ice, 'Regular Ice'));
+  const [ice, setIce] = useState(() => {
+    const norm = normalizeIce(initialData?.ice, 'Regular Ice');
+    if (isSlushy && (norm === 'No Ice' || norm === 'Less Ice' || norm === 'Hot (No Ice)')) {
+      return 'Regular Ice';
+    }
+    return norm;
+  });
   const [sugar, setSugar] = useState(normalizeSugar(initialData?.sugar, 'Regular Sugar'));
   const [specialInstructions, setSpecialInstructions] = useState(initialData?.notes || '');
 
@@ -175,15 +181,28 @@ export default function CustomerCustomizationModal({
           <section className="custom-section">
             <label className="custom-section-title">Temperature</label>
             {isSlushy ? (
-              <div className="custom-options-grid">
-                <button
-                  type="button"
-                  className="custom-pill-btn active"
-                  onClick={() => setTemperature('Cold')}
-                >
-                  Icy / Blended
-                </button>
-              </div>
+              <>
+                <div className="custom-options-grid">
+                  <button
+                    type="button"
+                    className="custom-pill-btn active"
+                    onClick={() => setTemperature('Cold')}
+                  >
+                    Icy / Blended
+                  </button>
+                  <button
+                    type="button"
+                    className="custom-pill-btn custom-pill-btn--disabled"
+                    disabled
+                    title="Slushy drinks cannot be made hot"
+                  >
+                    Hot (Unavailable)
+                  </button>
+                </div>
+                <p className="custom-loading-text" style={{ margin: '0.35rem 0 0' }}>
+                  Slushy and blended drinks cannot be prepared hot.
+                </p>
+              </>
             ) : (
               <div className="custom-options-grid">
                 <button
@@ -201,7 +220,7 @@ export default function CustomerCustomizationModal({
                   className={`custom-pill-btn ${temperature === 'Hot' ? 'active' : ''}`}
                   onClick={() => {
                     setTemperature('Hot');
-                    setIce('No Ice');
+                    setIce('Hot (No Ice)');
                   }}
                 >
                   Hot
@@ -213,23 +232,41 @@ export default function CustomerCustomizationModal({
           {/* Ice Preference */}
           <section className="custom-section">
             <label className="custom-section-title">Ice Level</label>
-            {temperature === 'Hot' ? (
-              <p className="custom-loading-text" style={{ margin: 0 }}>
-                Hot drinks are prepared without ice.
-              </p>
-            ) : (
-              <div className="custom-options-grid">
-                {ICE_OPTIONS.map((opt) => (
+            <div className="custom-options-grid">
+              {ICE_OPTIONS.map((opt) => {
+                const disabledForHot = temperature === 'Hot';
+                const disabledForSlushy = isSlushy && (opt === 'No Ice' || opt === 'Less Ice');
+                const isDisabled = disabledForHot || disabledForSlushy;
+                const isSelected = !isDisabled && ice === opt;
+                return (
                   <button
                     key={opt}
                     type="button"
-                    className={`custom-pill-btn ${ice === opt ? 'active' : ''}`}
-                    onClick={() => setIce(opt)}
+                    className={`custom-pill-btn ${isSelected ? 'active' : ''} ${isDisabled ? 'custom-pill-btn--disabled' : ''}`}
+                    disabled={isDisabled}
+                    onClick={() => !isDisabled && setIce(opt)}
+                    title={
+                      disabledForHot
+                        ? 'Hot drinks cannot have ice'
+                        : disabledForSlushy
+                          ? 'Slushy drinks require full crushed ice'
+                          : opt
+                    }
                   >
                     {opt}
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
+            {temperature === 'Hot' && (
+              <p className="custom-loading-text" style={{ margin: '0.35rem 0 0' }}>
+                Hot drinks are prepared without ice.
+              </p>
+            )}
+            {isSlushy && (
+              <p className="custom-loading-text" style={{ margin: '0.35rem 0 0' }}>
+                Blended slushy drinks cannot be made with No Ice or Less Ice.
+              </p>
             )}
           </section>
 

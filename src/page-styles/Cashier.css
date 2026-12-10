@@ -675,6 +675,16 @@
   color: #1F1F1F !important;
 }
 
+.chip--disabled,
+.chip:disabled {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #94a3b8 !important;
+  text-decoration: line-through;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .summary {
   max-width: 760px;
   min-height: calc(100vh - 54px);

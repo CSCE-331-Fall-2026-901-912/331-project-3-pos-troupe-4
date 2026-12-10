@@ -5,7 +5,20 @@
  * the Troupe 04 Boba catalog, with adaptive feedback boosting from post-order ratings.
  */
 
+import { isNonCustomizable } from '../../utils/drinkCategories';
+
 export const DRINK_TRAIT_CATALOG = {
+  'Bamboo Charcoal Milk Tea': {
+    flavorProfile: ['creamy', 'bold', 'indulgent'],
+    temp: ['iced', 'hot'],
+    sweetness: ['balanced', 'subtle'],
+    dairy: 'dairy',
+    caffeine: 'moderate',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Ice Cream', 'Tapioca Pearl Boba'],
+    vibe: 'Velvety roasted black milk tea infused with rich bamboo charcoal'
+  },
   'Berry Burst': {
     flavorProfile: ['fruity', 'refreshing'],
     temp: ['iced', 'blended'],
@@ -371,8 +384,10 @@ export const DRINK_TRAIT_CATALOG = {
 export function computeRecommendations(menuItems, quiz, stats = null) {
   if (!Array.isArray(menuItems) || menuItems.length === 0) return [];
 
-  // Filter out any dev/test items
-  const validDrinks = menuItems.filter((m) => m.name && m.name.toLowerCase() !== 'test');
+  // Filter out dev/test and non-customizable items (Water / Food)
+  const validDrinks = menuItems.filter(
+    (m) => m.name && !/^(test|tester)$/i.test(m.name) && !isNonCustomizable(m.name)
+  );
 
   // Build product rating map from stats for adaptive learning boost
   const ratingsMap = {};

@@ -9,7 +9,14 @@ import DrinkIcon from '../components/Kiosk/DrinkIcon';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import RecommendationQuiz from '../components/Kiosk/RecommendationQuiz';
 import WeatherIcon from '../components/Kiosk/WeatherIcon';
-import { matchesDrinkCategory, MENU_CATEGORIES, getDrinkBadges, LARGE_SIZE_SURCHARGE } from '../utils/drinkCategories';
+import {
+  matchesDrinkCategory,
+  MENU_CATEGORIES,
+  getDrinkBadges,
+  LARGE_SIZE_SURCHARGE,
+  isNonCustomizable,
+  buildNonCustomizableCartItem,
+} from '../utils/drinkCategories';
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -24,6 +31,7 @@ export default function KioskPage() {
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState(null);
   const [showQuiz, setShowQuiz] = useState(false);
+  const [quickToast, setQuickToast] = useState('');
 
   // Sorting & Filtering state
   const [category, setCategory] = useState('all');
@@ -68,6 +76,16 @@ export default function KioskPage() {
       addItem(cartItem);
       setSelectedItem(null);
     }
+  }
+
+  function handleMenuItemClick(item) {
+    if (isNonCustomizable(item?.name)) {
+      addItem(buildNonCustomizableCartItem(item));
+      setQuickToast(`Added ${item.name} to your order`);
+      setTimeout(() => setQuickToast(''), 2500);
+      return;
+    }
+    setSelectedItem(item);
   }
 
   // Filter & Sort Logic
@@ -252,14 +270,21 @@ export default function KioskPage() {
         </div>
       </header>
 
+      {quickToast && (
+        <div className="kiosk-quick-toast" role="status">
+          ✓ {quickToast}
+        </div>
+      )}
+
       <div className="menu-grid">
         {processedMenu.map((item) => {
           const badges = getDrinkBadges(item.name);
+          const nonCust = isNonCustomizable(item.name);
           return (
             <button
               key={item.id ?? item.name}
               className="kiosk-button"
-              onClick={() => setSelectedItem(item)}
+              onClick={() => handleMenuItemClick(item)}
             >
               {badges.length > 0 && (
                 <div className="kiosk-card-badges">
@@ -275,7 +300,9 @@ export default function KioskPage() {
               </div>
               <span className="name">{item.name}</span>
               <span className="price">${Number(item.price).toFixed(2)}</span>
-              <span className="kiosk-card-action">Tap to Customize</span>
+              <span className="kiosk-card-action">
+                {nonCust ? 'Tap to Add' : 'Tap to Customize'}
+              </span>
             </button>
           );
         })}
@@ -291,12 +318,22 @@ export default function KioskPage() {
 
       <footer className="order-bar">
         <div className="order-summary">
-          <span className="order-count">
-            {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'}
-          </span>
-          <span className="order-subtotal">
-            Subtotal: ${subtotal.toFixed(2)}
-          </span>
+          <div>
+            <span className="order-count">
+              {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'}
+            </span>
+            <span className="order-subtotal" style={{ marginLeft: '0.85rem' }}>
+              Subtotal: ${subtotal.toFixed(2)}
+            </span>
+          </div>
+          {items.length > 0 && (
+            <div className="order-bar__items-preview" aria-label="Items currently in your order">
+              <strong>Ordered:</strong>{' '}
+              {items
+                .map((it) => `${(it.quantity || 1) > 1 ? `${it.quantity}x ` : ''}${it.productName}`)
+                .join(' • ')}
+            </div>
+          )}
         </div>
 
         <button
@@ -304,7 +341,7 @@ export default function KioskPage() {
           onClick={() => setShowCheckout(true)}
           disabled={items.length === 0}
         >
-          View order →
+          Review &amp; Pay →
         </button>
       </footer>
     </main>

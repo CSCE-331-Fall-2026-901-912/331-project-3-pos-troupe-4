@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { getAddableItems } from '../../api';
 import { useCart, ADDON_PRICE, LARGE_SIZE_SURCHARGE } from './CartHandling';
 import DrinkIcon from '../Kiosk/DrinkIcon';
-import { isSlushyDrink } from '../../utils/drinkCategories';
-
-const ICE_OPTIONS = ['No Ice', 'Less Ice', 'Regular Ice', 'Extra Ice'];
-const SUGAR_OPTIONS = ['Less Sugar', 'Half Sugar', 'Regular Sugar', 'Extra Sugar'];
+import {
+  ICE_OPTIONS,
+  SUGAR_OPTIONS,
+  isSlushyDrink,
+  normalizeIce,
+  normalizeSugar,
+} from '../../utils/drinkCategories';
 
 export default function CustomizePanel({
   product,
@@ -16,19 +19,24 @@ export default function CustomizePanel({
 }) {
   const { addItem, updateItem } = useCart();
 
+  const isSlushy = isSlushyDrink(product?.name);
   const [addable, setAddable] = useState([]);
   const [size, setSize] = useState(existingItem?.size || 'Regular');
   const [quantity, setQuantity] = useState(existingItem?.quantity || 1);
   const [temperature, setTemperature] = useState(
-    existingItem?.temperature || (defaultHot ? 'Hot' : 'Cold')
+    isSlushy ? 'Cold' : (existingItem?.temperature || (defaultHot ? 'Hot' : 'Cold'))
   );
   const [removed, setRemoved] = useState(existingItem?.removed || []);
   const [addOns, setAddOns] = useState(existingItem?.addOns || []);
-  const [ice, setIce] = useState(
-    existingItem?.ice ? existingItem.ice.replace(/[+−-]/g, '').trim() : 'Regular Ice'
-  );
+  const [ice, setIce] = useState(() => {
+    const norm = normalizeIce(existingItem?.ice, 'Regular Ice');
+    if (isSlushy && (norm === 'No Ice' || norm === 'Less Ice' || norm === 'Hot (No Ice)')) {
+      return 'Regular Ice';
+    }
+    return norm;
+  });
   const [sugar, setSugar] = useState(
-    existingItem?.sugar ? existingItem.sugar.replace(/[+−-]/g, '').trim() : 'Regular Sugar'
+    normalizeSugar(existingItem?.sugar, 'Regular Sugar')
   );
 
   useEffect(() => {
@@ -85,7 +93,6 @@ export default function CustomizePanel({
     onDone?.();
   }
 
-  const isSlushy = isSlushyDrink(product?.name);
   const isPackaging = (name) => /cup|lid|napkin|straw|sleeve/i.test(name);
   const removableConstituents = (product?.constituentItems || []).filter(
     (name) => !isPackaging(name)
@@ -186,15 +193,28 @@ export default function CustomizePanel({
         <section className="customize-panel__section">
           <h4>Temperature</h4>
           {isSlushy ? (
-            <div className="customize-panel__row">
-              <button
-                type="button"
-                className="chip chip--selected"
-                onClick={() => setTemperature('Cold')}
-              >
-                Icy / Blended
-              </button>
-            </div>
+            <>
+              <div className="customize-panel__row">
+                <button
+                  type="button"
+                  className="chip chip--selected"
+                  onClick={() => setTemperature('Cold')}
+                >
+                  Icy / Blended
+                </button>
+                <button
+                  type="button"
+                  className="chip chip--disabled"
+                  disabled
+                  title="Slushy drinks cannot be made hot"
+                >
+                  Hot (Unavailable)
+                </button>
+              </div>
+              <p className="muted" style={{ margin: '2px 0 0', fontSize: '0.82rem' }}>
+                Slushy and blended drinks cannot be prepared hot.
+              </p>
+            </>
           ) : (
             <div className="customize-panel__row">
               <button
@@ -202,7 +222,7 @@ export default function CustomizePanel({
                 className={`chip ${temperature === 'Cold' ? 'chip--selected' : ''}`}
                 onClick={() => {
                   setTemperature('Cold');
-                  if (ice === 'No Ice (Hot Drink)') setIce('Regular Ice');
+                  if (ice === 'No Ice (Hot Drink)' || ice === 'Hot (No Ice)') setIce('Regular Ice');
                 }}
               >
                 Cold
@@ -212,7 +232,7 @@ export default function CustomizePanel({
                 className={`chip ${temperature === 'Hot' ? 'chip--selected' : ''}`}
                 onClick={() => {
                   setTemperature('Hot');
-                  setIce('No Ice');
+                  setIce('Hot (No Ice)');
                 }}
               >
                 Hot
@@ -224,23 +244,41 @@ export default function CustomizePanel({
         {/* Ice Level (Separate row) */}
         <section className="customize-panel__section">
           <h4>Ice Level</h4>
-          {temperature === 'Hot' ? (
-            <p className="muted" style={{ margin: '4px 0', fontSize: '0.88rem' }}>
-              Hot drinks are prepared without ice.
-            </p>
-          ) : (
-            <div className="customize-panel__row">
-              {ICE_OPTIONS.map((opt) => (
+          <div className="customize-panel__row">
+            {ICE_OPTIONS.map((opt) => {
+              const disabledForHot = temperature === 'Hot';
+              const disabledForSlushy = isSlushy && (opt === 'No Ice' || opt === 'Less Ice');
+              const isDisabled = disabledForHot || disabledForSlushy;
+              const isSelected = !isDisabled && ice === opt;
+              return (
                 <button
                   key={opt}
                   type="button"
-                  className={`chip ${ice === opt ? 'chip--selected' : ''}`}
-                  onClick={() => setIce(opt)}
+                  className={`chip ${isSelected ? 'chip--selected' : ''} ${isDisabled ? 'chip--disabled' : ''}`}
+                  disabled={isDisabled}
+                  onClick={() => !isDisabled && setIce(opt)}
+                  title={
+                    disabledForHot
+                      ? 'Hot drinks cannot have ice'
+                      : disabledForSlushy
+                        ? 'Slushy drinks require full crushed ice'
+                        : opt
+                  }
                 >
                   {opt}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
+          {temperature === 'Hot' && (
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.84rem' }}>
+              Hot drinks are prepared without ice.
+            </p>
+          )}
+          {isSlushy && (
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.84rem' }}>
+              Blended slushy drinks cannot be made with No Ice or Less Ice.
+            </p>
           )}
         </section>
 

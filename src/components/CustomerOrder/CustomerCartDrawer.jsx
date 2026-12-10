@@ -3,7 +3,7 @@ import { useCustomerCart } from './CustomerCartContext';
 import { placeOrder } from '../../api';
 import DrinkIcon from '../Kiosk/DrinkIcon';
 import CustomerCheckout from '../CustomerCheckout';
-import { expandCartItemsForOrder } from '../../utils/drinkCategories';
+import { expandCartItemsForOrder, isNonCustomizable } from '../../utils/drinkCategories';
 
 
 export default function CustomerCartDrawer({
@@ -213,6 +213,7 @@ export default function CustomerCartDrawer({
                 {items.map((item, idx) => {
                   const qty = item.quantity || 1;
                   const unitPrice = Number(item.unitPrice) || ((Number(item.itemTotal) || 0) / qty);
+                  const nonCust = item.nonCustomizable || isNonCustomizable(item.productName);
                   return (
                   <div key={idx} className="cart-item-card">
                     <div className="cart-item-thumb">
@@ -234,29 +235,31 @@ export default function CustomerCartDrawer({
                         </span>
                       </div>
 
-                      <div className="cart-item-specs">
-                        <span className="spec-tag">
-                          {item.size || 'Regular'}{item.temperature ? ` • ${item.temperature}` : ''}
-                        </span>
+                      {!nonCust && (
+                        <div className="cart-item-specs">
+                          <span className="spec-tag">
+                            {item.size || 'Regular'}{item.temperature ? ` • ${item.temperature}` : ''}
+                          </span>
 
-                        {item.sugar && (
-                          <span className="spec-tag">{item.sugar}</span>
-                        )}
+                          {item.sugar && (
+                            <span className="spec-tag">{item.sugar}</span>
+                          )}
 
-                        {item.ice && (
-                          <span className="spec-tag">{item.ice}</span>
-                        )}
+                          {item.ice && (
+                            <span className="spec-tag">{item.ice}</span>
+                          )}
 
-                        {item.removed && item.removed.length > 0 &&
-                          item.removed.map((removedItem) => (
-                            <span
-                              key={removedItem}
-                              className="spec-tag spec-tag--removed"
-                            >
-                              No {removedItem}
-                            </span>
-                          ))}
-                      </div>
+                          {item.removed && item.removed.length > 0 &&
+                            item.removed.map((removedItem) => (
+                              <span
+                                key={removedItem}
+                                className="spec-tag spec-tag--removed"
+                              >
+                                No {removedItem}
+                              </span>
+                            ))}
+                        </div>
+                      )}
 
                       {item.addOns && item.addOns.length > 0 && (
                         <div className="cart-item-addons">
@@ -272,18 +275,22 @@ export default function CustomerCartDrawer({
 
                       <div className="cart-item-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                          <button
-                            type="button"
-                            className="cart-action-link"
-                            onClick={() => {
-                              onEditItem(item, idx);
-                              onClose();
-                            }}
-                          >
-                            Modify
-                          </button>
+                          {!nonCust && (
+                            <>
+                              <button
+                                type="button"
+                                className="cart-action-link"
+                                onClick={() => {
+                                  onEditItem(item, idx);
+                                  onClose();
+                                }}
+                              >
+                                Modify
+                              </button>
 
-                          <span className="cart-action-sep">•</span>
+                              <span className="cart-action-sep">•</span>
+                            </>
+                          )}
 
                           <button
                             type="button"

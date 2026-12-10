@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { placeOrder } from '../api';
 import { useCart } from '../components/Cashier/CartHandling';
 import CustomerCheckout from '../components/CustomerCheckout';
-import { expandCartItemsForOrder } from '../utils/drinkCategories';
+import { expandCartItemsForOrder, isNonCustomizable } from '../utils/drinkCategories';
 
 import '../page-styles/CashierCart.css';
 import '../page-styles/Cashier.css';
@@ -174,16 +174,19 @@ export default function CartPage() {
           const unitPrice = item.unitPrice || ((item.itemTotal || 0) / qty);
           const isLarge = item.size === 'Large';
           const isHot = item.temperature === 'Hot' || (item.ice && item.ice.includes('Hot'));
+          const nonCust = item.nonCustomizable || isNonCustomizable(item.productName);
 
           return (
             <div key={index} className="summary__item">
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <strong>{item.productName}</strong>
-                  <span className={`cashier__size-pill ${isLarge ? 'cashier__size-pill--large' : 'cashier__size-pill--regular'}`}>
-                    {isLarge ? 'Large (24oz)' : 'Regular (16oz)'}
-                  </span>
-                  {isHot && (
+                  {!nonCust && (
+                    <span className={`cashier__size-pill ${isLarge ? 'cashier__size-pill--large' : 'cashier__size-pill--regular'}`}>
+                      {isLarge ? 'Large (24oz)' : 'Regular (16oz)'}
+                    </span>
+                  )}
+                  {isHot && !nonCust && (
                     <span className="cashier__temp-pill">🔥 Hot</span>
                   )}
                 </div>
@@ -254,29 +257,31 @@ export default function CartPage() {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  className="btn btn--outline"
-                  style={{
-                    padding: '4px 10px',
-                    fontSize: '0.82rem'
-                  }}
-                  onClick={() =>
-                    navigate('/cashier', {
-                      state: {
-                        modifyProduct: {
-                          name: item.productName,
-                          price: unitPrice,
-                          constituentItems: item.constituentItems || []
-                        },
-                        editIndex: index,
-                        existingItem: item
-                      }
-                    })
-                  }
-                >
-                  Modify
-                </button>
+                {!nonCust && (
+                  <button
+                    type="button"
+                    className="btn btn--outline"
+                    style={{
+                      padding: '4px 10px',
+                      fontSize: '0.82rem'
+                    }}
+                    onClick={() =>
+                      navigate('/cashier', {
+                        state: {
+                          modifyProduct: {
+                            name: item.productName,
+                            price: unitPrice,
+                            constituentItems: item.constituentItems || []
+                          },
+                          editIndex: index,
+                          existingItem: item
+                        }
+                      })
+                    }
+                  >
+                    Modify
+                  </button>
+                )}
 
                 <button
                   type="button"
