@@ -1,6 +1,23 @@
 /**
- * Shared drink category and badge classification helpers across Cashier, Kiosk, and Online Ordering.
+ * Shared drink category classification, customization constants, and cart helpers
+ * across Cashier, Kiosk, and Customer Online Ordering.
  */
+
+export const ADDON_PRICE = 0.50;
+export const LARGE_SIZE_SURCHARGE = 0.75;
+
+export const ICE_OPTIONS = ['No Ice', 'Less Ice', 'Regular Ice', 'Extra Ice'];
+export const SUGAR_OPTIONS = ['Less Sugar', 'Half Sugar', 'Regular Sugar', 'Extra Sugar'];
+
+export const MENU_CATEGORIES = [
+  { id: 'all', label: 'All Drinks', icon: '🥤' },
+  { id: 'milk-tea', label: 'Milk Tea', icon: '🧋' },
+  { id: 'fruit-tea', label: 'Fruit Tea', icon: '🍓' },
+  { id: 'slushy', label: 'Slushy & Icy', icon: '🍧' },
+  { id: 'coffee', label: 'Coffee & Caffeine', icon: '☕' },
+  { id: 'seasonal', label: 'Seasonal Specials', icon: '✨' },
+  { id: 'hot', label: 'Hot Drinks', icon: '🔥' },
+];
 
 export function isSlushyDrink(name = '') {
   return /slush|icy|smoothie|frappe|ice\s*blend/i.test(name);
@@ -57,4 +74,132 @@ export function matchesDrinkCategory(name = '', category = 'all') {
     default:
       return true;
   }
+}
+
+export function getDrinkBadges(name = '') {
+  const badges = [];
+  if (isSlushyDrink(name)) {
+    badges.push({ label: '🍧 Icy', type: 'icy' });
+  }
+  if (isSeasonalDrink(name)) {
+    badges.push({ label: '✨ Seasonal', type: 'seasonal' });
+  }
+  if (isHotCapableDrink(name)) {
+    badges.push({ label: '🔥 Hot', type: 'hot' });
+  }
+  if (isCoffeeDrink(name) && /coffee|creama|chai/i.test(name)) {
+    badges.push({ label: '☕ Coffee', type: 'caffeine' });
+  }
+  return badges;
+}
+
+export function normalizeIce(raw, defaultValue = 'Regular Ice') {
+  if (!raw || typeof raw !== 'string') return defaultValue;
+  const cleaned = raw.replace(/^[+−-]\s*/, '').trim();
+  if (!cleaned) return defaultValue;
+  if (/hot/i.test(cleaned)) return 'Hot (No Ice)';
+  return cleaned;
+}
+
+export function normalizeSugar(raw, defaultValue = 'Regular Sugar') {
+  if (!raw || typeof raw !== 'string') return defaultValue;
+  const cleaned = raw.replace(/^[+−-]\s*/, '').trim();
+  return cleaned || defaultValue;
+}
+
+function areCartItemsEqual(a, b) {
+  if (a.productName !== b.productName) return false;
+  if ((a.size || 'Regular') !== (b.size || 'Regular')) return false;
+  if ((a.temperature || 'Cold') !== (b.temperature || 'Cold')) return false;
+  if ((a.ice || '') !== (b.ice || '')) return false;
+  if ((a.sugar || '') !== (b.sugar || '')) return false;
+  if ((a.notes || '') !== (b.notes || '')) return false;
+  const aAddOns = [...(a.addOns || [])].sort().join(',');
+  const bAddOns = [...(b.addOns || [])].sort().join(',');
+  if (aAddOns !== bAddOns) return false;
+  const aRemoved = [...(a.removed || [])].sort().join(',');
+  const bRemoved = [...(b.removed || [])].sort().join(',');
+  if (aRemoved !== bRemoved) return false;
+  return true;
+}
+
+export function mergeOrAddCartItem(prev, item) {
+  const qty = Math.max(1, parseInt(item.quantity, 10) || 1);
+  const unitPrice = Number(item.unitPrice) || (Number(item.itemTotal) ? Number(item.itemTotal) / qty : 0);
+  const normalizedItem = {
+    ...item,
+    quantity: qty,
+    unitPrice,
+    itemTotal: Number((unitPrice * qty).toFixed(2)),
+    size: item.size || 'Regular',
+    temperature: item.temperature || 'Cold',
+  };
+
+  const matchIndex = prev.findIndex((existing) => areCartItemsEqual(existing, normalizedItem));
+  if (matchIndex >= 0) {
+    return prev.map((it, idx) => {
+      if (idx !== matchIndex) return it;
+      const mergedQty = (it.quantity || 1) + qty;
+      return {
+        ...it,
+        quantity: mergedQty,
+        itemTotal: Number((unitPrice * mergedQty).toFixed(2)),
+      };
+    });
+  }
+  return [...prev, normalizedItem];
+}
+
+export function updateCartItemAt(prev, index, updatedItem) {
+  return prev.map((item, i) => {
+    if (i !== index) return item;
+    const qty = Math.max(1, parseInt(updatedItem.quantity, 10) || item.quantity || 1);
+    const unitPrice =
+      Number(updatedItem.unitPrice) ||
+      (Number(updatedItem.itemTotal) ? Number(updatedItem.itemTotal) / qty : Number(item.unitPrice) || 0);
+    return {
+      ...updatedItem,
+      quantity: qty,
+      unitPrice,
+      itemTotal: Number((unitPrice * qty).toFixed(2)),
+      size: updatedItem.size || 'Regular',
+      temperature: updatedItem.temperature || item.temperature || 'Cold',
+    };
+  });
+}
+
+export function updateCartQuantityAt(prev, index, newQty) {
+  if (newQty <= 0) {
+    return prev.filter((_, i) => i !== index);
+  }
+  return prev.map((item, i) => {
+    if (i !== index) return item;
+    const prevQty = Math.max(1, parseInt(item.quantity, 10) || 1);
+    const unitPrice = Number(item.unitPrice) || (Number(item.itemTotal) / prevQty) || 0;
+    return {
+      ...item,
+      quantity: newQty,
+      unitPrice,
+      itemTotal: Number((unitPrice * newQty).toFixed(2)),
+    };
+  });
+}
+
+export function expandCartItemsForOrder(items = []) {
+  return items.flatMap((item) => {
+    const singleItem = {
+      productName: item.productName,
+      selectAddOns: (item.addOns || []).map((name) => ({
+        itemName: name,
+        isAddition: true,
+      })),
+      finalConstituentItems: [
+        ...(item.constituentItems || []).filter((name) => !(item.removed || []).includes(name)),
+        ...(item.size === 'Large' && !(item.constituentItems || []).includes('24oz cup') ? ['24oz cup'] : []),
+        ...(item.addOns || []),
+      ],
+    };
+    const count = Math.max(1, parseInt(item.quantity, 10) || 1);
+    return Array.from({ length: count }, () => singleItem);
+  });
 }

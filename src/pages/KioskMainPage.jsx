@@ -9,11 +9,11 @@ import DrinkIcon from '../components/Kiosk/DrinkIcon';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import RecommendationQuiz from '../components/Kiosk/RecommendationQuiz';
 import WeatherIcon from '../components/Kiosk/WeatherIcon';
-import { matchesDrinkCategory } from '../utils/drinkCategories';
+import { matchesDrinkCategory, MENU_CATEGORIES, getDrinkBadges, LARGE_SIZE_SURCHARGE } from '../utils/drinkCategories';
 
 export default function KioskPage() {
   const navigate = useNavigate();
-  const { items, addItem, updateItem, subtotal } = useKioskCart();
+  const { items, addItem, updateItem, subtotal, totalItemCount } = useKioskCart();
   const [menuItems, setMenuItems] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -135,6 +135,7 @@ export default function KioskPage() {
       <CustomizationScreen
         item={selectedItem}
         initialCustomization={initialCustomization}
+        defaultHot={category === 'hot'}
         onCancel={() => {
           setSelectedItem(null);
           setInitialCustomization(null);
@@ -167,9 +168,15 @@ export default function KioskPage() {
       <CheckoutScreen
         onBack={() => setShowCheckout(false)}
         onModify={(item, index) => {
+          const qty = item.quantity || 1;
+          const unit = Number(item.unitPrice) || ((Number(item.itemTotal) || 0) / qty);
+          const derivedBase = Math.max(
+            0,
+            unit - (item.addOns?.length || 0) * ADDON_PRICE - (item.size === 'Large' ? LARGE_SIZE_SURCHARGE : 0)
+          );
           const menuItem = menuItems.find((m) => m.name === item.productName) || {
             name: item.productName,
-            price: (Number(item.itemTotal) || 0) - (item.addOns?.length || 0) * ADDON_PRICE,
+            price: derivedBase,
             constituentItems: item.constituentItems || [],
           };
           setSelectedItem(menuItem);
@@ -215,36 +222,16 @@ export default function KioskPage() {
           </div>
 
           <div className="kiosk-category-tabs">
-            <button
-              className={`kiosk-tab ${category === 'all' ? 'active' : ''}`}
-              onClick={() => setCategory('all')}
-            >
-              All Drinks
-            </button>
-            <button
-              className={`kiosk-tab ${category === 'milk-tea' ? 'active' : ''}`}
-              onClick={() => setCategory('milk-tea')}
-            >
-              Milk Teas
-            </button>
-            <button
-              className={`kiosk-tab ${category === 'fruit-tea' ? 'active' : ''}`}
-              onClick={() => setCategory('fruit-tea')}
-            >
-              Fruit & Green Teas
-            </button>
-            <button
-              className={`kiosk-tab ${category === 'slushy' ? 'active' : ''}`}
-              onClick={() => setCategory('slushy')}
-            >
-              🍧 Slushies & Icy
-            </button>
-            <button
-              className={`kiosk-tab ${category === 'specialty' ? 'active' : ''}`}
-              onClick={() => setCategory('specialty')}
-            >
-              Specialties
-            </button>
+            {MENU_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`kiosk-tab ${category === cat.id ? 'active' : ''}`}
+                onClick={() => setCategory(cat.id)}
+              >
+                <span>{cat.icon}</span> {cat.label}
+              </button>
+            ))}
           </div>
 
           <div className="kiosk-sort-wrap">
@@ -266,20 +253,32 @@ export default function KioskPage() {
       </header>
 
       <div className="menu-grid">
-        {processedMenu.map((item) => (
-          <button
-            key={item.id ?? item.name}
-            className="kiosk-button"
-            onClick={() => setSelectedItem(item)}
-          >
-            <div className="kiosk-drink-icon-wrap">
-              <DrinkIcon name={item.name} size={68} />
-            </div>
-            <span className="name">{item.name}</span>
-            <span className="price">${Number(item.price).toFixed(2)}</span>
-            <span className="kiosk-card-action">Tap to Customize</span>
-          </button>
-        ))}
+        {processedMenu.map((item) => {
+          const badges = getDrinkBadges(item.name);
+          return (
+            <button
+              key={item.id ?? item.name}
+              className="kiosk-button"
+              onClick={() => setSelectedItem(item)}
+            >
+              {badges.length > 0 && (
+                <div className="kiosk-card-badges">
+                  {badges.map((b, i) => (
+                    <span key={i} className={`kiosk-card-badge kiosk-card-badge--${b.type}`}>
+                      {b.label}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="kiosk-drink-icon-wrap">
+                <DrinkIcon name={item.name} size={68} />
+              </div>
+              <span className="name">{item.name}</span>
+              <span className="price">${Number(item.price).toFixed(2)}</span>
+              <span className="kiosk-card-action">Tap to Customize</span>
+            </button>
+          );
+        })}
         {processedMenu.length === 0 && (
           <div className="kiosk-no-results">
             <p>No drinks matched your selection.</p>
@@ -293,7 +292,7 @@ export default function KioskPage() {
       <footer className="order-bar">
         <div className="order-summary">
           <span className="order-count">
-            {items.length} {items.length === 1 ? 'item' : 'items'}
+            {totalItemCount} {totalItemCount === 1 ? 'item' : 'items'}
           </span>
           <span className="order-subtotal">
             Subtotal: ${subtotal.toFixed(2)}

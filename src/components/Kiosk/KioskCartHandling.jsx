@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useState, useMemo } from 'react';
+import {
+  ADDON_PRICE,
+  LARGE_SIZE_SURCHARGE,
+  mergeOrAddCartItem,
+  updateCartItemAt,
+  updateCartQuantityAt,
+} from '../../utils/drinkCategories';
 
-export const ADDON_PRICE = 0.50;
+export { ADDON_PRICE, LARGE_SIZE_SURCHARGE };
 
 const KioskCartContext = createContext(null);
 
@@ -9,11 +16,15 @@ export function KioskCartProvider({ children }) {
   const [customerName, setCustomerName] = useState('');
 
   function addItem(item) {
-    setItems((prev) => [...prev, item]);
+    setItems((prev) => mergeOrAddCartItem(prev, item));
   }
 
   function updateItem(index, updatedItem) {
-    setItems((prev) => prev.map((item, i) => (i === index ? updatedItem : item)));
+    setItems((prev) => updateCartItemAt(prev, index, updatedItem));
+  }
+
+  function updateQuantity(index, newQty) {
+    setItems((prev) => updateCartQuantityAt(prev, index, newQty));
   }
 
   function removeItem(index) {
@@ -36,10 +47,15 @@ export function KioskCartProvider({ children }) {
     return Number((subtotal + tax).toFixed(2));
   }, [subtotal, tax]);
 
+  const totalItemCount = useMemo(() => {
+    return items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  }, [items]);
+
   const value = {
     items,
     addItem,
     updateItem,
+    updateQuantity,
     removeItem,
     clearCart,
     customerName,
@@ -47,6 +63,7 @@ export function KioskCartProvider({ children }) {
     subtotal,
     tax,
     total,
+    totalItemCount,
   };
 
   return <KioskCartContext.Provider value={value}>{children}</KioskCartContext.Provider>;
@@ -58,6 +75,8 @@ export function useKioskCart() {
     return {
       items: [],
       addItem: () => {},
+      updateItem: () => {},
+      updateQuantity: () => {},
       removeItem: () => {},
       clearCart: () => {},
       customerName: '',
@@ -65,6 +84,7 @@ export function useKioskCart() {
       subtotal: 0,
       tax: 0,
       total: 0,
+      totalItemCount: 0,
     };
   }
   return context;

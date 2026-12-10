@@ -1,28 +1,8 @@
 import DrinkIcon from '../Kiosk/DrinkIcon';
-import {
-	isSeasonalDrink,
-	isHotCapableDrink,
-	isCoffeeDrink,
-	isSlushyDrink
-} from '../../utils/drinkCategories';
+import { getDrinkBadges } from '../../utils/drinkCategories';
 import './ProductSlot.css';
 
-export function getDrinkBadges(name = '') {
-	const badges = [];
-	if (isSlushyDrink(name)) {
-		badges.push({ label: '🍧 Icy', type: 'icy' });
-	}
-	if (isSeasonalDrink(name)) {
-		badges.push({ label: '✨ Seasonal', type: 'seasonal' });
-	}
-	if (isHotCapableDrink(name)) {
-		badges.push({ label: '🔥 Hot', type: 'hot' });
-	}
-	if (isCoffeeDrink(name) && /coffee|creama|chai/i.test(name)) {
-		badges.push({ label: '☕ Coffee', type: 'caffeine' });
-	}
-	return badges;
-}
+export { getDrinkBadges };
 
 export default function ProductSlot({ product, onSelect, OnSelect }) {
 	const isBlank = !product;

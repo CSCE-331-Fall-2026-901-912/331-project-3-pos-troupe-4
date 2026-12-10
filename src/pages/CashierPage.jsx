@@ -5,19 +5,11 @@ import ProductSlot from '../components/Cashier/ProductSlot';
 import CustomizePanel from '../components/Cashier/CustomizePanel';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import { useCart } from '../components/Cashier/CartHandling';
-import { matchesDrinkCategory } from '../utils/drinkCategories';
+import { matchesDrinkCategory, MENU_CATEGORIES } from '../utils/drinkCategories';
 import '../page-styles/Cashier.css';
 import '../styles.css';
 
-const CATEGORIES = [
-  { id: 'all', label: 'All Drinks', icon: '🥤' },
-  { id: 'milk-tea', label: 'Milk Tea', icon: '🧋' },
-  { id: 'fruit-tea', label: 'Fruit Tea', icon: '🍓' },
-  { id: 'slushy', label: 'Slushy & Icy', icon: '🍧' },
-  { id: 'coffee', label: 'Coffee & Caffeine', icon: '☕' },
-  { id: 'seasonal', label: 'Seasonal Specials', icon: '✨' },
-  { id: 'hot', label: 'Hot Drinks', icon: '🔥' },
-];
+const CATEGORIES = MENU_CATEGORIES;
 
 export default function CashierPage({ initialCustomizing = null }) {
   const [menu, setMenu] = useState([]);

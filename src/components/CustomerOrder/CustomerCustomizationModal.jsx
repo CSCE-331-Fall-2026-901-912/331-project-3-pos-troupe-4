@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { getAddableItems } from '../../api';
 import DrinkIcon from '../Kiosk/DrinkIcon';
-import { CUSTOMER_ADDON_PRICE } from './CustomerCartContext';
-
-const ICE_OPTIONS = ['- No Ice', '- Less Ice', '+ Extra Ice'];
-const SUGAR_OPTIONS = ['- Less Sugar', '- Half Sugar', '+ Extra Sugar'];
+import { CUSTOMER_ADDON_PRICE, LARGE_SIZE_SURCHARGE } from './CustomerCartContext';
+import {
+  ICE_OPTIONS,
+  SUGAR_OPTIONS,
+  isSlushyDrink,
+  normalizeIce,
+  normalizeSugar,
+} from '../../utils/drinkCategories';
 
 const isPackaging = (name) => /cup|lid|napkin|straw|sleeve|seal|bag/i.test(name);
 const labelOf = (x) => (typeof x === 'string' ? x : x?.name || '');
@@ -12,6 +16,7 @@ const labelOf = (x) => (typeof x === 'string' ? x : x?.name || '');
 export default function CustomerCustomizationModal({
   item,
   initialData,
+  defaultHot = false,
   onClose,
   onConfirm,
   isMobile,
@@ -20,10 +25,18 @@ export default function CustomerCustomizationModal({
   const [addableItems, setAddableItems] = useState([]);
   const [loadingAddables, setLoadingAddables] = useState(true);
 
+  const isSlushy = isSlushyDrink(item?.name);
+  const initialTemp =
+    initialData?.temperature ||
+    (isSlushy ? 'Cold' : (defaultHot || /no ice/i.test(initialData?.ice || '') ? 'Hot' : 'Cold'));
+
+  const [size, setSize] = useState(initialData?.size || 'Regular');
+  const [quantity, setQuantity] = useState(initialData?.quantity || 1);
+  const [temperature, setTemperature] = useState(isSlushy ? 'Cold' : initialTemp);
   const [removed, setRemoved] = useState(initialData?.removed || []);
   const [selectedAddons, setSelectedAddons] = useState(initialData?.addOns || []);
-  const [ice, setIce] = useState(initialData?.ice || '');
-  const [sugar, setSugar] = useState(initialData?.sugar || '');
+  const [ice, setIce] = useState(normalizeIce(initialData?.ice, 'Regular Ice'));
+  const [sugar, setSugar] = useState(normalizeSugar(initialData?.sugar, 'Regular Sugar'));
   const [specialInstructions, setSpecialInstructions] = useState(initialData?.notes || '');
 
   useEffect(() => {
@@ -55,24 +68,35 @@ export default function CustomerCustomizationModal({
   }
 
   const basePrice = Number(item.price) || 0;
+  const sizeCost = size === 'Large' ? LARGE_SIZE_SURCHARGE : 0;
   const addonsTotal = selectedAddons.length * CUSTOMER_ADDON_PRICE;
-  const unitTotal = basePrice + addonsTotal;
+  const unitPrice = basePrice + sizeCost + addonsTotal;
+  const itemTotal = Number((unitPrice * quantity).toFixed(2));
 
   const removableConstituents = (item.constituentItems || [])
     .map(labelOf)
     .filter((name) => !isPackaging(name));
 
   function handleSave() {
+    const finalConstituents = [
+      ...(item.constituentItems || []).map(labelOf),
+      ...(size === 'Large' ? ['24oz cup'] : [])
+    ];
+
     onConfirm({
       productName: item.name,
       basePrice,
-      sugar,
-      ice,
+      size,
+      quantity,
+      unitPrice,
+      temperature,
+      sugar: sugar || 'Regular Sugar',
+      ice: temperature === 'Hot' ? 'Hot (No Ice)' : (ice || 'Regular Ice'),
       addOns: selectedAddons,
       removed,
       notes: specialInstructions.trim(),
-      constituentItems: (item.constituentItems || []).map(labelOf),
-      itemTotal: unitTotal
+      constituentItems: finalConstituents,
+      itemTotal
     });
   }
 
@@ -91,7 +115,9 @@ export default function CustomerCustomizationModal({
             <DrinkIcon name={item.name} size={52} />
             <div>
               <h2 id="custom-modal-title">{item.name}</h2>
-              <span className="custom-modal-base-price">Base: ${basePrice.toFixed(2)}</span>
+              <span className="custom-modal-base-price">
+                Base: ${basePrice.toFixed(2)} • ${unitPrice.toFixed(2)} each
+              </span>
             </div>
           </div>
           <button className="custom-modal-close" onClick={onClose} aria-label="Close customization">✕</button>
@@ -99,6 +125,160 @@ export default function CustomerCustomizationModal({
 
         {/* Scrollable Body */}
         <div className="custom-modal-body">
+          {/* Size */}
+          <section className="custom-section">
+            <label className="custom-section-title">Size</label>
+            <div className="custom-options-grid">
+              <button
+                type="button"
+                className={`custom-pill-btn ${size === 'Regular' ? 'active' : ''}`}
+                onClick={() => setSize('Regular')}
+              >
+                Regular (16 oz)
+              </button>
+              <button
+                type="button"
+                className={`custom-pill-btn ${size === 'Large' ? 'active' : ''}`}
+                onClick={() => setSize('Large')}
+              >
+                Large (24 oz) +${LARGE_SIZE_SURCHARGE.toFixed(2)}
+              </button>
+            </div>
+          </section>
+
+          {/* Quantity */}
+          <section className="custom-section">
+            <label className="custom-section-title">Quantity</label>
+            <div className="customer-qty-stepper">
+              <button
+                type="button"
+                className="customer-qty-btn"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={quantity <= 1}
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <span className="customer-qty-val">{quantity}</span>
+              <button
+                type="button"
+                className="customer-qty-btn"
+                onClick={() => setQuantity((q) => q + 1)}
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+          </section>
+
+          {/* Temperature */}
+          <section className="custom-section">
+            <label className="custom-section-title">Temperature</label>
+            {isSlushy ? (
+              <div className="custom-options-grid">
+                <button
+                  type="button"
+                  className="custom-pill-btn active"
+                  onClick={() => setTemperature('Cold')}
+                >
+                  Icy / Blended
+                </button>
+              </div>
+            ) : (
+              <div className="custom-options-grid">
+                <button
+                  type="button"
+                  className={`custom-pill-btn ${temperature === 'Cold' ? 'active' : ''}`}
+                  onClick={() => {
+                    setTemperature('Cold');
+                    if (ice === 'Hot (No Ice)') setIce('Regular Ice');
+                  }}
+                >
+                  Cold
+                </button>
+                <button
+                  type="button"
+                  className={`custom-pill-btn ${temperature === 'Hot' ? 'active' : ''}`}
+                  onClick={() => {
+                    setTemperature('Hot');
+                    setIce('No Ice');
+                  }}
+                >
+                  Hot
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Ice Preference */}
+          <section className="custom-section">
+            <label className="custom-section-title">Ice Level</label>
+            {temperature === 'Hot' ? (
+              <p className="custom-loading-text" style={{ margin: 0 }}>
+                Hot drinks are prepared without ice.
+              </p>
+            ) : (
+              <div className="custom-options-grid">
+                {ICE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    className={`custom-pill-btn ${ice === opt ? 'active' : ''}`}
+                    onClick={() => setIce(opt)}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Sweetness Preference */}
+          <section className="custom-section">
+            <label className="custom-section-title">Sweetness Level</label>
+            <div className="custom-options-grid">
+              {SUGAR_OPTIONS.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  className={`custom-pill-btn ${sugar === opt ? 'active' : ''}`}
+                  onClick={() => setSugar(opt)}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Add-ins & Toppings */}
+          <section className="custom-section">
+            <div className="custom-section-header-flex">
+              <label className="custom-section-title">Toppings &amp; Add-ins</label>
+              <span className="custom-section-sub">+${CUSTOMER_ADDON_PRICE.toFixed(2)} each</span>
+            </div>
+
+            {loadingAddables ? (
+              <p className="custom-loading-text">Loading fresh toppings...</p>
+            ) : (
+              <div className="custom-options-grid">
+                {addableItems.map((addon) => {
+                  const name = typeof addon === 'string' ? addon : addon.name || addon.item_name;
+                  const isSelected = selectedAddons.includes(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      className={`custom-pill-btn ${isSelected ? 'active' : ''}`}
+                      onClick={() => toggleAddon(name)}
+                    >
+                      <span>{isSelected ? `✓ ${name}` : `+ ${name}`}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
           {/* Base Recipe Ingredients (Included) */}
           {removableConstituents.length > 0 && (
             <section className="custom-section">
@@ -124,83 +304,6 @@ export default function CustomerCustomizationModal({
             </section>
           )}
 
-          {/* Sweetness Preference */}
-          <section className="custom-section">
-            <label className="custom-section-title">Sweetness Level</label>
-            <div className="custom-options-grid">
-              <button
-                type="button"
-                className={`custom-pill-btn ${sugar === '' ? 'active' : ''}`}
-                onClick={() => setSugar('')}
-              >
-                Regular Sugar (Default)
-              </button>
-              {SUGAR_OPTIONS.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  className={`custom-pill-btn ${sugar === opt ? 'active' : ''}`}
-                  onClick={() => setSugar(sugar === opt ? '' : opt)}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Ice Preference */}
-          <section className="custom-section">
-            <label className="custom-section-title">Ice Level</label>
-            <div className="custom-options-grid">
-              <button
-                type="button"
-                className={`custom-pill-btn ${ice === '' ? 'active' : ''}`}
-                onClick={() => setIce('')}
-              >
-                Regular Ice (Default)
-              </button>
-              {ICE_OPTIONS.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  className={`custom-pill-btn ${ice === opt ? 'active' : ''}`}
-                  onClick={() => setIce(ice === opt ? '' : opt)}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Add-ins & Toppings */}
-          <section className="custom-section">
-            <div className="custom-section-header-flex">
-              <label className="custom-section-title">Toppings &amp; Add-ins</label>
-              <span className="custom-section-sub">+$0.50 each</span>
-            </div>
-
-            {loadingAddables ? (
-              <p className="custom-loading-text">Loading fresh toppings...</p>
-            ) : (
-              <div className="custom-options-grid">
-                {addableItems.map((addon) => {
-                  const name = typeof addon === 'string' ? addon : addon.name || addon.item_name;
-                  const isSelected = selectedAddons.includes(name);
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      className={`custom-pill-btn ${isSelected ? 'active' : ''}`}
-                      onClick={() => toggleAddon(name)}
-                    >
-                      <span>{isSelected ? `✓ ${name}` : `+ ${name}`}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
           {/* Special Instructions */}
           <section className="custom-section">
             <label className="custom-section-title" htmlFor="special-notes-input">Special Instructions (Optional)</label>
@@ -220,14 +323,14 @@ export default function CustomerCustomizationModal({
         <div className="custom-modal-footer">
           <div className="custom-footer-price">
             <span className="footer-price-label">Item Total</span>
-            <span className="footer-price-val">${unitTotal.toFixed(2)}</span>
+            <span className="footer-price-val">${itemTotal.toFixed(2)}</span>
           </div>
           <div className="custom-footer-actions">
             <button type="button" className="custom-cancel-btn" onClick={onClose}>
               Cancel
             </button>
             <button type="button" className="custom-confirm-btn" onClick={handleSave}>
-              {initialData ? 'Update Item' : 'Add to Bag'} · ${unitTotal.toFixed(2)}
+              {initialData ? 'Update Item' : `Add ${quantity > 1 ? `${quantity} ` : ''}to Bag`} · ${itemTotal.toFixed(2)}
             </button>
           </div>
         </div>

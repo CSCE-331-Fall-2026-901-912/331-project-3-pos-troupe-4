@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import {
+  ADDON_PRICE as CUSTOMER_ADDON_PRICE,
+  LARGE_SIZE_SURCHARGE,
+  mergeOrAddCartItem,
+  updateCartItemAt,
+  updateCartQuantityAt,
+} from '../../utils/drinkCategories';
 
-export const CUSTOMER_ADDON_PRICE = 0.50;
+export { CUSTOMER_ADDON_PRICE, LARGE_SIZE_SURCHARGE };
 
 const CustomerCartContext = createContext(null);
 
@@ -51,11 +58,15 @@ export function CustomerCartProvider({ children }) {
   }
 
   function addItem(item) {
-    setItems((prev) => [...prev, item]);
+    setItems((prev) => mergeOrAddCartItem(prev, item));
   }
 
   function updateItem(index, updatedItem) {
-    setItems((prev) => prev.map((item, i) => (i === index ? updatedItem : item)));
+    setItems((prev) => updateCartItemAt(prev, index, updatedItem));
+  }
+
+  function updateQuantity(index, newQty) {
+    setItems((prev) => updateCartQuantityAt(prev, index, newQty));
   }
 
   function removeItem(index) {
@@ -68,7 +79,7 @@ export function CustomerCartProvider({ children }) {
 
   function reorder(pastItems) {
     if (!Array.isArray(pastItems)) return;
-    setItems((prev) => [...prev, ...pastItems]);
+    setItems((prev) => pastItems.reduce((acc, it) => mergeOrAddCartItem(acc, it), prev));
   }
 
   const subtotal = useMemo(() => {
@@ -84,13 +95,14 @@ export function CustomerCartProvider({ children }) {
   }, [subtotal, tax]);
 
   const totalItemCount = useMemo(() => {
-    return items.length;
+    return items.reduce((sum, item) => sum + (item.quantity || 1), 0);
   }, [items]);
 
   const value = {
     items,
     addItem,
     updateItem,
+    updateQuantity,
     removeItem,
     clearCart,
     reorder,

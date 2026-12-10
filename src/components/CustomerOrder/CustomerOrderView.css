@@ -343,12 +343,56 @@
   transition: transform 0.15s ease;
 }
 
+.drink-card-badges {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  right: 2.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  z-index: 4;
+}
+
+.drink-card-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  line-height: 1.2;
+}
+
+.drink-card-badge--icy {
+  background: #ecfeff;
+  color: #0e7490;
+  border: 1px solid #a5f3fc;
+}
+
+.drink-card-badge--seasonal {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.drink-card-badge--hot {
+  background: #ffedd5;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.drink-card-badge--caffeine {
+  background: #fdf2e9;
+  color: #7c2d12;
+  border: 1px solid #fed7aa;
+}
+
 .drink-fav-heart:hover {
   transform: scale(1.15);
 }
 
 .drink-card-visual {
   cursor: pointer;
+  margin-top: 1.15rem;
   margin-bottom: 0.5rem;
 }
 
@@ -597,6 +641,70 @@
 .pill-extra {
   font-size: 0.75rem;
   opacity: 0.85;
+}
+
+.customer-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.25rem 0.45rem;
+  width: fit-content;
+}
+
+.customer-qty-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.customer-qty-btn:hover:not(:disabled) {
+  background: #d9f0e1;
+  border-color: #2e6f5e;
+  color: #2e6f5e;
+}
+
+.customer-qty-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.customer-qty-val {
+  min-width: 24px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.customer-qty-stepper--sm {
+  gap: 0.3rem;
+  padding: 0.15rem 0.3rem;
+  border-radius: 8px;
+}
+
+.customer-qty-btn--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 0.9rem;
+  border-radius: 5px;
+}
+
+.customer-qty-val--sm {
+  min-width: 18px;
+  font-size: 0.82rem;
 }
 
 .custom-notes-input {

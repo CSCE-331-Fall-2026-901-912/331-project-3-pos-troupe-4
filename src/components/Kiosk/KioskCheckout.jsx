@@ -2,6 +2,7 @@ import { useState } from "react";
 import { placeOrder } from "../../api";
 import { useKioskCart } from "./KioskCartHandling";
 import CustomerCheckout from "../CustomerCheckout";
+import { expandCartItemsForOrder } from "../../utils/drinkCategories";
 import "../../page-styles/KioskMainPage.css";
 
 const KIOSK_EMPLOYEE_ID = 0;
@@ -9,6 +10,7 @@ const KIOSK_EMPLOYEE_ID = 0;
 export default function CheckoutPage({ onBack, onDone, onModify }) {
     const {
         items,
+        updateQuantity,
         removeItem,
         clearCart,
         setCustomerName,
@@ -81,21 +83,7 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                 smsConsent: Boolean(customer.smsConsent && customer.customerPhone),
                 emailConsent: Boolean(customer.emailConsent && customer.customerEmail),
 
-                items: items.map((item) => ({
-                    productName: item.productName,
-
-                    selectAddOns: (item.addOns || []).map((name) => ({
-                        itemName: name,
-                        isAddition: true
-                    })),
-
-                    finalConstituentItems: [
-                        ...(item.constituentItems || []).filter(
-                            (name) => !(item.removed || []).includes(name)
-                        ),
-                        ...(item.addOns || [])
-                    ]
-                }))
+                items: expandCartItemsForOrder(items)
             };
 
             const response = await placeOrder(order);
@@ -128,11 +116,18 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                 <p className="checkout-empty">Your order is empty.</p>
             ) : (
                 <ul className="checkout-list">
-                    {items.map((item, index) => (
+                    {items.map((item, index) => {
+                        const qty = item.quantity || 1;
+                        const unitPrice = Number(item.unitPrice) || ((Number(item.itemTotal) || 0) / qty);
+                        return (
                         <li key={index} className="checkout-item">
                             <div className="checkout-item-detail">
                                 <span className="checkout-item-name">
-                                    {item.productName}
+                                    {qty > 1 ? `${qty}x ` : ''}{item.productName}
+                                </span>
+
+                                <span className="checkout-mod">
+                                    {item.size || 'Regular'}{item.temperature ? ` • ${item.temperature}` : ''}
                                 </span>
 
                                 {(item.removed || []).map((name) => (
@@ -167,7 +162,12 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                             </div>
 
                             <span className="checkout-item-price">
-                                ${item.itemTotal.toFixed(2)}
+                                ${Number(item.itemTotal || 0).toFixed(2)}
+                                {qty > 1 && (
+                                    <small style={{ display: 'block', fontSize: '0.76rem', color: '#64748b', fontWeight: 500 }}>
+                                        ${unitPrice.toFixed(2)} ea
+                                    </small>
+                                )}
                             </span>
 
                             <div
@@ -175,9 +175,32 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                                 style={{
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '8px'
+                                    gap: '8px',
+                                    flexWrap: 'wrap'
                                 }}
                             >
+                                <div className="kiosk-qty-stepper">
+                                    <button
+                                        type="button"
+                                        className="kiosk-qty-btn"
+                                        style={{ width: '28px', height: '28px', fontSize: '1rem' }}
+                                        onClick={() => updateQuantity(index, qty - 1)}
+                                        aria-label={`Decrease quantity of ${item.productName}`}
+                                    >
+                                        −
+                                    </button>
+                                    <span className="kiosk-qty-val" style={{ fontSize: '0.95rem', minWidth: '20px' }}>{qty}</span>
+                                    <button
+                                        type="button"
+                                        className="kiosk-qty-btn"
+                                        style={{ width: '28px', height: '28px', fontSize: '1rem' }}
+                                        onClick={() => updateQuantity(index, qty + 1)}
+                                        aria-label={`Increase quantity of ${item.productName}`}
+                                    >
+                                        +
+                                    </button>
+                                </div>
+
                                 {onModify && (
                                     <button
                                         type="button"
@@ -198,7 +221,8 @@ export default function CheckoutPage({ onBack, onDone, onModify }) {
                                 </button>
                             </div>
                         </li>
-                    ))}
+                        );
+                    })}
                 </ul>
             )}
             

@@ -520,19 +520,16 @@ export function computeRecommendations(menuItems, quiz, stats = null) {
 export function buildRecommendedCustomization(rec, quiz) {
   const { traits, drink } = rec;
 
-  // Derive Sugar Level matching CustomerCustomizationModal options
-  let sugar = '';
-  if (quiz.sweetness === 'subtle') sugar = '- Less Sugar';
-  else if (quiz.sweetness === 'sweet') sugar = '+ Extra Sugar';
-  else if (quiz.sweetness === 'balanced') sugar = '- Half Sugar';
+  let sugar = 'Regular Sugar';
+  if (quiz.sweetness === 'subtle') sugar = 'Less Sugar';
+  else if (quiz.sweetness === 'sweet') sugar = 'Extra Sugar';
+  else if (quiz.sweetness === 'balanced') sugar = 'Half Sugar';
 
-  // Derive Ice Level matching CustomerCustomizationModal options
-  let ice = '';
-  if (quiz.temp === 'hot') ice = '- No Ice';
-  else if (quiz.temp === 'blended') ice = '+ Extra Ice';
-  else if (quiz.temp === 'iced') ice = '';
+  const temperature = quiz.temp === 'hot' ? 'Hot' : 'Cold';
+  let ice = 'Regular Ice';
+  if (temperature === 'Hot') ice = 'Hot (No Ice)';
+  else if (quiz.temp === 'blended') ice = 'Extra Ice';
 
-  // Derive Add-Ons
   const addOns = [...(traits.signatureAddOns || [])];
   if (quiz.texture === 'popping' && !addOns.includes('Strawberry Popping Boba')) {
     addOns.push('Strawberry Popping Boba');
@@ -540,15 +537,20 @@ export function buildRecommendedCustomization(rec, quiz) {
     addOns.push('Tapioca Pearl Boba');
   }
 
+  const unitPrice = Number(drink.price) + addOns.length * 0.50;
+
   return {
     productName: rec.productName,
-    size: 'Large',
+    size: 'Regular',
+    quantity: 1,
+    temperature,
     sugar,
     ice,
     addOns,
     removed: [],
     basePrice: Number(drink.price),
-    itemTotal: Number(drink.price) + addOns.length * 0.75,
+    unitPrice,
+    itemTotal: unitPrice,
     quizDerived: true
   };
 }

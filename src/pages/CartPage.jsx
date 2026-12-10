@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { placeOrder } from '../api';
 import { useCart } from '../components/Cashier/CartHandling';
 import CustomerCheckout from '../components/CustomerCheckout';
+import { expandCartItemsForOrder } from '../utils/drinkCategories';
 
 import '../page-styles/CashierCart.css';
 import '../page-styles/Cashier.css';
@@ -124,23 +125,7 @@ export default function CartPage() {
 
       // Build the order using the selected customer information.
       // Expand items by quantity so database records each cup individually
-      const expandedItems = items.flatMap((item) => {
-        const singleItem = {
-          productName: item.productName,
-          selectAddOns: (item.addOns || []).map((name) => ({
-            itemName: name,
-            isAddition: true
-          })),
-          finalConstituentItems: [
-            ...(item.constituentItems || []).filter(
-              (name) => !(item.removed || []).includes(name)
-            ),
-            ...(item.addOns || [])
-          ]
-        };
-        const count = Math.max(1, parseInt(item.quantity, 10) || 1);
-        return Array.from({ length: count }, () => singleItem);
-      });
+      const expandedItems = expandCartItemsForOrder(items);
 
       const order = {
         employeeId,

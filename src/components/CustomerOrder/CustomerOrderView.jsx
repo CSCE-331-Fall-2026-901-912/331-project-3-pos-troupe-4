@@ -10,7 +10,13 @@ import OrderNotificationSystem from './OrderNotificationSystem';
 import DrinkRecommendationModal from '../Recommendation/DrinkRecommendationModal';
 import RecommendationFeedbackCard from '../Recommendation/RecommendationFeedbackCard';
 import AIAssistant from '../Kiosk/AIAssistant/AIAssistant';
-import { matchesDrinkCategory } from '../../utils/drinkCategories';
+import {
+  matchesDrinkCategory,
+  MENU_CATEGORIES,
+  getDrinkBadges,
+  ADDON_PRICE,
+  LARGE_SIZE_SURCHARGE,
+} from '../../utils/drinkCategories';
 import './CustomerOrderView.css';
 
 export default function CustomerOrderView({ isMobile = false, isSimulated = false }) {
@@ -133,9 +139,15 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
   }
 
   function handleEditCartItem(cartItem, index) {
+    const qty = cartItem.quantity || 1;
+    const unit = Number(cartItem.unitPrice) || ((Number(cartItem.itemTotal) || 0) / qty);
+    const derivedBase = Math.max(
+      0,
+      unit - (cartItem.addOns?.length || 0) * 0.50 - (cartItem.size === 'Large' ? LARGE_SIZE_SURCHARGE : 0)
+    );
     const rawMenu = menuItems.find((m) => m.name === cartItem.productName) || {
       name: cartItem.productName,
-      price: cartItem.basePrice || cartItem.itemTotal,
+      price: cartItem.basePrice || derivedBase,
       constituentItems: cartItem.constituentItems || []
     };
     setCustomizingItem(rawMenu);
@@ -376,41 +388,16 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
                 >
                   ✨ Find Me a Drink
                 </button>
-                <button
-                  type="button"
-                  className={`category-pill ${activeCategory === 'all' ? 'active' : ''}`}
-                  onClick={() => setActiveCategory('all')}
-                >
-                  All Drinks
-                </button>
-                <button
-                  type="button"
-                  className={`category-pill ${activeCategory === 'milk-tea' ? 'active' : ''}`}
-                  onClick={() => setActiveCategory('milk-tea')}
-                >
-                  🧋 Milk Teas
-                </button>
-                <button
-                  type="button"
-                  className={`category-pill ${activeCategory === 'fruit-tea' ? 'active' : ''}`}
-                  onClick={() => setActiveCategory('fruit-tea')}
-                >
-                  🍓 Fruit &amp; Green
-                </button>
-                <button
-                  type="button"
-                  className={`category-pill ${activeCategory === 'slushy' ? 'active' : ''}`}
-                  onClick={() => setActiveCategory('slushy')}
-                >
-                  🍧 Slushies &amp; Icy
-                </button>
-                <button
-                  type="button"
-                  className={`category-pill ${activeCategory === 'specialty' ? 'active' : ''}`}
-                  onClick={() => setActiveCategory('specialty')}
-                >
-                  ☕ Specialties
-                </button>
+                {MENU_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`category-pill ${activeCategory === cat.id ? 'active' : ''}`}
+                    onClick={() => setActiveCategory(cat.id)}
+                  >
+                    {cat.icon} {cat.label}
+                  </button>
+                ))}
                 {profile.favorites && profile.favorites.length > 0 && (
                   <button
                     type="button"
@@ -452,8 +439,18 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
               <div className="customer-drinks-grid">
                 {filteredMenu.map((drink) => {
                   const isFav = profile.favorites?.includes(drink.name);
+                  const badges = getDrinkBadges(drink.name);
                   return (
                     <article key={drink.id || drink.name} className="drink-card">
+                      {badges.length > 0 && (
+                        <div className="drink-card-badges">
+                          {badges.map((b, i) => (
+                            <span key={i} className={`drink-card-badge drink-card-badge--${b.type}`}>
+                              {b.label}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       <button
                         type="button"
                         className={`drink-fav-heart ${isFav ? 'is-fav' : ''}`}
@@ -530,6 +527,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
         <CustomerCustomizationModal
           item={customizingItem}
           initialData={initialCustomData}
+          defaultHot={activeCategory === 'hot'}
           onClose={() => {
             setCustomizingItem(null);
             setInitialCustomData(null);

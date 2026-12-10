@@ -3,6 +3,7 @@ import { useCustomerCart } from './CustomerCartContext';
 import { placeOrder } from '../../api';
 import DrinkIcon from '../Kiosk/DrinkIcon';
 import CustomerCheckout from '../CustomerCheckout';
+import { expandCartItemsForOrder } from '../../utils/drinkCategories';
 
 
 export default function CustomerCartDrawer({
@@ -15,6 +16,7 @@ export default function CustomerCartDrawer({
 }) {
   const {
     items,
+    updateQuantity,
     removeItem,
     clearCart,
     subtotal,
@@ -107,19 +109,7 @@ export default function CustomerCartDrawer({
         smsConsent: finalSmsConsent,
         emailConsent: finalEmailConsent,
         orderStatus: 'In Queue',
-        items: items.map((item) => ({
-          productName: item.productName,
-          selectAddOns: (item.addOns || []).map((name) => ({
-            itemName: name,
-            isAddition: true
-          })),
-          finalConstituentItems: [
-            ...(item.constituentItems || []).filter(
-              (name) => !(item.removed || []).includes(name)
-            ),
-            ...(item.addOns || [])
-          ]
-        }))
+        items: expandCartItemsForOrder(items)
       };
 
       const response = await placeOrder(orderPayload);
@@ -137,7 +127,9 @@ export default function CustomerCartDrawer({
         phone: finalPhone || '',
         email: finalEmail || '',
         totalPrice: total,
-        itemsSummary: items.map((item) => item.productName).join(', '),
+        itemsSummary: items
+          .map((item) => ((item.quantity || 1) > 1 ? `${item.quantity}x ${item.productName}` : item.productName))
+          .join(', '),
         dateTime: new Date().toISOString(),
         items: placedItems
       });
@@ -218,7 +210,10 @@ export default function CustomerCartDrawer({
               </div>
             ) : (
               <div className="cart-items-list">
-                {items.map((item, idx) => (
+                {items.map((item, idx) => {
+                  const qty = item.quantity || 1;
+                  const unitPrice = Number(item.unitPrice) || ((Number(item.itemTotal) || 0) / qty);
+                  return (
                   <div key={idx} className="cart-item-card">
                     <div className="cart-item-thumb">
                       <DrinkIcon name={item.productName} size={44} />
@@ -227,14 +222,23 @@ export default function CustomerCartDrawer({
                     <div className="cart-item-info">
                       <div className="cart-item-top">
                         <span className="cart-item-name">
-                          {item.productName}
+                          {qty > 1 ? `${qty}x ` : ''}{item.productName}
                         </span>
                         <span className="cart-item-price">
                           ${Number(item.itemTotal || 0).toFixed(2)}
+                          {qty > 1 && (
+                            <small style={{ display: 'block', fontSize: '0.7rem', color: '#64748b', fontWeight: 500, textAlign: 'right' }}>
+                              ${unitPrice.toFixed(2)} ea
+                            </small>
+                          )}
                         </span>
                       </div>
 
                       <div className="cart-item-specs">
+                        <span className="spec-tag">
+                          {item.size || 'Regular'}{item.temperature ? ` • ${item.temperature}` : ''}
+                        </span>
+
                         {item.sugar && (
                           <span className="spec-tag">{item.sugar}</span>
                         )}
@@ -266,31 +270,54 @@ export default function CustomerCartDrawer({
                         </div>
                       )}
 
-                      <div className="cart-item-actions">
-                        <button
-                          type="button"
-                          className="cart-action-link"
-                          onClick={() => {
-                            onEditItem(item, idx);
-                            onClose();
-                          }}
-                        >
-                          Modify
-                        </button>
+                      <div className="cart-item-actions" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                          <button
+                            type="button"
+                            className="cart-action-link"
+                            onClick={() => {
+                              onEditItem(item, idx);
+                              onClose();
+                            }}
+                          >
+                            Modify
+                          </button>
 
-                        <span className="cart-action-sep">•</span>
+                          <span className="cart-action-sep">•</span>
 
-                        <button
-                          type="button"
-                          className="cart-action-link text-danger"
-                          onClick={() => removeItem(idx)}
-                        >
-                          Remove
-                        </button>
+                          <button
+                            type="button"
+                            className="cart-action-link text-danger"
+                            onClick={() => removeItem(idx)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+
+                        <div className="customer-qty-stepper customer-qty-stepper--sm">
+                          <button
+                            type="button"
+                            className="customer-qty-btn customer-qty-btn--sm"
+                            onClick={() => updateQuantity(idx, qty - 1)}
+                            aria-label={`Decrease quantity of ${item.productName}`}
+                          >
+                            −
+                          </button>
+                          <span className="customer-qty-val customer-qty-val--sm">{qty}</span>
+                          <button
+                            type="button"
+                            className="customer-qty-btn customer-qty-btn--sm"
+                            onClick={() => updateQuantity(idx, qty + 1)}
+                            aria-label={`Increase quantity of ${item.productName}`}
+                          >
+                            +
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )
           ) : (

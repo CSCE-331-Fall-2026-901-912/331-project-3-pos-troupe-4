@@ -635,6 +635,7 @@
 
 /* Card Improvements & Drink Icons */
 .kiosk-button {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -647,6 +648,95 @@
     cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     text-align: center;
+}
+
+.kiosk-card-badges {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    z-index: 2;
+}
+
+.kiosk-card-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    line-height: 1.2;
+}
+
+.kiosk-card-badge--icy {
+    background: #ecfeff;
+    color: #0e7490;
+    border: 1px solid #a5f3fc;
+}
+
+.kiosk-card-badge--seasonal {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+.kiosk-card-badge--hot {
+    background: #ffedd5;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+.kiosk-card-badge--caffeine {
+    background: #fdf2e9;
+    color: #7c2d12;
+    border: 1px solid #fed7aa;
+}
+
+.kiosk-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-strong, #cbd5e1);
+    border-radius: 8px;
+    padding: 4px 8px;
+    width: fit-content;
+}
+
+.kiosk-qty-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border-strong, #cbd5e1);
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kiosk-qty-btn:hover:not(:disabled) {
+    background: var(--accent-color, #D9F0E1);
+    border-color: var(--primary-color, #2E6F5E);
+    color: var(--primary-color, #2E6F5E);
+}
+
+.kiosk-qty-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.kiosk-qty-val {
+    min-width: 26px;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--font-color, #1e293b);
 }
 
 .kiosk-button:hover {

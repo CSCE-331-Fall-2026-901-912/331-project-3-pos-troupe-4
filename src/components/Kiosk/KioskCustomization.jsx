@@ -1,22 +1,42 @@
 import { useEffect, useState } from 'react';
 import '../../page-styles/KioskMainPage.css';
 import { getAddableItems } from '../../api';
-import { ADDON_PRICE } from './KioskCartHandling';
+import { ADDON_PRICE, LARGE_SIZE_SURCHARGE } from './KioskCartHandling';
 import DrinkIcon from './DrinkIcon';
+import {
+  ICE_OPTIONS,
+  SUGAR_OPTIONS,
+  isSlushyDrink,
+  normalizeIce,
+  normalizeSugar,
+} from '../../utils/drinkCategories';
 
-const labelOf = (x) => (typeof x === 'string' ? x : x.name);
+const labelOf = (x) => (typeof x === 'string' ? x : x?.name || '');
 const isPackaging = (name) => /cup|lid|napkin|straw|sleeve|seal|bag/i.test(name);
-const ICE_OPTIONS = ['- No Ice', '- Less Ice', '+ Extra Ice'];
-const SUGAR_OPTIONS = ['- Less Sugar', '- Half Sugar', '+ Extra Sugar'];
 
-export default function CustomizationScreen({ item, initialCustomization, onCancel, onConfirm }) {
+export default function CustomizationScreen({
+  item,
+  initialCustomization,
+  defaultHot = false,
+  onCancel,
+  onConfirm,
+}) {
   const [addable, setAddable] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const isSlushy = isSlushyDrink(item?.name);
+  const initialTemp =
+    initialCustomization?.temperature ||
+    (isSlushy ? 'Cold' : (defaultHot || /no ice/i.test(initialCustomization?.ice || '') ? 'Hot' : 'Cold'));
+
+  const [size, setSize] = useState(initialCustomization?.size || 'Regular');
+  const [quantity, setQuantity] = useState(initialCustomization?.quantity || 1);
+  const [temperature, setTemperature] = useState(isSlushy ? 'Cold' : initialTemp);
   const [removed, setRemoved] = useState(initialCustomization?.removed || []);
-  const [addIns, setAddIns] = useState(initialCustomization?.addOns || []);
-  const [ice, setIce] = useState(initialCustomization?.ice || '');
-  const [sugar, setSugar] = useState(initialCustomization?.sugar || '');
+  const [addIns, setAddIns] = useState((initialCustomization?.addOns || []).map(labelOf));
+  const [ice, setIce] = useState(normalizeIce(initialCustomization?.ice, 'Regular Ice'));
+  const [sugar, setSugar] = useState(normalizeSugar(initialCustomization?.sugar, 'Regular Sugar'));
 
   useEffect(() => {
     let cancelled = false;
@@ -53,16 +73,27 @@ export default function CustomizationScreen({ item, initialCustomization, onCanc
   }
 
   const basePrice = Number(item.price) || 0;
-  const total = basePrice + addIns.length * ADDON_PRICE;
+  const sizeCost = size === 'Large' ? LARGE_SIZE_SURCHARGE : 0;
+  const unitPrice = basePrice + sizeCost + addIns.length * ADDON_PRICE;
+  const total = Number((unitPrice * quantity).toFixed(2));
 
   function handleConfirm() {
+    const finalConstituents = [
+      ...(item.constituentItems ?? []).map(labelOf),
+      ...(size === 'Large' ? ['24oz cup'] : []),
+    ];
+
     onConfirm({
       productName: item.name,
-      constituentItems: (item.constituentItems ?? []).map(labelOf),
+      size,
+      quantity,
+      unitPrice,
+      temperature,
+      constituentItems: finalConstituents,
       addOns: addIns.map(labelOf),
       removed,
-      ice,
-      sugar,
+      ice: temperature === 'Hot' ? 'Hot (No Ice)' : (ice || 'Regular Ice'),
+      sugar: sugar || 'Regular Sugar',
       itemTotal: total,
     });
   }
@@ -71,11 +102,14 @@ export default function CustomizationScreen({ item, initialCustomization, onCanc
     return (
       <section>
         <h3>{title}</h3>
-        <div className='option-grid'>
+        <div className="option-grid">
           {options.map((option) => (
-            <button key={option}
+            <button
+              key={option}
+              type="button"
               className={`option-button ${value === option ? 'selected' : ''}`}
-              onClick={() => onChange(value === option ? '' : option)}>
+              onClick={() => onChange(option)}
+            >
               {option}
             </button>
           ))}
@@ -93,29 +127,120 @@ export default function CustomizationScreen({ item, initialCustomization, onCanc
             {initialCustomization ? 'Modifying: ' : 'Customize '}{item.name}
           </h2>
           <span style={{ fontSize: '1rem', color: 'var(--font-muted, #64748b)', fontWeight: 500 }}>
-            Base Price: ${basePrice.toFixed(2)}
+            Base Price: ${basePrice.toFixed(2)} • ${unitPrice.toFixed(2)} each
           </span>
         </div>
       </header>
 
-      {(item.constituentItems ?? []).filter((c) => !isPackaging(labelOf(c))).length > 0 && (
-        <section>
-          <h3>Included ingredients (tap to omit)</h3>
+      {/* Size */}
+      <section>
+        <h3>Size</h3>
+        <div className="option-grid">
+          <button
+            type="button"
+            className={`option-button ${size === 'Regular' ? 'selected' : ''}`}
+            onClick={() => setSize('Regular')}
+          >
+            Regular (16 oz)
+          </button>
+          <button
+            type="button"
+            className={`option-button ${size === 'Large' ? 'selected' : ''}`}
+            onClick={() => setSize('Large')}
+          >
+            Large (24 oz) +${LARGE_SIZE_SURCHARGE.toFixed(2)}
+          </button>
+        </div>
+      </section>
+
+      {/* Quantity */}
+      <section>
+        <h3>Quantity</h3>
+        <div className="kiosk-qty-stepper">
+          <button
+            type="button"
+            className="kiosk-qty-btn"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            disabled={quantity <= 1}
+            aria-label="Decrease quantity"
+          >
+            −
+          </button>
+          <span className="kiosk-qty-val">{quantity}</span>
+          <button
+            type="button"
+            className="kiosk-qty-btn"
+            onClick={() => setQuantity((q) => q + 1)}
+            aria-label="Increase quantity"
+          >
+            +
+          </button>
+        </div>
+      </section>
+
+      {/* Temperature */}
+      <section>
+        <h3>Temperature</h3>
+        {isSlushy ? (
           <div className="option-grid">
-            {(item.constituentItems ?? [])
-              .filter((c) => !isPackaging(labelOf(c)))
-              .map((c) => {
-                const label = labelOf(c);
-                const isRemoved = removed.includes(label);
-                return (
-                  <button key={label} className={`option-button ${isRemoved ? 'removed' : ''}`} onClick={() => toggleRemoved(label)}>
-                    {isRemoved ? `No ${label}` : label}
-                  </button>
-                );
-              })}
+            <button
+              type="button"
+              className="option-button selected"
+              onClick={() => setTemperature('Cold')}
+            >
+              Icy / Blended
+            </button>
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="option-grid">
+            <button
+              type="button"
+              className={`option-button ${temperature === 'Cold' ? 'selected' : ''}`}
+              onClick={() => {
+                setTemperature('Cold');
+                if (ice === 'Hot (No Ice)') setIce('Regular Ice');
+              }}
+            >
+              Cold
+            </button>
+            <button
+              type="button"
+              className={`option-button ${temperature === 'Hot' ? 'selected' : ''}`}
+              onClick={() => {
+                setTemperature('Hot');
+                setIce('No Ice');
+              }}
+            >
+              Hot
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Ice Level */}
+      <section>
+        <h3>Ice Level</h3>
+        {temperature === 'Hot' ? (
+          <p className="muted" style={{ margin: '0.25rem 0', fontSize: '0.95rem' }}>
+            Hot drinks are prepared without ice.
+          </p>
+        ) : (
+          <div className="option-grid">
+            {ICE_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={`option-button ${ice === option ? 'selected' : ''}`}
+                onClick={() => setIce(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <ChoiceSection title="Sweetness Level" options={SUGAR_OPTIONS} value={sugar} onChange={setSugar} />
 
       <section>
         <h3>Available Add-ins &amp; Toppings (+${ADDON_PRICE.toFixed(2)} each)</h3>
@@ -126,16 +251,42 @@ export default function CustomizationScreen({ item, initialCustomization, onCanc
             const label = labelOf(addIn);
             const selected = addIns.some((selected) => labelOf(selected) === label);
             return (
-              <button key={label} className={`option-button ${selected ? 'selected' : ''}`} onClick={() => toggleAddIn(addIn)}>
-                +{label}
+              <button
+                key={label}
+                type="button"
+                className={`option-button ${selected ? 'selected' : ''}`}
+                onClick={() => toggleAddIn(addIn)}
+              >
+                {selected ? `✓ ${label}` : `+ ${label}`}
               </button>
             );
           })}
         </div>
       </section>
 
-      <ChoiceSection title="Ice Level" options={ICE_OPTIONS} value={ice} onChange={setIce} />
-      <ChoiceSection title="Sweetness Level" options={SUGAR_OPTIONS} value={sugar} onChange={setSugar} />
+      {(item.constituentItems ?? []).filter((c) => !isPackaging(labelOf(c))).length > 0 && (
+        <section>
+          <h3>Included Ingredients (tap to omit)</h3>
+          <div className="option-grid">
+            {(item.constituentItems ?? [])
+              .filter((c) => !isPackaging(labelOf(c)))
+              .map((c) => {
+                const label = labelOf(c);
+                const isRemoved = removed.includes(label);
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    className={`option-button ${isRemoved ? 'removed' : ''}`}
+                    onClick={() => toggleRemoved(label)}
+                  >
+                    {isRemoved ? `✕ No ${label}` : `✓ ${label}`}
+                  </button>
+                );
+              })}
+          </div>
+        </section>
+      )}
 
       {/* Fixed running subtotal bottom bar matching main kiosk screen */}
       <div className="order-bar">
@@ -157,7 +308,7 @@ export default function CustomizationScreen({ item, initialCustomization, onCanc
             className="checkout-button"
             onClick={handleConfirm}
           >
-            {initialCustomization ? 'Save Changes' : 'Add to Order'} • ${total.toFixed(2)}
+            {initialCustomization ? 'Save Changes' : `Add ${quantity > 1 ? `${quantity} ` : ''}to Order`} • ${total.toFixed(2)}
           </button>
         </div>
       </div>
