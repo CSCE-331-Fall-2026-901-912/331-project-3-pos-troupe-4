@@ -59,6 +59,12 @@
 	line-height: 1.2;
 }
 
+.product-slot__badge--icy {
+	background: #ecfeff;
+	color: #0e7490;
+	border: 1px solid #a5f3fc;
+}
+
 .product-slot__badge--seasonal {
 	background: #e0f2fe;
 	color: #0369a1;

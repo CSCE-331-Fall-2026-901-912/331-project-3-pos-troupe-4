@@ -5,6 +5,7 @@ import ProductSlot from '../components/Cashier/ProductSlot';
 import CustomizePanel from '../components/Cashier/CustomizePanel';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import { useCart } from '../components/Cashier/CartHandling';
+import { matchesDrinkCategory } from '../utils/drinkCategories';
 import '../page-styles/Cashier.css';
 import '../styles.css';
 
@@ -12,8 +13,9 @@ const CATEGORIES = [
   { id: 'all', label: 'All Drinks', icon: '🥤' },
   { id: 'milk-tea', label: 'Milk Tea', icon: '🧋' },
   { id: 'fruit-tea', label: 'Fruit Tea', icon: '🍓' },
+  { id: 'slushy', label: 'Slushy & Icy', icon: '🍧' },
   { id: 'coffee', label: 'Coffee & Caffeine', icon: '☕' },
-  { id: 'seasonal', label: 'Seasonal Specials', icon: '❄️' },
+  { id: 'seasonal', label: 'Seasonal Specials', icon: '✨' },
   { id: 'hot', label: 'Hot Drinks', icon: '🔥' },
 ];
 
@@ -70,27 +72,13 @@ export default function CashierPage({ initialCustomizing = null }) {
   }, []);
 
   const filteredProducts = useMemo(() => {
-    let list = menu.filter((p) => p.name.toLowerCase() !== 'test');
+    let list = menu.filter((p) => !/^(test|tester)$/i.test(p.name));
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q));
     }
-    if (activeCategory === 'milk-tea') {
-      list = list.filter((p) => /milk\s*tea|pearl/i.test(p.name));
-    } else if (activeCategory === 'fruit-tea') {
-      list = list.filter(
-        (p) =>
-          /green|peach|mango|burst|lychee|berry|lemonade|fruit/i.test(p.name) &&
-          !/milk\s*tea|pearl/i.test(p.name)
-      );
-    } else if (activeCategory === 'coffee') {
-      list = list.filter((p) => /coffee|creama|chai|thai|black|oolong/i.test(p.name));
-    } else if (activeCategory === 'seasonal') {
-      list = list.filter((p) => /toffee|lavender|hokkaido|caramel|burst/i.test(p.name));
-    } else if (activeCategory === 'hot') {
-      list = list.filter((p) =>
-        /chai|coffee|creama|honey chai|honey tea|honey oolong|black milk|brown sugar/i.test(p.name)
-      );
+    if (activeCategory !== 'all') {
+      list = list.filter((p) => matchesDrinkCategory(p.name, activeCategory));
     }
     return list;
   }, [menu, search, activeCategory]);

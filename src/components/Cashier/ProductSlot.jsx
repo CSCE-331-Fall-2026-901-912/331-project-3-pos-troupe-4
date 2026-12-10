@@ -1,15 +1,24 @@
 import DrinkIcon from '../Kiosk/DrinkIcon';
+import {
+	isSeasonalDrink,
+	isHotCapableDrink,
+	isCoffeeDrink,
+	isSlushyDrink
+} from '../../utils/drinkCategories';
 import './ProductSlot.css';
 
 export function getDrinkBadges(name = '') {
 	const badges = [];
-	if (/toffee|lavender|hokkaido|caramel|burst/i.test(name)) {
-		badges.push({ label: '❄️ Seasonal', type: 'seasonal' });
+	if (isSlushyDrink(name)) {
+		badges.push({ label: '🍧 Icy', type: 'icy' });
 	}
-	if (/chai|coffee|creama|honey chai|honey tea|oolong|black milk/i.test(name)) {
+	if (isSeasonalDrink(name)) {
+		badges.push({ label: '✨ Seasonal', type: 'seasonal' });
+	}
+	if (isHotCapableDrink(name)) {
 		badges.push({ label: '🔥 Hot', type: 'hot' });
 	}
-	if (/coffee|creama|chai/i.test(name)) {
+	if (isCoffeeDrink(name) && /coffee|creama|chai/i.test(name)) {
 		badges.push({ label: '☕ Coffee', type: 'caffeine' });
 	}
 	return badges;

@@ -9,6 +9,7 @@ import DrinkIcon from '../components/Kiosk/DrinkIcon';
 import WeatherBadge from '../components/Kiosk/WeatherBadge';
 import RecommendationQuiz from '../components/Kiosk/RecommendationQuiz';
 import WeatherIcon from '../components/Kiosk/WeatherIcon';
+import { matchesDrinkCategory } from '../utils/drinkCategories';
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -71,7 +72,8 @@ export default function KioskPage() {
 
   // Filter & Sort Logic
   const processedMenu = useMemo(() => {
-    let result = [...menuItems];
+    // Filter out internal test products
+    let result = menuItems.filter(item => !/^(test|tester)$/i.test(item.name));
 
     // Filter by search query
     if (search.trim()) {
@@ -80,12 +82,8 @@ export default function KioskPage() {
     }
 
     // Filter by category
-    if (category === 'milk-tea') {
-      result = result.filter(item => /milk\s*tea|pearl/i.test(item.name));
-    } else if (category === 'fruit-tea') {
-      result = result.filter(item => /green|peach|mango|burst|lychee|berry|lemonade/i.test(item.name) && !/milk/i.test(item.name));
-    } else if (category === 'specialty') {
-      result = result.filter(item => /coffee|chai|creama|honey\s*tea|caramel/i.test(item.name));
+    if (category !== 'all') {
+      result = result.filter(item => matchesDrinkCategory(item.name, category));
     }
 
     // Sort
@@ -234,6 +232,12 @@ export default function KioskPage() {
               onClick={() => setCategory('fruit-tea')}
             >
               Fruit & Green Teas
+            </button>
+            <button
+              className={`kiosk-tab ${category === 'slushy' ? 'active' : ''}`}
+              onClick={() => setCategory('slushy')}
+            >
+              🍧 Slushies & Icy
             </button>
             <button
               className={`kiosk-tab ${category === 'specialty' ? 'active' : ''}`}

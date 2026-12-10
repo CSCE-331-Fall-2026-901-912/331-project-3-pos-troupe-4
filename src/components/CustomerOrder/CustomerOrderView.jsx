@@ -10,6 +10,7 @@ import OrderNotificationSystem from './OrderNotificationSystem';
 import DrinkRecommendationModal from '../Recommendation/DrinkRecommendationModal';
 import RecommendationFeedbackCard from '../Recommendation/RecommendationFeedbackCard';
 import AIAssistant from '../Kiosk/AIAssistant/AIAssistant';
+import { matchesDrinkCategory } from '../../utils/drinkCategories';
 import './CustomerOrderView.css';
 
 export default function CustomerOrderView({ isMobile = false, isSimulated = false }) {
@@ -99,7 +100,7 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
 
   // Filter & Sort Logic
   const filteredMenu = useMemo(() => {
-    let result = [...menuItems];
+    let result = menuItems.filter((item) => !/^(test|tester)$/i.test(item.name));
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -108,12 +109,8 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
 
     if (activeCategory === 'favorites') {
       result = result.filter((item) => profile.favorites?.includes(item.name));
-    } else if (activeCategory === 'milk-tea') {
-      result = result.filter((item) => /milk\s*tea|pearl/i.test(item.name));
-    } else if (activeCategory === 'fruit-tea') {
-      result = result.filter((item) => /green|peach|mango|burst|lychee|berry|lemonade/i.test(item.name) && !/milk/i.test(item.name));
-    } else if (activeCategory === 'specialty') {
-      result = result.filter((item) => /coffee|chai|creama|honey\s*tea|caramel/i.test(item.name));
+    } else if (activeCategory !== 'all') {
+      result = result.filter((item) => matchesDrinkCategory(item.name, activeCategory));
     }
 
     if (sortBy === 'name-asc') {
@@ -399,6 +396,13 @@ export default function CustomerOrderView({ isMobile = false, isSimulated = fals
                   onClick={() => setActiveCategory('fruit-tea')}
                 >
                   🍓 Fruit &amp; Green
+                </button>
+                <button
+                  type="button"
+                  className={`category-pill ${activeCategory === 'slushy' ? 'active' : ''}`}
+                  onClick={() => setActiveCategory('slushy')}
+                >
+                  🍧 Slushies &amp; Icy
                 </button>
                 <button
                   type="button"

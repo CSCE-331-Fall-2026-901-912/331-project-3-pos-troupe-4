@@ -259,6 +259,72 @@ export const DRINK_TRAIT_CATALOG = {
     signatureAddOns: ['Strawberry Syrup', 'Coconut Syrup'],
     vibe: 'Bold black tea layered with ripe strawberry and creamy coconut aroma'
   },
+  'Caramel Coffee Frappe Slush': {
+    flavorProfile: ['bold', 'creamy', 'indulgent', 'caffeinated'],
+    temp: ['blended', 'iced'],
+    sweetness: ['sweet', 'balanced'],
+    dairy: 'dairy',
+    caffeine: 'high',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Caramel Syrup'],
+    vibe: 'Frosty ice-blended dark roast espresso swirled with sweet caramel'
+  },
+  'Mango Passion Fruit Slush': {
+    flavorProfile: ['fruity', 'refreshing'],
+    temp: ['blended', 'iced'],
+    sweetness: ['balanced', 'sweet'],
+    dairy: 'none',
+    caffeine: 'none',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Mango Syrup', 'Passion Fruit Syrup'],
+    vibe: 'Crisp crushed-ice tropical slush bursting with mango and passion fruit'
+  },
+  'Peach Lemonade Slush': {
+    flavorProfile: ['fruity', 'refreshing'],
+    temp: ['blended', 'iced'],
+    sweetness: ['balanced'],
+    dairy: 'none',
+    caffeine: 'none',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Peach Syrup'],
+    vibe: 'Zesty frozen citrus lemonade blended smooth with juicy ripe peach'
+  },
+  'Strawberry Lychee Slush': {
+    flavorProfile: ['fruity', 'refreshing'],
+    temp: ['blended', 'iced'],
+    sweetness: ['sweet', 'balanced'],
+    dairy: 'none',
+    caffeine: 'none',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Strawberry Syrup', 'Lychee Jelly'],
+    vibe: 'Icy berry slush layered with fragrant, chewy lychee jelly'
+  },
+  'Strawberry Mango Smoothie': {
+    flavorProfile: ['fruity', 'refreshing', 'sweet'],
+    temp: ['blended', 'iced'],
+    sweetness: ['sweet', 'balanced'],
+    dairy: 'none',
+    caffeine: 'none',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Strawberry Syrup', 'Mango Syrup'],
+    vibe: 'Thick frosty smoothie blending sweet strawberries and golden mango'
+  },
+  'Taro Icy Slush': {
+    flavorProfile: ['creamy', 'indulgent'],
+    temp: ['blended', 'iced'],
+    sweetness: ['balanced', 'sweet'],
+    dairy: 'dairy',
+    caffeine: 'none',
+    defaultSugar: '70%',
+    defaultIce: 'Regular Ice',
+    signatureAddOns: ['Tapioca Pearl Boba'],
+    vibe: 'Frosty purple taro slush topped with chewy brown sugar tapioca pearls'
+  },
   'Taro Pearl Milk Tea': {
     flavorProfile: ['creamy', 'indulgent'],
     temp: ['iced', 'hot'],

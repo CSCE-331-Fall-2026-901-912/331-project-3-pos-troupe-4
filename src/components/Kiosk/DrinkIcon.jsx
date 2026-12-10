@@ -32,6 +32,7 @@ export default function DrinkIcon({ name, size = 68 }) {
     secondaryColor = '#DCA042';
   }
 
+  const isSlushy = /slush|icy|smoothie|frappe|ice\s*blend/i.test(lower);
   const gradId = `drink-grad-${(name || 'default').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '')}`;
 
   return (
@@ -53,9 +54,22 @@ export default function DrinkIcon({ name, size = 68 }) {
       {/* Glass Reflection Highlight */}
       <path d="M26 40 L32 104" stroke="rgba(255,255,255,0.45)" strokeWidth="3.5" strokeLinecap="round" />
 
-      {/* Ice Cubes */}
-      <rect x="36" y="48" width="14" height="12" rx="3" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.7)" strokeWidth="1" transform="rotate(-10 43 54)" />
-      <rect x="52" y="54" width="13" height="11" rx="3" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.7)" strokeWidth="1" transform="rotate(15 58 59)" />
+      {/* Ice Cubes or Frosty Slush Cap */}
+      {isSlushy ? (
+        <>
+          <path d="M25 36 Q38 14 50 18 Q62 14 75 36 Z" fill={secondaryColor} opacity="0.92" />
+          <path d="M27 36 Q39 17 50 20 Q61 17 73 36 Z" fill="rgba(255,255,255,0.45)" />
+          <circle cx="38" cy="54" r="2.2" fill="rgba(255,255,255,0.75)" />
+          <circle cx="54" cy="48" r="2.8" fill="rgba(255,255,255,0.75)" />
+          <circle cx="62" cy="64" r="2" fill="rgba(255,255,255,0.7)" />
+          <circle cx="43" cy="70" r="2.5" fill="rgba(255,255,255,0.65)" />
+        </>
+      ) : (
+        <>
+          <rect x="36" y="48" width="14" height="12" rx="3" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.7)" strokeWidth="1" transform="rotate(-10 43 54)" />
+          <rect x="52" y="54" width="13" height="11" rx="3" fill="rgba(255,255,255,0.45)" stroke="rgba(255,255,255,0.7)" strokeWidth="1" transform="rotate(15 58 59)" />
+        </>
+      )}
 
       {/* Boba Pearls */}
       <circle cx="38" cy="104" r="5.2" fill="#17120E" opacity="0.95" />

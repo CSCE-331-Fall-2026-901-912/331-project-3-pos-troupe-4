@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getAddableItems } from '../../api';
 import { useCart, ADDON_PRICE, LARGE_SIZE_SURCHARGE } from './CartHandling';
 import DrinkIcon from '../Kiosk/DrinkIcon';
+import { isSlushyDrink } from '../../utils/drinkCategories';
 
 const ICE_OPTIONS = ['No Ice', 'Less Ice', 'Regular Ice', 'Extra Ice'];
 const SUGAR_OPTIONS = ['Less Sugar', 'Half Sugar', 'Regular Sugar', 'Extra Sugar'];
@@ -84,6 +85,7 @@ export default function CustomizePanel({
     onDone?.();
   }
 
+  const isSlushy = isSlushyDrink(product?.name);
   const isPackaging = (name) => /cup|lid|napkin|straw|sleeve/i.test(name);
   const removableConstituents = (product?.constituentItems || []).filter(
     (name) => !isPackaging(name)
@@ -183,28 +185,40 @@ export default function CustomizePanel({
         {/* Temperature */}
         <section className="customize-panel__section">
           <h4>Temperature</h4>
-          <div className="customize-panel__row">
-            <button
-              type="button"
-              className={`chip ${temperature === 'Cold' ? 'chip--selected' : ''}`}
-              onClick={() => {
-                setTemperature('Cold');
-                if (ice === 'No Ice (Hot Drink)') setIce('Regular Ice');
-              }}
-            >
-              Cold
-            </button>
-            <button
-              type="button"
-              className={`chip ${temperature === 'Hot' ? 'chip--selected' : ''}`}
-              onClick={() => {
-                setTemperature('Hot');
-                setIce('No Ice');
-              }}
-            >
-              Hot
-            </button>
-          </div>
+          {isSlushy ? (
+            <div className="customize-panel__row">
+              <button
+                type="button"
+                className="chip chip--selected"
+                onClick={() => setTemperature('Cold')}
+              >
+                Icy / Blended
+              </button>
+            </div>
+          ) : (
+            <div className="customize-panel__row">
+              <button
+                type="button"
+                className={`chip ${temperature === 'Cold' ? 'chip--selected' : ''}`}
+                onClick={() => {
+                  setTemperature('Cold');
+                  if (ice === 'No Ice (Hot Drink)') setIce('Regular Ice');
+                }}
+              >
+                Cold
+              </button>
+              <button
+                type="button"
+                className={`chip ${temperature === 'Hot' ? 'chip--selected' : ''}`}
+                onClick={() => {
+                  setTemperature('Hot');
+                  setIce('No Ice');
+                }}
+              >
+                Hot
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Ice Level (Separate row) */}
