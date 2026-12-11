@@ -145,7 +145,9 @@ export default function AppHeader() {
         }}
         >Skip to main Content</a>
       <div className="app-header__left">
+        {/*
         {!isPortal ? (
+          
           <button
             type="button"
             className="app-header__portal-btn"
@@ -156,7 +158,8 @@ export default function AppHeader() {
             <span className="app-header__portal-arrow">←</span>
             <span>Return to Portal</span>
           </button>
-        ) : (
+          */}
+        {isPortal && (
           <div className="app-header__brand">
             <span className="app-header__brand-icon">🍵</span>
             <span className="app-header__brand-name">Altruistic Leaf Juice POS</span>

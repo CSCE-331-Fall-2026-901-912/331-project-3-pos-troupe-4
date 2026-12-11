@@ -40,12 +40,14 @@ class ErrorBoundary extends Component {
             {this.state.error?.message || String(this.state.error)}
           </pre>
           <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
+            {/*
             <button
               onClick={() => { this.setState({ hasError: false, error: null }); window.location.href = '/'; }}
               style={{ padding: '8px 16px', background: '#1976d2', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
             >
               Return to Portal Home
             </button>
+            */}
             <button
               onClick={() => window.location.reload()}
               style={{ padding: '8px 16px', background: '#e0e0e0', color: '#333', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
