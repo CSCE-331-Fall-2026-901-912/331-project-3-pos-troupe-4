@@ -196,6 +196,7 @@ export default function RoleSelector() {
                                             >
                                                 Log In
                                             </button>
+                                            {/*
                                             <button
                                                 type="button"
                                                 className="role-sub-btn role-sub-btn--demo"
@@ -208,6 +209,7 @@ export default function RoleSelector() {
                                             >
                                                 Demo Login
                                             </button>
+                                            */}
                                         </>
                                     )}
 
